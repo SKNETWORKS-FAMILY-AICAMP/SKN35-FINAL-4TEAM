@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { LoaderCircle, Plus, Send } from "lucide-react";
+import { History, LoaderCircle, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
-import { ApiError, askSlotBot, getSlotBotHistory, getSlotBotSummary, type SlotBotAnswer, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
+import { ApiError, askSlotBot, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
 import { PilotChat } from "./pilot-chat";
 import { ImproveDrafts } from "./improve-drafts";
 import { clearSlotBotDraft, saveSlotBotDraft, validateSlotBotDraft } from "../slotbot-draft";
@@ -26,10 +26,66 @@ function InlineAnswer({ text }: { text: string }) {
   )}</>;
 }
 
+type AnswerTableData = { headers: string[]; rows: string[][]; note?: string };
+
+function AnswerTable({ table }: { table: AnswerTableData }) {
+  const label = table.headers[0] === "판정" ? "판정 개념 비교"
+    : table.headers[0] === "항목" && table.headers.some(header => header.includes("무료")) ? "회원 정책 비교" : "답변 표";
+  return <div className="slotbot-policy-scroll">
+    <table className={`slotbot-policy-table border-collapse text-left text-xs${label === "회원 정책 비교" ? "" : " slotbot-answer-table"}`} aria-label={label}>
+      <thead><tr>{table.headers.map((header, i) => <th key={i} scope="col" className="border p-1.5 align-top"><InlineAnswer text={header} /></th>)}</tr></thead>
+      <tbody>{table.rows.map((cells, i) => <tr key={i}>{cells.map((cell, j) =>
+        j === 0 ? <th key={j} scope="row" className="border p-1.5 align-top font-medium"><InlineAnswer text={cell} /></th>
+          : <td key={j} className="border p-1.5 align-top"><InlineAnswer text={cell} /></td>
+      )}</tr>)}</tbody>
+    </table>
+    {table.note && <p className="mt-2 text-xs"><InlineAnswer text={table.note} /></p>}
+  </div>;
+}
+
+function tableCells(line: string): string[] | null {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) return null;
+  const cells = trimmed.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, "|"));
+  return cells.length >= 2 ? cells : null;
+}
+
 function ReadableAnswer({ text }: { text: string }) {
-  // Keep the server response intact; add visual space only before numbered steps.
-  const spaced = text.replace(/\n[ \t]*(?=\d+[.)][ \t]+)/g, "\n\n").replace(/\n{3,}/g, "\n\n");
-  return <p className="slotbot-readable-text"><InlineAnswer text={spaced} /></p>;
+  // Structured tables are preferred, but previously saved Markdown answers and
+  // other valid guide tables must remain readable without changing stored data.
+  const lines = text.split(/\r?\n/);
+  const blocks: (string | AnswerTableData)[] = [];
+  let pending: string[] = [];
+  let fenced = false;
+  const flush = () => {
+    if (pending.length) blocks.push(pending.join("\n"));
+    pending = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*```/.test(lines[i])) fenced = !fenced;
+    const headers = !fenced ? tableCells(lines[i]) : null;
+    const separator = headers && i + 1 < lines.length ? tableCells(lines[i + 1]) : null;
+    if (headers && separator?.length === headers.length && separator.every(cell => /^:?-{3,}:?$/.test(cell))) {
+      const rows: string[][] = [];
+      let next = i + 2;
+      for (; next < lines.length; next++) {
+        const row = tableCells(lines[next]);
+        if (!row || row.length !== headers.length) break;
+        rows.push(row);
+      }
+      if (rows.length) {
+        flush();
+        blocks.push({ headers, rows });
+        i = next - 1;
+        continue;
+      }
+    }
+    pending.push(lines[i]);
+  }
+  flush();
+  return <>{blocks.map((block, index) => typeof block === "string"
+    ? <p key={index} className="slotbot-readable-text"><InlineAnswer text={block.replace(/\n[ \t]*(?=\d+[.)][ \t]+)/g, "\n\n").replace(/\n{3,}/g, "\n\n")} /></p>
+    : <AnswerTable key={index} table={block} />)}</>;
 }
 
 function ResultLine({ text, omitVerdict }: { text: string; omitVerdict?: string | null }) {
@@ -116,6 +172,19 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const [historyError, setHistoryError] = useState("");
   const [draftError, setDraftError] = useState("");
   const [historyAttempt, setHistoryAttempt] = useState(0);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [conversations, setConversations] = useState<SlotBotConversation[]>([]);
+  const [listBefore, setListBefore] = useState<number | null>(null);
+  const [listBusy, setListBusy] = useState(false);
+  const [listError, setListError] = useState("");
+  const [listAttempt, setListAttempt] = useState(0);
+  const [resumed, setResumed] = useState(false);
+  const [historyRows, setHistoryRows] = useState<SlotBotHistoryMessage[]>([]);
+  const [hasOlder, setHasOlder] = useState(false);
+  const [olderBusy, setOlderBusy] = useState(false);
+  const [olderError, setOlderError] = useState("");
+  const prependScroll = useRef<{ height: number; top: number } | null>(null);
+  const listGeneration = useRef(0);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
@@ -135,6 +204,11 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     let saved: string | null = null;
     setReady(false);
     setTurns([]);
+    setHistoryRows([]);
+    setHasOlder(false);
+    setOlderBusy(false);
+    setOlderError("");
+    prependScroll.current = null;
     setPending(null);
     setError("");
     setHistoryError("");
@@ -144,13 +218,20 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     inFlight.current = false;
     restoreFocus.current = false;
     retry.current = null;
-    try { saved = sessionStorage.getItem(storageKey); } catch { /* Storage may be disabled. */ }
+    let restoredSelection = false;
+    try {
+      saved = sessionStorage.getItem(storageKey);
+      restoredSelection = sessionStorage.getItem(`${storageKey}.resumed`) === saved && saved !== null;
+    } catch { /* Storage may be disabled. */ }
+    setResumed(restoredSelection);
     setThreadId(saved);
     if (!saved) setReady(true);
     else {
       const storedThread = saved;
       void getSlotBotHistory(storedThread).then((history) => {
         if (current !== generation.current) return;
+        setHistoryRows(history.messages);
+        setHasOlder(history.messages.length === 200);
         setTurns(restoreTurns(history.messages, storedThread));
         setReady(true);
       }).catch(() => {
@@ -160,12 +241,124 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     }
     return () => { ++generation.current; };
   }, [storageKey, historyAttempt]);
-  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, busy, error, pending, ready, historyError]);
+  useEffect(() => {
+    if (!log.current) return;
+    const previous = prependScroll.current;
+    if (previous) {
+      log.current.scrollTop = previous.top + log.current.scrollHeight - previous.height;
+      prependScroll.current = null;
+    } else {
+      log.current.scrollTop = log.current.scrollHeight;
+    }
+  }, [turns, busy, error, pending, ready, historyError]);
+
+  useEffect(() => { setHistoryOpen(false); }, [storageKey]);
+
+  useEffect(() => {
+    if (!historyOpen) return;
+    const current = ++listGeneration.current;
+    setListBusy(true);
+    setListError("");
+    setConversations([]);
+    setListBefore(null);
+    void listSlotBotConversations().then((page) => {
+      if (current !== listGeneration.current) return;
+      setConversations(page.conversations);
+      setListBefore(page.next_before);
+    }).catch(() => {
+      if (current === listGeneration.current) setListError("대화 목록을 불러오지 못했어요.");
+    }).finally(() => {
+      if (current === listGeneration.current) setListBusy(false);
+    });
+    return () => { ++listGeneration.current; };
+  }, [historyOpen, listAttempt, storageKey]);
+
+  async function moreConversations() {
+    if (listBusy || !listBefore) return;
+    const current = listGeneration.current;
+    setListBusy(true);
+    setListError("");
+    try {
+      const page = await listSlotBotConversations(listBefore);
+      if (current !== listGeneration.current) return;
+      setConversations(previous => [...previous, ...page.conversations.filter(
+        item => !previous.some(old => old.conversation_id === item.conversation_id))]);
+      setListBefore(page.next_before);
+    } catch {
+      if (current === listGeneration.current) setListError("이전 대화 목록을 불러오지 못했어요.");
+    } finally {
+      if (current === listGeneration.current) setListBusy(false);
+    }
+  }
+
+  function selectConversation(item: SlotBotConversation) {
+    if (inFlight.current) return;
+    setHistoryOpen(false);
+    if (item.conversation_id === threadId && ready) return;
+    ++generation.current;
+    try {
+      sessionStorage.setItem(storageKey, item.conversation_id);
+      sessionStorage.setItem(`${storageKey}.resumed`, item.conversation_id);
+    } catch { /* Restore directly even when browser storage is unavailable. */ }
+    setResumed(true);
+    setThreadId(item.conversation_id);
+    setTurns([]);
+    setHistoryRows([]);
+    setHasOlder(false);
+    setOlderBusy(false);
+    setOlderError("");
+    setReady(false);
+    setText("");
+    setPending(null);
+    setError("");
+    setDraftError("");
+    setHistoryError("");
+    retry.current = null;
+    const current = generation.current;
+    void getSlotBotHistory(item.conversation_id).then(history => {
+      if (current !== generation.current) return;
+      setHistoryRows(history.messages);
+      setHasOlder(history.messages.length === 200);
+      setTurns(restoreTurns(history.messages, item.conversation_id));
+      setReady(true);
+    }).catch(() => {
+      if (current === generation.current) setHistoryError("이전 대화를 불러오지 못했어요. 다시 시도하거나 새 대화를 시작해 주세요.");
+    });
+  }
+
+  async function loadOlder() {
+    if (!threadId || olderBusy || !historyRows.length || inFlight.current) return;
+    const current = generation.current;
+    setOlderBusy(true);
+    setOlderError("");
+    try {
+      const page = await getSlotBotHistory(threadId, historyRows[0].chat_message_id);
+      if (current !== generation.current) return;
+      const merged = [...page.messages, ...historyRows];
+      setHistoryRows(merged);
+      setHasOlder(page.messages.length === 200);
+      if (log.current) prependScroll.current = { height: log.current.scrollHeight, top: log.current.scrollTop };
+      setTurns(previous => [...restoreTurns(merged, threadId), ...previous.filter(turn => !turn.restored)]);
+    } catch {
+      if (current === generation.current) setOlderError("이전 메시지를 불러오지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      if (current === generation.current) setOlderBusy(false);
+    }
+  }
 
   function newConversation() {
     if (inFlight.current) return;
     ++generation.current;
-    try { sessionStorage.removeItem(storageKey); } catch { /* Continue in memory. */ }
+    try {
+      sessionStorage.removeItem(storageKey);
+      sessionStorage.removeItem(`${storageKey}.resumed`);
+    } catch { /* Continue in memory. */ }
+    setHistoryOpen(false);
+    setResumed(false);
+    setHistoryRows([]);
+    setHasOlder(false);
+    setOlderBusy(false);
+    setOlderError("");
     if (storageOwner && experimentId === undefined) clearSlotBotDraft(storageOwner);
     retry.current = null;
     setThreadId(null);
@@ -192,9 +385,12 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
 
   async function sendQuestion(raw: string) {
     const question = raw.trim();
-    if (!question || inFlight.current || !ready) return;
+    if (!question || inFlight.current || !ready || historyOpen || olderBusy) return;
     const current = generation.current;
-    const scope = JSON.stringify([threadId, experimentId, question]);
+    // A reopened thread owns its previous experiment context; the surrounding
+    // page must not silently replace it with a different experiment.
+    const effectiveExperiment = resumed ? undefined : experimentId;
+    const scope = JSON.stringify([threadId, effectiveExperiment, question]);
     if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
     const requestId = retry.current.id;
     inFlight.current = true;
@@ -205,7 +401,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     try {
       if (authorize && !await authorize()) throw new Error("로그인 상태가 변경됐어요. 다시 로그인해 주세요.");
       if (current !== generation.current) return;
-      const answer = await askSlotBot(question, threadId, experimentId, requestId);
+      const answer = await askSlotBot(question, threadId, effectiveExperiment, requestId);
       if (current !== generation.current) return;
       retry.current = null;
       setThreadId(answer.thread_id);
@@ -241,12 +437,29 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
     <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
     <div className="global-slotbot-toolbar">
+      <Button type="button" variant="outline" aria-expanded={historyOpen} disabled={busy || olderBusy}
+        onClick={() => setHistoryOpen(open => !open)}><History size={15} />대화 목록</Button>
       <Button type="button" variant="outline" disabled={busy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
     </div>
-    <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="SlotBot 대화" aria-live="polite">
+    {historyOpen && <div className="slotbot-history-list" aria-label="이전 대화 목록">
+      {listError && <p role="alert">{listError} <Button type="button" variant="outline" onClick={() => setListAttempt(n => n + 1)}>다시 시도</Button></p>}
+      {!listBusy && !listError && conversations.length === 0 && <p>저장된 대화가 없어요.</p>}
+      {conversations.map(item => <button type="button" className="slotbot-history-item" key={item.conversation_id}
+        aria-current={item.conversation_id === threadId ? "true" : undefined}
+        onClick={() => selectConversation(item)}>
+        <strong>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR")}</span>
+      </button>)}
+      {listBusy && <p role="status">대화 목록을 불러오고 있어요…</p>}
+      {listBefore && <Button type="button" variant="outline" disabled={listBusy} onClick={() => void moreConversations()}>이전 대화 더 보기</Button>}
+    </div>}
+    <div ref={log} className={floating ? "log" : undefined} hidden={historyOpen} role="log" aria-label="SlotBot 대화" aria-live="polite">
+      {hasOlder && <Button type="button" variant="outline" disabled={olderBusy || busy} onClick={() => void loadOlder()}>
+        {olderBusy ? "불러오는 중…" : "이전 메시지 더 보기"}
+      </Button>}
+      {olderError && <p role="alert">{olderError}</p>}
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있어요…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
-      {active && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
+      {active && !resumed && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
       {showSuggestions && <>
         <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
         <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
@@ -284,16 +497,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             const guide = section.data;
             if (!guide?.found) return <p key="guide">{displaySlotBotName(guide?.lines?.[0] ?? "질문에 맞는 사용법을 찾지 못했어요.")}</p>;
             return <div key="guide">
-              {guide.table ? <div className="slotbot-policy-scroll">
-                <table className="slotbot-policy-table border-collapse text-left text-xs" aria-label="회원 정책 비교">
-                  <thead><tr>{guide.table.headers.map((header, i) => <th key={i} scope="col" className="border p-1.5 align-top">{header}</th>)}</tr></thead>
-                  <tbody>{guide.table.rows.map((cells, i) => <tr key={i}>{cells.map((cell, j) =>
-                    j === 0 ? <th key={j} scope="row" className="border p-1.5 align-top font-medium">{cell}</th>
-                      : <td key={j} className="border p-1.5 align-top">{cell}</td>
-                  )}</tr>)}</tbody>
-                </table>
-                {guide.table.note && <p className="mt-2 text-xs">{guide.table.note}</p>}
-              </div> : guide.answer ? <ReadableAnswer text={guide.answer} />
+              {guide.table ? <AnswerTable table={guide.table} /> : guide.answer ? <ReadableAnswer text={guide.answer} />
                 : guide.lines.slice(0, /전체|정리|단계별|비교|절차|순서|자세|상세/.test(question) ? 3 : 1).map((line, i) => <div key={i} className="mt-2">
                   <ReadableAnswer text={line} />
                 </div>)}
@@ -394,8 +598,8 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
       <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
-      <input ref={input} id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready} placeholder="궁금한 점을 물어보세요" onChange={(event) => setText(event.target.value)} />
-      <Button type="submit" aria-label={busy ? "조회 중" : "질문 보내기"} disabled={busy || !ready || !text.trim()}>{floating ? <Send size={17} /> : busy ? "조회 중…" : "질문 보내기"}</Button>
+      <input ref={input} id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready || historyOpen || olderBusy} placeholder="궁금한 점을 물어보세요" onChange={(event) => setText(event.target.value)} />
+      <Button type="submit" aria-label={busy ? "조회 중" : "질문 보내기"} disabled={busy || !ready || historyOpen || olderBusy || !text.trim()}>{floating ? <Send size={17} /> : busy ? "조회 중…" : "질문 보내기"}</Button>
     </form>
     {children}
   </section>;

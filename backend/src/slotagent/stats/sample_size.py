@@ -42,11 +42,9 @@ from statistics import NormalDist
 
 DEFAULT_TASKS_PER_TEMPLATE = 3.0
 DEFAULT_REPS = 3
-MIN_COMPUTABLE_TEMPLATES = 2   # 유형 단위 신뢰구간을 계산할 수 있는 최소 개수
-# 확증 결론을 내기 위한 플랫폼의 잠정 운영 기준. analyze 도 같은 값을 씀.
-# 통계적으로 충분하다고 보장하는 수가 아님: 이보다 많아도 검정력이 모자라면 판단 보류가 나오고,
-# 유형당 문항이 1개뿐이면 10개여도 오판이 목표보다 많았음 (scripts/stats_calibration.py, 정한 조건에서만 확인)
-MIN_CONFIRMATORY_TEMPLATES = 10
+MIN_COMPUTABLE_TEMPLATES = 2   # 유형 단위 신뢰구간을 계산할 수 있는 최소 개수. 필요한 유형 수도 이보다 작게 내지 않음
+# 유형 수 하한은 판정에서 강제하지 않음 (12/28). 유형이 적을 때의 오판율은 E2-1 결과 참고
+# (scripts/stats_calibration.py, docs/statistics/calibration_1222.json). analyze 는 유형이 적으면 진단 경고만 남김
 TESTS = ("ni_then_sup", "noninferiority", "superiority")
 
 _Z = NormalDist()
@@ -131,7 +129,7 @@ def sample_size(margin_pp: float, alpha: float, power: float, p_base: float, *,
     z = z_total(alpha, power, n_comparisons)
     sd_pp = 100 * sqrt(template_variance(d, rho_template, rho_rep, tasks_per_template, reps))
     # 부동소수 오차로 126.0000001 → 127 이 되지 않게 반올림 후 올림
-    n_templates = max(MIN_CONFIRMATORY_TEMPLATES, ceil(round((z * sd_pp / gap_pp) ** 2, 9)))
+    n_templates = max(MIN_COMPUTABLE_TEMPLATES, ceil(round((z * sd_pp / gap_pp) ** 2, 9)))
 
     def source(value):
         return "default" if value is None else "given"

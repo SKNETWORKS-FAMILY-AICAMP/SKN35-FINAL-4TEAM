@@ -68,3 +68,34 @@ def messages(conn, user_id: int, conversation_id: UUID, limit: int, before: int 
     keys = ("chat_message_id", "role", "content", "function_name", "function_args",
             "cited_experiment_ids", "user_confirmed", "created_at")
     return [dict(zip(keys, row, strict=True)) for row in reversed(rows)]
+
+
+def slotbot_conversations(conn, user_id: int, limit: int, before: int | None) -> list[dict]:
+    """Only completed /ask threads can be reopened by the floating SlotBot."""
+    rows = conn.execute(
+        """SELECT c.conversation_id,c.last_at,c.message_count,c.last_id,
+                  first_message.content,first_message.cited_experiment_ids
+           FROM (
+               SELECT m.conversation_id,max(m.created_at) AS last_at,
+                      count(*) AS message_count,max(m.chat_message_id) AS last_id
+               FROM sa_chat_messages m
+               WHERE m.user_id=%s AND EXISTS (
+                   SELECT 1 FROM sa_chat_audit_requests a
+                   WHERE a.user_id=m.user_id AND a.conversation_id=m.conversation_id
+                   AND a.operation='ask' AND a.completed_at IS NOT NULL)
+               GROUP BY m.conversation_id
+               HAVING (%s::bigint IS NULL OR max(m.chat_message_id)<%s::bigint)
+               ORDER BY last_id DESC LIMIT %s
+           ) c
+           LEFT JOIN LATERAL (
+               SELECT content,cited_experiment_ids FROM sa_chat_messages
+               WHERE user_id=%s AND conversation_id=c.conversation_id AND role='user'
+               ORDER BY chat_message_id LIMIT 1
+           ) first_message ON true
+           ORDER BY c.last_id DESC""", (user_id, before, before, limit, user_id),
+    ).fetchall()
+    return [{"conversation_id": cid.hex, "last_message_at": last,
+             "message_count": count, "cursor": cursor,
+             "title": " ".join((title or "").split())[:70] or "이전 대화",
+             "cited_experiment_ids": refs or []}
+            for cid, last, count, cursor, title, refs in rows]

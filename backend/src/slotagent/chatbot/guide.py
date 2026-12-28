@@ -35,6 +35,50 @@ _RUNNER_ORDINAL = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|�
 _RUNNER_FOURTH = re.compile(r"4\s*(?:번\s*째|단계)|네\s*번째")
 _API_RESULTS = "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
 _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
+VERDICT_HEADING = "채택, 조건부 채택, 판단 보류, 기각은 무엇인가요?"
+_VERDICT_TERM = r"(?:조건부\s*채택|판단\s*보류|채택|기각|보류)"
+_VERDICT_DEFINITION = re.compile(
+    rf"(?:판정\s*(?:종류|결과)\s*[:：]?\s*)?{_VERDICT_TERM}"
+    rf"(?:\s*(?:[,·/와과]|및|이랑|랑)\s*{_VERDICT_TERM})*"
+    r"\s*(?:이란|란|은|는|이|가|의)?\s*(?:각각\s*)?"
+    r"(?:무엇(?:인가요|이야)?|뭐(?:야|예요|에요|죠)?|무슨\s*뜻(?:이야|인가요)?|"
+    r"뜻(?:이|은)?\s*(?:뭐야|무엇인가요)?|의미(?:는|가)?\s*(?:뭐야|무엇인가요)?|"
+    r"차이(?:는|가)?\s*(?:뭐야|무엇인가요|설명해\s*줘)?|"
+    r"설명\s*(?:해\s*(?:줘|주세요)|해주세요)|알려\s*(?:줘|주세요))[?!.\s]*"
+)
+TROUBLESHOOTING_HEADINGS = {
+    "파일 명세": "파일 명세 등록 오류는 어떻게 점검하나요?",
+    "Runner": "Runner 연결 오류는 어떻게 점검하나요?",
+    "외부 API": "외부 API 연결 및 A/B 비교 오류는 어떻게 점검하나요?",
+}
+_TROUBLESHOOTING_METHODS = {
+    "파일 명세": re.compile(r"파일\s*명세|명세\s*파일|구성\s*명세|github.*(?:파일|명세)", re.I),
+    "Runner": re.compile(r"runner|러너|\bdoctor\b|LINK_CODE_INVALID", re.I),
+    "외부 API": re.compile(r"외부\s*api|api\s*(?:a\s*/\s*b|연결|진단|비교)", re.I),
+}
+_TROUBLESHOOTING_QUERY = re.compile(
+    r"실패|오류\s*(?:가|가\s*발생|발생|해결|원인|대응|점검)|에러|문제\s*(?:가|생기|발생)|"
+    r"안\s*(?:되|돼|됨)|막히|못\s*(?:해|하|가져|읽|올)|(?:등록|업로드|연결|인증|제출)\s*오류|"
+    r"오류\s*코드|타임\s*아웃|timeout|invalid_response|authentication_failed|connection_error|"
+    r"LINK_CODE_INVALID|(?<!\d)(?:HTTP\s*)?(?:401|403|404|429|5\d\d)(?!\d)|형식.*(?:다르|틀리)|조회\s*제한", re.I
+)
+
+
+def verdict_definition_question(question: str) -> bool:
+    """A public term definition, never the verdict of a recorded experiment."""
+    return bool(_VERDICT_DEFINITION.fullmatch(question.strip()))
+
+
+def troubleshooting_heading(question: str) -> str | None:
+    """Select a public troubleshooting section for one identifiable method."""
+    if not _TROUBLESHOOTING_QUERY.search(question):
+        return None
+    methods = [name for name, pattern in _TROUBLESHOOTING_METHODS.items() if pattern.search(question)]
+    if not methods and re.search(r"json|yaml", question, re.I) and re.search(r"등록|업로드|가져오기", question):
+        methods = ["파일 명세"]
+    # A router-established prefix is authoritative for an implicit follow-up;
+    # a question naming more than one connection method is not forced to either.
+    return TROUBLESHOOTING_HEADINGS[methods[0]] if len(methods) == 1 else None
 
 
 # Explicit, independent public-workflow requests. Match the whole question:
@@ -146,6 +190,21 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return _RUNNER_START_HEADINGS
     if question.startswith("Runner doctor 점검:") or _runner_verification(question):
         return ("doctor 는 무엇을 확인하나요?",)
+    if verdict_definition_question(question):
+        return (VERDICT_HEADING,)
+    troubleshooting = troubleshooting_heading(question)
+    if troubleshooting:
+        # Preserve the more specific, established login and doctor FAQs.
+        if troubleshooting == TROUBLESHOOTING_HEADINGS["Runner"]:
+            if re.search(r"\blogin\b|로그인|LINK_CODE_INVALID|PROFILE_EXISTS", question, re.I):
+                return ("login 이 실패해요. (LINK_CODE_INVALID 등)",)
+            if re.search(r"\bdoctor\b", question, re.I):
+                return ("doctor 는 무엇을 확인하나요?",)
+        if troubleshooting == TROUBLESHOOTING_HEADINGS["파일 명세"] and re.search(r"도구.*(?:호출|실행|실패)", question):
+            return ("파일 명세로 등록했는데 도구가 실행되지 않아요.", troubleshooting)
+        if troubleshooting == TROUBLESHOOTING_HEADINGS["외부 API"] and re.search(r"인증|401|403", question):
+            return (troubleshooting, "API A/B 비교에 실패했어요.")
+        return (troubleshooting,)
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
     if ((not methods and re.search(r"연결\s*(?:방법|방식|종류)", question))
             or (re.search(r"세\s*가지|3\s*가지", question) and re.search(r"연결|방식|비교", question))
@@ -372,6 +431,17 @@ def retrieve(query: dict) -> dict:
                       for hit in hits],
         "found": True,
     }
+    if verdict_definition_question(query.get("text", "")):
+        section = next((hit.section for hit in hits if hit.section.heading == VERDICT_HEADING), None)
+        if section:
+            lines = section.text.splitlines()
+            rows = [line.strip().strip("|").split("|") for line in lines if line.strip().startswith("|")]
+            rows = [[cell.strip() for cell in row] for row in rows]
+            if (len(rows) >= 3 and len(rows[0]) == 2 and all(len(row) == 2 for row in rows)
+                    and all(re.fullmatch(r"\s*:?-{3,}:?\s*", cell) for cell in rows[1])):
+                note = "\n".join(line for line in lines if not line.strip().startswith("|")).strip()
+                return {**data, "authoritative_guide": True, "table": {
+                    "headers": rows[0], "rows": rows[2:], "note": note}, "answer": section.text}
     # A two-way contextual comparison must not turn into the third connection method.
     # Extract both verbatim, from the retrieved public manual, rather than asking
     # a generative model to decide which subjects the user meant.

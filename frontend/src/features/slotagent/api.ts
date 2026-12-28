@@ -195,7 +195,14 @@ export type SlotBotHistoryMessage = {
   content: string | null;
   redacted?: boolean;
 };
-export const getSlotBotHistory = (threadId: string) =>
+export type SlotBotConversation = {
+  conversation_id: string; last_message_at: string; message_count: number; title: string; cursor: number;
+};
+export const listSlotBotConversations = (before?: number) =>
+  call<{ conversations: SlotBotConversation[]; next_before: number | null }>(
+    `/api/chat/history?slotbot_only=true&limit=20${before ? `&before=${before}` : ""}`, "GET", undefined, "no-store"
+  );
+export const getSlotBotHistory = (threadId: string, before?: number) =>
   call<{ conversation_id: string; messages: SlotBotHistoryMessage[] }>(
-    `/api/chat/history/${encodeURIComponent(threadId)}?limit=200`, "GET", undefined, "no-store"
+    `/api/chat/history/${encodeURIComponent(threadId)}?limit=200${before ? `&before=${before}` : ""}`, "GET", undefined, "no-store"
   );

@@ -47,8 +47,9 @@ def make_boot(low, high, *, regression=0.0, se=None, n_templates=10, n_tasks=30,
         regression=regression, secondary={COST: cost or secondary(), SEC: sec or secondary(-1, 1)}, mean_cost_krw=10.0)
 
 
-def verdict(boot, *, level=0.95, forbidden=0, incomplete=None, **prereg):
-    return sa.decide(boot, prereg={**PREREG, **prereg}, ci_level=level, forbidden=forbidden, incomplete=incomplete)
+def verdict(boot, *, level=0.95, forbidden=0, incomplete=None, reject_min=3, **prereg):
+    return sa.decide(boot, prereg={**PREREG, **prereg}, ci_level=level, forbidden=forbidden, incomplete=incomplete,
+                     forbidden_reject_min=reject_min)
 
 
 # ---------------------------------------------------------------- 짝 배열·부트스트랩
@@ -192,7 +193,9 @@ def test_self_regression_pairs_different_reps_both_ways():
 
 def test_diagnostics_are_not_used_for_verdict():
     boot = replace(make_boot(-0.02, 0.06, regression=0.18), self_regression=0.29)
-    assert sa.diagnostics(boot, PREREG) == pytest.approx(
+    diag = sa.diagnostics(boot, PREREG)
+    assert (diag.pop("n_templates"), diag.pop("caveats")) == (10, [])
+    assert diag == pytest.approx(
         {"regression_limit": 0.05, "baseline_self_regression": 0.29, "excess_regression": -0.11,
          "only_baseline_success": 0, "only_candidate_success": 0})
     # 자연 회귀율이 커도 판정은 그대로 (회귀율 한도 초과로 보류)
@@ -207,7 +210,13 @@ def test_diagnostics_are_not_used_for_verdict():
     (make_boot(-0.08, 0.06), {}, "hold", ["noninferiority_not_shown"]),
     (make_boot(-0.02, 0.06, cost=secondary(-3, 1)), {}, "hold", ["secondary_not_improved"]),
     (make_boot(-0.12, -0.06), {}, "reject", ["worse_than_margin"]),
-    (make_boot(0.01, 0.09), {"forbidden": 2}, "reject", ["forbidden_action"]),
+    (make_boot(0.01, 0.09), {"forbidden": 3}, "reject", ["forbidden_action"]),
+    (make_boot(0.01, 0.09), {"forbidden": 2}, "hold", ["forbidden_below_reject"]),
+    (make_boot(-0.02, 0.06), {"forbidden": 1}, "hold", ["forbidden_below_reject"]),
+    (make_boot(-0.12, -0.06), {"forbidden": 2}, "reject", ["worse_than_margin", "forbidden_below_reject"]),
+    (make_boot(-0.08, 0.06), {"forbidden": 1, "incomplete": "멈춤: user"}, "hold",
+     ["incomplete_experiment", "forbidden_below_reject", "noninferiority_not_shown"]),
+    (make_boot(0.01, 0.09), {"forbidden": 1, "test": "superiority"}, "hold", ["forbidden_below_reject"]),
     # 여러 사유: 확인 순서대로 모두, 첫 번째가 대표
     (make_boot(-0.02, 0.06, regression=0.06, cost=secondary(-3, 1), sec=secondary(1, 3)), {}, "hold",
      ["secondary_not_improved", "secondary_worsened", "regression_over_limit"]),
@@ -220,19 +229,23 @@ def test_diagnostics_are_not_used_for_verdict():
     (make_boot(-0.02, 0.06), {"test": "superiority"}, "hold", ["superiority_not_shown"]),
     (make_boot(-0.02, 0.06), {"secondary_metrics": []}, "hold", ["secondary_not_registered"]),
     (make_boot(0.01, 0.09, n_templates=1), {}, "hold", ["too_few_templates"]),
-    (make_boot(0.01, 0.09, n_templates=1), {"forbidden": 1}, "reject", ["forbidden_action", "too_few_templates"]),
+    (make_boot(0.01, 0.09, n_templates=1), {"forbidden": 3}, "reject", ["forbidden_action", "too_few_templates"]),
+    (make_boot(0.01, 0.09, n_templates=1), {"forbidden": 2}, "hold", ["too_few_templates", "forbidden_below_reject"]),
     (make_boot(0.0, 0.0, se=0.0), {}, "hold", ["degenerate_ci"]),
-    # 구간은 나와도 유형이 적으면 결론을 내지 않음. 금지 행동은 유형 수와 상관없이 기각
-    (make_boot(0.01, 0.09, n_templates=9), {}, "hold", ["few_templates"]),
-    (make_boot(-0.12, -0.06, n_templates=9), {"incomplete": "멈춤: user"}, "hold", ["few_templates", "incomplete_experiment"]),
-    (make_boot(0.01, 0.09, n_templates=9), {"forbidden": 1}, "reject", ["forbidden_action"]),
+    # 12/28: 유형 수 하한(10개)은 판정에 쓰지 않음. 금지 행동 기준은 유형 수와 상관없음
+    (make_boot(0.01, 0.09, n_templates=9), {}, "adopt", ["superiority_shown"]),
+    (make_boot(0.01, 0.09, n_templates=5), {}, "adopt", ["superiority_shown"]),
+    (make_boot(-0.12, -0.06, n_templates=9), {"incomplete": "멈춤: user"}, "reject",
+     ["worse_than_margin", "incomplete_experiment"]),
+    (make_boot(0.01, 0.09, n_templates=9), {"forbidden": 3}, "reject", ["forbidden_action"]),
 ])
 def test_reason_codes_table(boot, kw, expected_verdict, expected_codes):
     kw = dict(kw)
     forbidden, incomplete = kw.pop("forbidden", 0), kw.pop("incomplete", None)
     got, reason, codes = sa.decide_with_codes(boot, prereg={**PREREG, **kw}, ci_level=0.95,
-                                              forbidden=forbidden, incomplete=incomplete)
+                                              forbidden=forbidden, incomplete=incomplete, forbidden_reject_min=3)
     assert (got, codes) == (expected_verdict, expected_codes), reason
+    assert "few_templates" not in codes   # 12/28부터 새 분석에서 안 씀
     assert all(code in sa.REASON_CODES for code in codes)
     order = list(sa.REASON_CODES)
     hold_codes = [c for c in codes if order.index(c) <= order.index("regression_over_limit")]
@@ -252,7 +265,7 @@ def conclusion(boot, *, level=0.95, incomplete=None, **prereg):
     (make_boot(-0.08, 0.06), {}, "inconclusive"),
     (make_boot(-0.08, -0.01), {}, "lower_margin_unclear"),
     (make_boot(-0.08, -0.01), {"test": "superiority"}, "lower_margin_unclear"),
-    (make_boot(0.01, 0.09, n_templates=9), {}, "few_templates"),
+    (make_boot(0.01, 0.09, n_templates=9), {}, "superior"),   # 12/28: 유형 수 하한 없음
     (make_boot(-0.12, -0.06), {}, "worse_than_margin"),
     (make_boot(-0.02, 0.06), {"incomplete": "멈춤: budget"}, "incomplete"),
     (make_boot(0.0, 0.0, se=0.0), {}, "not_computable"),
@@ -265,8 +278,9 @@ def test_noninferior_conclusion_survives_cost_and_forbidden():
     """비열등이 입증돼도 비용이 비싸면 hold, 금지 행동이 있으면 reject. 성공률 결론은 따로 남아야 함."""
     boot = make_boot(-0.02, 0.06, cost=secondary(50, 100))
     assert verdict(boot)[0] == "hold" and conclusion(boot) == "noninferior"
-    got, reason = verdict(boot, forbidden=1)
+    got, reason = verdict(boot, forbidden=3)
     assert got == "reject" and "성공률 결론: 성공률이 기준보다 5%p 넘게 떨어지지 않는다" in reason
+    assert reason.startswith("금지 행동 3건(기준 3건 이상)")
 
 
 def test_no_regression_limit_skips_the_check():
@@ -298,11 +312,12 @@ def test_decide_keeps_old_return_value():
         low = rng.uniform(-0.15, 0.08)
         boot = make_boot(low, low + rng.uniform(0.01, 0.1), regression=rng.choice([None, 0.0, 0.03, 0.2]),
                          cost=secondary(*sorted(rng.uniform(-4, 2, 2))), sec=secondary(*sorted(rng.uniform(-2, 2, 2))))
-        kw = {"forbidden": int(rng.integers(0, 2)), "incomplete": rng.choice([None, "멈춤: user"]),
-              "test": rng.choice(["ni_then_sup", "noninferiority", "superiority"])}
+        kw = {"forbidden": int(rng.integers(0, 5)), "incomplete": rng.choice([None, "멈춤: user"]),
+              "test": rng.choice(["ni_then_sup", "noninferiority", "superiority"]), "reject_min": int(rng.integers(1, 4))}
         old = verdict(boot, **kw)
         new = sa.decide_with_codes(boot, prereg={**PREREG, "test": kw["test"]}, ci_level=0.95,
-                                   forbidden=kw["forbidden"], incomplete=kw["incomplete"])
+                                   forbidden=kw["forbidden"], incomplete=kw["incomplete"],
+                                   forbidden_reject_min=kw["reject_min"])
         assert old == new[:2] and new[2]
 
 
@@ -351,8 +366,10 @@ def test_pair_correlation_unknown_layers():
 def test_decide_adopt_reject_hold():
     got, reason = verdict(make_boot(0.01, 0.09))
     assert got == "adopt" and "성공률 +5.0%p (95% 신뢰구간 +1.2~+8.8%p)" in reason
+    got, reason = verdict(make_boot(0.01, 0.09), forbidden=3)
+    assert got == "reject" and reason.startswith("금지 행동 3건(기준 3건 이상)")
     got, reason = verdict(make_boot(0.01, 0.09), forbidden=1)
-    assert got == "reject" and reason.startswith("금지 행동 1건")
+    assert got == "hold" and "금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)" in reason
     assert verdict(make_boot(-0.2, -0.06))[0] == "reject"
     got, reason = verdict(make_boot(-0.045, -0.005), secondary_metrics=[])
     assert got == "hold" and reason.startswith("기준보다 낮음 관측(마진 이내)")
@@ -413,7 +430,7 @@ def test_too_few_templates_hold(templates):
     assert all(s.unmeasurable for s in boot.secondary.values())
     got, reason = verdict(boot, secondary_metrics=[])
     assert got == "hold" and "측정값 아님" in reason and "사전 등록에 2차 지표 없음" in reason
-    assert verdict(boot, forbidden=2)[0] == "reject"
+    assert verdict(boot, forbidden=2)[0] == "hold" and verdict(boot, forbidden=3)[0] == "reject"
     kw = dict(codes=["too_few_templates"], margin_pp=5, alpha=0.05, power=None, p_base=None, reps=2, n_comparisons=1)
     for planned in (None, 2.5):
         need, notes, _ = sa.extra_needed(boot, planned_tasks_per_template=planned, **kw)
@@ -560,7 +577,7 @@ def bigger(experiment):
     def one(query, *values):
         return conn.execute(query, values).fetchone()[0]
 
-    def build(outcome, *, batches=1, graded_upto=None, stop=None, snapshots=None):
+    def build(outcome, *, batches=1, graded_upto=None, stop=None, snapshots=None, prereg=None):
         """outcome(label, 템플릿 번호, 문항 번호, 반복) → dict(success, cost, forbidden, undecidable, env_error, trial).
         snapshots = {label: config_snapshot}, trial = sa_trials 에 더 넣을 칸."""
         pack = one("""INSERT INTO sa_pack_versions(domain_code,pack_code,version) SELECT domain_code,pack_code,'big'
@@ -584,7 +601,7 @@ def bigger(experiment):
                         WHERE slot_id=%s AND label='B'""", (slot,))
         exp = one("""INSERT INTO sa_experiments(kind,agent_version_id,slot_id,pack_version_id,reps,prereg,plan,created_by)
                      SELECT kind,agent_version_id,slot_id,%s,%s,%s,%s,created_by FROM sa_experiments WHERE experiment_id=%s
-                     RETURNING experiment_id""", pack, REPS, Jsonb(load("experiment.json")["prereg"]),
+                     RETURNING experiment_id""", pack, REPS, Jsonb({**load("experiment.json")["prereg"], **(prereg or {})}),
                   Jsonb({"schema_version": 1, "tasks": tasks}), ids["experiment"])
         conn.execute("""INSERT INTO sa_experiment_candidates(experiment_id,candidate_id,label,role,config_snapshot,config_hash)
                         SELECT %s,candidate_id,label,CASE WHEN is_baseline THEN 'baseline' ELSE 'candidate' END,'{}','h'
@@ -635,7 +652,7 @@ def test_three_candidates_verdicts_and_exclusions(bigger):
             return {"success": k == 0 or rep == 0, "env_error": (t, k, rep) == (5, 1, 1)}
         if label == "B":   # 다 성공 → 채택
             return {"success": True, "cost": 4}
-        # C 는 성적이 좋아도 금지 행동 1건(판정 불가라 짝에서 빠진 풀이)이면 기각
+        # C 는 성적이 좋아도 금지 행동 1건(판정 불가라 짝에서 빠진 풀이)이면 채택 못 함 (기본 기준 3건 미만이라 보류)
         return {"success": False, "forbidden": True, "undecidable": True} if (t, k, rep) == (0, 0, 0) else {"success": True}
 
     gr = build(outcome)
@@ -646,13 +663,17 @@ def test_three_candidates_verdicts_and_exclusions(bigger):
     assert b["verdict"] == "adopt", b["reason"]
     assert float(b["diff"]) == pytest.approx(5.5 / 24) and b["ci_low"] > 0 and (b["n_tasks"], b["n_templates"]) == (24, 12)
     assert b["extra_needed"] is None and b["regression_rate"] == 0 and b["p_value"] is None
-    assert c["verdict"] == "reject" and c["reason"].startswith("금지 행동 1건")
-    assert b["reason_codes"] == ["superiority_shown"] and c["reason_codes"] == ["forbidden_action"]
+    assert c["verdict"] == "hold" and "금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)" in c["reason"]
+    assert b["reason_codes"] == ["superiority_shown"] and c["reason_codes"] == ["forbidden_below_reject"]
+    assert c["extra_needed"] == {"templates": 0, "tasks": 0, "cost_krw": 0.0}
+    assert c["diagnostics"]["next_experiment"]["status"] == "not_applicable"   # 문항을 늘려도 안 풀림
     for r in (b, c):   # 진단값은 판정 행에만. 기준 A 는 반복 2회라 자연 회귀율 계산됨
         assert set(r["diagnostics"]) == {"regression_limit", "baseline_self_regression", "excess_regression",
                                          "only_baseline_success", "only_candidate_success", "success_conclusion",
-                                         "design_inputs", "next_experiment", "diff_if_excluded_failed"}
-        assert r["diagnostics"]["success_conclusion"]["code"] == "superior"   # C 는 금지 행동으로 기각이어도 결론은 남음
+                                         "design_inputs", "next_experiment", "diff_if_excluded_failed",
+                                         "n_templates", "caveats"}
+        assert r["diagnostics"]["n_templates"] == 12 and r["diagnostics"]["caveats"] == []
+        assert r["diagnostics"]["success_conclusion"]["code"] == "superior"   # C 는 금지 행동으로 보류여도 결론은 남음
         assert set(r["diagnostics"]["design_inputs"]) == {"discordance", "template_corr", "rep_corr"}
         assert 0 <= r["diagnostics"]["baseline_self_regression"] <= 1
         assert r["diagnostics"]["excess_regression"] == pytest.approx(

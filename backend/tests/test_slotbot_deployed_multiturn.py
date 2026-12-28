@@ -180,6 +180,51 @@ def test_connection_return_after_result(conversation):
     assert [q["experiment_id"] for q in calls] == [7, 7]
 
 
+def test_reopened_runner_thread_with_remembered_experiment(conversation):
+    ask, calls = conversation
+    assert ask("실험 #20 결과를 알려줘", experiment_id=20)["route"] == "result"
+    assert headings(ask("Runner 방식으로 에이전트를 연결하고 싶어."))
+    first = ask("그럼 연결이 정상인지 확인할 때 run까지 실행해야 해?")
+    assert "doctor 는 무엇을 확인하나요?" in headings(first)
+    followup = ask("그 단계에서 실패하면 무엇을 확인해야 해?")
+    assert headings(followup)
+    assert followup["sections"][0]["query"]["text"].startswith("Runner doctor 점검:")
+    assert len(calls) == 1
+    assert ask("그럼 실험 #20의 후보별 성공률을 비교해줘.")["route"] == "result"
+    assert ask("그럼 결과가 판단 보류인 이유는 뭐야?")["route"] == "result"
+    assert calls[-1]["aspects"] == ["hold_reason"]
+    assert headings(ask("아까 연결 방식으로 돌아가서 doctor와 run의 차이는 뭐야?"))
+    assert len(calls) == 3
+
+
+@pytest.mark.parametrize(("initial", "followup", "heading", "terms"), [
+    ("파일 명세 등록 방법 알려줘", "그 과정에서 문제가 생기면 뭘 확인해?",
+     "파일 명세 등록 오류는 어떻게 점검하나요?", ("JSON/YAML", "UTF-8", "MCP")),
+    ("Runner 연결 방식이 뭐야?", "그 과정에서 문제가 생기면 뭘 확인해?",
+     "Runner 연결 오류는 어떻게 점검하나요?", ("login", "doctor", "run")),
+    ("외부 API로 두 에이전트를 비교하는 방법을 알려줘", "그 과정에서 문제가 생기면 뭘 확인해?",
+     "외부 API 연결 및 A/B 비교 오류는 어떻게 점검하나요?", ("401", "timeout", "invalid_response")),
+])
+def test_mixed_thread_connection_troubleshooting_retrieves_evidence(conversation, initial, followup, heading, terms):
+    ask, calls = conversation
+    assert ask("실험 #20 결과를 알려줘", experiment_id=20)["route"] == "result"
+    assert headings(ask(initial))
+    answer = ask(followup)
+    assert headings(answer) == {heading}
+    assert all(term in "\n".join(answer["sections"][0]["data"]["lines"]) for term in terms)
+    assert len(calls) == 1
+
+
+def test_verdict_definition_does_not_read_saved_results(conversation):
+    ask, calls = conversation
+    assert ask("실험 #20 결과를 알려줘", experiment_id=20)["route"] == "result"
+    reply = ask("판단 보류, 기각은 무엇인가요?")
+    assert headings(reply) == {"채택, 조건부 채택, 판단 보류, 기각은 무엇인가요?"}
+    assert len(reply["sections"][0]["data"]["table"]["rows"]) == 4 and len(calls) == 1
+    assert ask("그 실험의 판단 보류 이유가 뭐야?")["route"] == "result"
+    assert len(calls) == 2
+
+
 def test_latest_query_uses_owner_and_final_analysis():
     class Conn:
         def execute(self, sql, params):

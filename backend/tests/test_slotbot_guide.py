@@ -17,8 +17,8 @@ def index():
 
 
 def test_manual_sections_are_searchable(index):
-    assert len(index.sections) == 63  # Includes four current experiment-preparation FAQs.
-    assert all(section.path == guide.PUBLIC_MANUAL and section.document_version == "0.3" for section in index.sections)
+    assert len(index.sections) == 66  # Includes three connection troubleshooting FAQs.
+    assert all(section.path == guide.PUBLIC_MANUAL and section.document_version == "0.4" for section in index.sections)
     for section in index.sections:
         assert index.search(section.heading)[0].section == section
 
@@ -60,6 +60,46 @@ def test_missing_manual_fails_closed(monkeypatch):
     result = guide.retrieve({"text": "파일 명세"})
     assert not result["found"] and not result["citations"]
     assert "private path" not in str(result)
+
+
+@pytest.mark.parametrize("question", [
+    "채택, 조건부 채택, 판단 보류, 기각은 무엇인가요?",
+    "판단 보류, 기각은 무엇인가요?",
+    "채택과 조건부 채택의 차이는 뭐야?",
+    "기각의 의미는 무엇인가요?",
+])
+def test_verdict_concept_returns_structured_public_table(monkeypatch, question):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A")
+    result = guide.retrieve({"text": question})
+    assert result["authoritative_guide"]
+    assert result["table"]["headers"] == ["판정", "사용자가 이해할 의미"]
+    assert [row[0] for row in result["table"]["rows"]] == ["채택", "조건부 채택", "판단 보류", "기각"]
+    assert "실제 판정 알고리즘을 대신하지 않습니다" in result["table"]["note"]
+    assert result["citations"][0]["heading"] == guide.VERDICT_HEADING
+
+
+@pytest.mark.parametrize(("question", "heading", "term"), [
+    ("파일 명세 업로드가 안 돼", guide.TROUBLESHOOTING_HEADINGS["파일 명세"], "UTF-8"),
+    ("파일 명세 JSON 형식이 다른데 등록이 실패해요", guide.TROUBLESHOOTING_HEADINGS["파일 명세"], "변환"),
+    ("GitHub 파일 가져오기 오류가 발생했어", guide.TROUBLESHOOTING_HEADINGS["파일 명세"], "공개 저장소"),
+    ("Runner 연결 오류가 생겼어", guide.TROUBLESHOOTING_HEADINGS["Runner"], "doctor"),
+    ("Runner login에서 LINK_CODE_INVALID가 나와", "login 이 실패해요. (LINK_CODE_INVALID 등)", "10분"),
+    ("Runner doctor 실패를 어떻게 해결해?", "doctor 는 무엇을 확인하나요?", "PASS"),
+    ("외부 API 비교에서 HTTP 401이 발생했어", guide.TROUBLESHOOTING_HEADINGS["외부 API"], "authentication_failed"),
+    ("API A/B 비교에서 timeout 발생", guide.TROUBLESHOOTING_HEADINGS["외부 API"], "timeout"),
+    ("외부 API invalid_response 오류", guide.TROUBLESHOOTING_HEADINGS["외부 API"], "trial_id"),
+])
+def test_connection_error_symptom_retrieves_public_evidence_without_embeddings(monkeypatch, question, heading, term):
+    from slotagent.chatbot import guide_hybrid
+
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C2")
+    class NoEmbedding:
+        def scores(self, question):
+            pytest.fail("public troubleshooting evidence should not require an embedding call")
+    monkeypatch.setattr(guide_hybrid, "runtime_scorer", NoEmbedding)
+    answer = guide.retrieve({"text": question})
+    assert answer["found"] and heading in {c["heading"] for c in answer["citations"]}
+    assert term in "\n".join(answer["lines"])
 
 
 def test_prompt_injection_can_only_return_public_verbatim_text(index):

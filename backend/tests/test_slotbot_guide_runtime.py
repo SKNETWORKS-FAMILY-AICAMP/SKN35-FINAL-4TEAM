@@ -164,13 +164,23 @@ def test_provider_call_is_bounded_and_question_only(monkeypatch):
     assert len(seen) == 1
 
 
-def test_appended_faq_has_no_fabricated_semantic_scores():
+def test_public_artifact_covers_current_faqs():
     sections = guide.get_guide_index().sections
     raw = json.loads(e.CACHE_FILE.read_text(encoding="utf-8"))
-    original = len(raw["vectors"])
-    assert original < len(sections)
-    matrix = e.load_documents(e.CACHE_FILE, sections)
+    assert len(raw["vectors"]) == len(sections)
+    assert np.all(np.linalg.norm(e.load_documents(e.CACHE_FILE, sections), axis=1) > 0)
+
+
+def test_appended_faq_has_no_fabricated_semantic_scores(tmp_path):
+    sections = guide.get_guide_index().sections
+    raw = json.loads(e.CACHE_FILE.read_text(encoding="utf-8"))
+    original = len(sections) - 1
+    raw["vectors"] = raw["vectors"][:original]
+    raw["signature"] = e.document_signature(sections[:original])
+    path = tmp_path / "partial.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    matrix = e.load_documents(path, sections)
     assert np.array_equal(matrix[:original], np.asarray(raw["vectors"]))
     assert np.all(matrix[original:] == 0)
-    scorer = e.RuntimeScorer(embed=lambda _: matrix[0])
+    scorer = e.RuntimeScorer(path=path, embed=lambda _: matrix[0])
     assert np.all(scorer.scores("synthetic new FAQ")[original:] == 0)

@@ -180,3 +180,51 @@ def test_audit_only_contracts_preserve_mcp_function_args():
              "slot_id": 2, "pack_version_id": 3, "reps": 2, "candidates": [1, 2]}
     assert not contracts.errors("chat", draft, "create_experiment_audit")
     assert contracts.errors("chat", {**draft, "token": "not allowed"}, "create_experiment_audit")
+
+def test_slotbot_history_list_pagination_and_scope(pg, monkeypatch):
+    from types import SimpleNamespace
+
+    from slotagent.api import chat
+
+    def connect():
+        return psycopg.connect(pg, autocommit=True)
+
+    with connect() as conn:
+        def new_user():
+            return conn.execute("INSERT INTO sa_users(email,name) VALUES (%s,'history list') RETURNING user_id",
+                                (f"history-{uuid4().hex}@example.test",)).fetchone()[0]
+
+        owner, other = new_user(), new_user()
+
+        def add(user, operation, text, *, completed=True, cited=()):
+            rid, thread = uuid4(), uuid4().hex
+            audit.begin(conn, user_id=user, request_id=rid, thread_id=thread, operation=operation, payload={})
+            if completed:
+                audit.complete(conn, user_id=user, request_id=rid, thread_id=thread,
+                               text=text, reply={"message": "reply"}, cited=cited)
+            return thread
+
+        older = add(owner, "ask", "Runner 연결 방법")
+        newer = add(owner, "ask", "실험 비공개 제목", cited=[999])
+        add(owner, "approval", "실험 초안 승인")
+        add(owner, "ask", "처리 중", completed=False)
+        foreign = add(other, "ask", "다른 사용자")
+
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(connect=connect)))
+        monkeypatch.setattr(chat, "_user", lambda: owner)
+
+        def deny(*args):
+            raise CheckError("subscription_required", ["조회 기간 만료"])
+
+        monkeypatch.setattr(chat.eng_limits, "check_result_access", deny)
+        first = chat.list_history(request, limit=1, slotbot_only=True, before=None)
+        assert [row["conversation_id"] for row in first["conversations"]] == [newer]
+        assert first["conversations"][0]["title"] == "이전 실험 대화"
+        assert "cited_experiment_ids" not in first["conversations"][0]
+        second = chat.list_history(request, limit=1, slotbot_only=True, before=first["next_before"])
+        assert [row["conversation_id"] for row in second["conversations"]] == [older]
+        assert second["conversations"][0]["title"] == "Runner 연결 방법"
+        assert second["next_before"] is None
+        monkeypatch.setattr(chat, "_user", lambda: other)
+        assert [row["conversation_id"] for row in chat.list_history(
+            request, limit=10, slotbot_only=True, before=None)["conversations"]] == [foreign]

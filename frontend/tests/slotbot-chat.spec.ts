@@ -156,4 +156,51 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await send.click();
   await expect(chat.getByText("내 최근 실험 (최대 10개)")).toBeVisible();
   await expect(chat.getByRole("link", { name: "실험 #7", exact: true })).toHaveAttribute("href", "/?experiment=7");
+  const olderThread = "abcdefabcdefabcdefabcdefabcdefab";
+  const oldAnswer = { thread_id: olderThread, message: "Runner 연결 후 doctor 점검을 진행하세요.", sections: [], next_action: null };
+  const oldMessages = Array.from({length: 200}, (_, i) => ({
+    chat_message_id: 201 + i, role: i % 2 === 0 ? "user" : "assistant",
+    content: i % 2 === 0 ? `이전 Runner 질문 ${i}` : JSON.stringify(oldAnswer),
+  }));
+  await page.route("**/api/chat/history?slotbot_only=true&limit=20", route => route.fulfill({json: {
+    conversations: [{ conversation_id: thread, title: "실험 #7 결과 분석", last_message_at: "2026-12-27T03:30:00Z", cursor: 500, message_count: 12 }],
+    next_before: 500,
+  }}));
+  await page.route("**/api/chat/history?slotbot_only=true&limit=20&before=500", route => route.fulfill({json: {
+    conversations: [{ conversation_id: olderThread, title: "Runner 연결 방법", last_message_at: "2026-12-26T03:30:00Z", cursor: 400, message_count: 202 }],
+    next_before: null,
+  }}));
+  await page.route(`**/api/chat/history/${olderThread}?limit=200`, route => route.fulfill({json: {
+    conversation_id: olderThread, messages: oldMessages,
+  }}));
+  await page.route(`**/api/chat/history/${olderThread}?limit=200&before=201`, route => route.fulfill({json: {
+    conversation_id: olderThread, messages: [
+      { chat_message_id: 199, role: "user", content: "첫 번째 Runner 질문" },
+      { chat_message_id: 200, role: "assistant", content: JSON.stringify(oldAnswer) },
+    ],
+  }}));
+  await page.route("**/api/chat/ask", route => {
+    const body = route.request().postDataJSON();
+    expect(body.thread_id).toBe(olderThread);
+    expect(body.experiment_id).toBeUndefined();
+    return route.fulfill({json: oldAnswer});
+  });
+  await chat.getByRole("button", {name: "대화 목록"}).click();
+  await expect(input).toBeDisabled();
+  await chat.getByRole("button", {name: "이전 대화 더 보기"}).click();
+  await chat.getByRole("button", {name: /Runner 연결 방법/}).click();
+  await expect(chat.getByText("이전 Runner 질문 198", {exact: true})).toBeVisible();
+  await expect(autoSummary).toHaveCount(0);
+  await chat.getByRole("button", {name: "이전 메시지 더 보기"}).click();
+  await expect(chat.getByText("첫 번째 Runner 질문", {exact: true})).toBeAttached();
+  await input.fill("그 다음 단계는?");
+  await send.click();
+  await expect(chat.getByText("그 다음 단계는?", {exact: true})).toBeVisible();
+  await page.reload();
+  await openChat.click();
+  await expect(chat.getByText("이전 Runner 질문 198", {exact: true})).toBeVisible();
+  await expect(autoSummary).toHaveCount(0);
+  await chat.getByRole("button", {name: "새 대화"}).click();
+  await expect(chat.getByText("이전 Runner 질문 198", {exact: true})).toHaveCount(0);
+
 });
