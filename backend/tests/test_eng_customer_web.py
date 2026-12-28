@@ -59,6 +59,7 @@ def web(agent_db_context, agent_request, monkeypatch, shop_url):
     """쇼핑몰 도구로 등록한 에이전트 하나와, 상품 도구를 뺀 후보 하나."""
     conn, user = agent_db_context
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(user))
+    monkeypatch.setenv("SLOTAGENT_OWN_TASKS", "1")
     monkeypatch.setattr(api, "_jobs", {})
     monkeypatch.setattr(api, "_spent", {})
     client = TestClient(create_app(lambda: nullcontext(conn)), raise_server_exceptions=False)

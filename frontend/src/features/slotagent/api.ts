@@ -92,9 +92,12 @@ export const makeDrafts = (id: number) =>
 export type Pack = { pack_version_id: number; name: string; version: string; dev_tasks: number; held_tasks: number;
   task_types?: number; services?: string[]; examples?: string[] };
 // 내 조회 도구가 평가팩 연습 서버와 맞는지. fit 이 null 이면 미리 알 수 없음(러너 등)
-export type PackFit = { read_tools: number; matched: number; mismatched: string[] };
+export type PackFit = { read_tools: number; matched: number; mismatched: string[]; unlabeled?: number };
 export const listPackFits = (slotId: number) =>
-  call<{ fits: { pack_version_id: number; fit: PackFit | null }[] }>(`/api/slots/${slotId}/pack-fit`, "GET", undefined, "no-store").then((data) => data.fits);
+  call<{ fits: { pack_version_id: number; fit: PackFit | null }[]; own_tasks?: boolean }>(`/api/slots/${slotId}/pack-fit`, "GET", undefined, "no-store");
+// 지시문과 모델은 그대로 두고 도구만 평가팩의 연습 도구로 바꾼 새 버전. 응답은 등록과 같은 모양
+export const makePracticeVersion = (slotId: number, packVersionId: number) =>
+  call<RegisterAgentResponse>(`/api/slots/${slotId}/practice-version`, "POST", { pack_version_id: packVersionId });
 export const listPacks = () => call<{ packs: Pack[] }>("/api/packs", "GET", undefined, "no-store").then((data) => data.packs);
 // 내 도구 서버로 문제를 만들고 비교하기. 서버는 저장하지 않으므로 문제를 화면이 갖고 있다가 다시 보낸다
 export type OwnTools = { servers: string[]; read_tools: number; purpose: string; public_only: boolean; draft_limit_krw: number; compare_limit_krw: number };

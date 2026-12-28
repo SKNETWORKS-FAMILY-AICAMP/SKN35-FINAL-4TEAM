@@ -140,7 +140,7 @@ def test_pack_fit_is_shown_before_choosing(client, draft, practice, monkeypatch)
     good = fit()
     assert good["read_tools"] == good["matched"] > 0 and good["mismatched"] == []
     practice(_change_schema)
-    assert fit() == {"read_tools": good["read_tools"], "matched": good["matched"] - 1, "mismatched": ["list_issues"]}
+    assert fit() == {"read_tools": good["read_tools"], "matched": good["matched"] - 1, "mismatched": ["list_issues"], "unlabeled": good["unlabeled"]}
     (eng_tool_check.PACKS / "moved").mkdir()
     monkeypatch.setattr(eng_tool_check, "PACKS", eng_tool_check.PACKS / "moved")
     eng_tool_check._practice_tools.cache_clear()

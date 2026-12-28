@@ -218,7 +218,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
       return <>
         {open.length > 0 && <><h2 className="receipt-sub">무엇을 비교해 볼까요?</h2><p className="small muted">하나를 고르면 비교 만들기 화면으로 가요. 나중에 내 에이전트에서도 할 수 있어요.</p>
           <div className="receipt-tiles">{[...open.filter((s) => s.service !== null), ...open.filter((s) => s.service === null)].map(tile)}</div></>}
-        {!open.length && <p className="note">이 설정에는 다른 도구로 바꿔 비교할 수 있는 부분이 없어요.</p>}
+        {!open.length && <p className="note">이 설정에는 다른 도구로 바꿔 비교할 수 있는 부분이 없어요.{method === "file" && receipt.slots[0] && <> 도구를 연습 도구로 바꾸면 비교할 수 있어요. <Link className="underline" href={`/live?version=${receipt.agent_version_id}&slot=${receipt.slots[0].slot_id}`}>연습 도구로 바꿔 비교 만들기</Link></>}</p>}
         {checkOnly.length > 0 && <p className="receipt-check"><PencilLine size={17} aria-hidden="true" /><span><b>{checkOnly.map((s) => s.name).join(" · ")}</b>: 지금 상태 점검만 할 수 있어요. 바꾸는 도구라 다른 도구와 바꿔 비교하지는 않아요.</span></p>}
       </>;
     })()}
@@ -229,7 +229,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
       <details className="receipt-tech"><summary>기술 정보</summary>에이전트 #{receipt.agent_id} · 버전 #{receipt.agent_version_id} · 문의할 때 알려 주세요</details></div>
   </section>;
 
-  if (!method || blocked) return <><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">지금 가진 것에 맞는 칸을 골라 주세요. 쓰고 있는 에이전트 설정은 바뀌지 않아요.</p></div><div className="method-tiles">{(Object.entries(methods) as [Method, (typeof methods)[Method]][]).map(([id, item]) => {
+  if (!method || blocked) return <><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">지금 가진 것에 맞는 칸을 골라 주세요. 쓰고 있는 에이전트 설정은 바뀌지 않아요. <b>지금은 IT 운영 업무만 정식으로 비교해요.</b> 도구가 달라도 등록할 수 있고, 비교할 때 연습 도구로 바꿀 수 있어요.</p></div><div className="method-tiles">{(Object.entries(methods) as [Method, (typeof methods)[Method]][]).map(([id, item]) => {
     const gets = <span className="method-gets">{item.gets.map(([text, ok]) => <span key={text as string} className={`method-get${ok ? " ok" : ""}`}>{ok === true ? <Check size={13} aria-hidden="true" /> : ok === false ? <Minus size={13} aria-hidden="true" /> : null}{ok === false && <span className="sr-only">안 됨: </span>}{text}</span>)}</span>;
     const inner = <><span className="service-icon"><item.icon size={22} /></span><h3>{item.title}{id === "runner" && runnerLocked ? <span className="pill soon">Plus</span> : item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p><p className="method-need">{id === "runner" && runnerLocked ? <><b>Plus 요금제에서 쓸 수 있어요.</b> 요금제 보기</> : <>필요한 것 · {item.need}</>}</p>
       {gets}</>;
@@ -261,7 +261,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
           <li><b>version</b> 모델 회사와 모델 이름, 온도, 기본 지시(instructions)</li>
           <li><b>version.connection_type</b> {method === "runner" ? "runner" : "spec_upload"}</li>
           <li><b>version.spec.services</b> 도구가 연결된 서비스</li>
-          <li><b>version.spec.tools</b> 도구마다 이름, 설명, 받는 값, 서비스, 읽기·쓰기 구분. 쓰기 도구는 하는 일(capabilities)도 적어요.</li>
+          <li><b>version.spec.tools</b> 도구마다 이름, 설명, 받는 값, 서비스, 읽기·쓰기 구분, 하는 일 이름표(capabilities). 조회 도구도 이름표가 없으면 실험을 만들 때 막힐 수 있어요.</li>
         </ul>
         <p className="small muted">{method === "runner" ? "위의 예시 파일에서 값만 바꿔 쓰면 돼요." : <>줄마다 설명을 단 <a className="underline" href="/examples/agent-minimal.yaml" download>가장 짧은 예시(YAML)</a>에서 값만 바꿔 쓰면 돼요.</>}</p>
       </details>

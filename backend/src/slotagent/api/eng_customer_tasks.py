@@ -6,11 +6,13 @@ POST /api/slots/{slot_id}/own-tasks/compare   확인한 문제로 구성 비교 
 GET  /api/own-tasks/{job_id}                  상태나 결과
 
 DB 에 저장하지 않습니다. 문제와 결과는 화면이 갖고 있다가 비교할 때 다시 보내고, 정답은 그때 사용자의 서버에서 다시 계산해 맞춰 봅니다.
+서버에 SLOTAGENT_OWN_TASKS=1 을 넣은 곳에서만 켜집니다 (12/27 지금은 IT 운영 평가팩 비교만 정식으로 제공).
 접속 키도 저장하지 않습니다. 채택·기각은 내지 않으며 평가팩 실험·리포트와 이어지지 않습니다.
 """
 from __future__ import annotations
 
 import logging
+import os
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -18,7 +20,7 @@ from decimal import Decimal
 from threading import Lock
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from slotagent.api import eng_limits
@@ -33,7 +35,14 @@ from slotagent.orchestrator import customer_tasks as ct
 from slotagent.orchestrator.customer_web import WebServers
 
 log = logging.getLogger(__name__)
-router = APIRouter(prefix="/api")
+
+
+def _enabled() -> None:
+    if os.environ.get("SLOTAGENT_OWN_TASKS") != "1":
+        raise CheckError("not_found", ["내 도구로 문제를 만드는 기능은 지금 쓰지 않습니다."])
+
+
+router = APIRouter(prefix="/api", dependencies=[Depends(_enabled)])
 
 DRAFT_MODEL = {"provider": "openai", "model": "gpt-6.2-sol", "runtime": {"max_output_tokens": 16000, "reasoning_effort": "medium"}}
 DRAFT_KRW, COMPARE_KRW = 200, 500          # 한 번에 쓰는 상한. 이미 보낸 호출만큼은 넘을 수 있음

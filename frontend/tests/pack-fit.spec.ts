@@ -22,7 +22,7 @@ test("explains each task set and says before planning whether my tools fit", asy
   const about = page.getByRole("group", { name: "고른 문제 세트 소개" });
   const plan = page.getByRole("button", { name: "시험 규모 정하기" });
   await choose.selectOption("7");
-  await expect(about.getByRole("alert")).toContainText("44개 중 29개가 이 세트의 연습 도구와 달라요(read_log, list_runs 등)");
+  await expect(about.getByRole("group", { name: "연습 도구로 바꾸기" })).toContainText("44개 중 29개가 연습 도구와 달라서(read_log, list_runs 등)");
   await expect(plan).toBeDisabled();
   await about.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/pack-misfit-${test.info().project.name}.png` });
@@ -35,4 +35,38 @@ test("explains each task set and says before planning whether my tools fit", asy
   await expect(about).toContainText("44개를 모두 쓸 수 있어요");
   await expect(plan).toBeEnabled();
   await page.screenshot({ path: `test-results/pack-fit-${test.info().project.name}.png` });
+});
+
+test("continues with practice tools when my tools differ", async ({ page }) => {
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google"] } }));
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: me }));
+  await page.route("**/api/packs", (route) => route.fulfill({ json: { packs: [pack(9, "v0.5")] } }));
+  await page.route("**/api/slots/31/pack-fit", (route) => route.fulfill({ json: { own_tasks: false, fits: [{ pack_version_id: 9, fit: { read_tools: 3, matched: 0, mismatched: ["a", "b", "c"], unlabeled: 0 } }] } }));
+  await page.route("**/api/slots/4*/pack-fit", (route) => route.fulfill({ json: { own_tasks: false, fits: [{ pack_version_id: 9, fit: { read_tools: 53, matched: 53, mismatched: [], unlabeled: 0 } }] } }));
+  await page.route("**/api/slots/*/candidates", (route) => { const slot = Number(route.request().url().match(/slots\/(\d+)/)![1]);
+    return route.fulfill({ json: { slot_id: slot, candidates: [{ candidate_id: slot * 10, label: "A", name: `기준 ${slot}`, component_kind: "tool_bundle", is_baseline: true, spec_hash: "A" }] } }); });
+  let sent: unknown;
+  await page.route("**/api/slots/31/practice-version", (route) => { sent = route.request().postDataJSON();
+    const slot = (slot_id: number, name: string, service: string | null, access: string | null, comparable = true) => ({ slot_id, name, service, access, comparable, not_comparable_reason: comparable ? null : "쓰기", baseline_candidate_id: slot_id * 10 });
+    return route.fulfill({ json: { agent_id: 1, agent_version_id: 131, slots: [slot(41, "GitHub 조회", "github", "read"), slot(42, "GitHub 쓰기", "github", "write", false), slot(43, "에이전트 전체", null, null)] } }); });
+  await page.goto("/live?version=130&slot=31");
+  await expect(page.getByText("지금은 IT 운영 업무만 정식으로 비교해요.")).toBeVisible();
+  const change = page.getByRole("group", { name: "연습 도구로 바꾸기" });
+  await expect(change).toContainText("내 도구의 성능은 아니에요");
+  await expect(page.getByText("내 도구로 만든 문제로 시험하기")).toHaveCount(0);
+  await change.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/practice-before-${test.info().project.name}.png` });
+  await change.getByRole("button", { name: "연습 도구로 바꿔서 계속하기" }).click();
+  await expect(page.getByText("연습 도구로 바꾼 새 버전 #131으로 이어 가요")).toBeVisible();
+  await expect(page.getByText("53개를 모두 쓸 수 있어요")).toBeVisible();
+  await expect(change).toHaveCount(0);
+  expect(sent).toEqual({ pack_version_id: 9 });
+  await expect(page).toHaveURL(/version=131&slot=41/);
+  const part = page.getByLabel("바꿔 볼 부분");
+  await expect(part.locator("option")).toHaveText(["GitHub 조회", "에이전트 전체"]);
+  await part.selectOption("43");
+  await expect(page).toHaveURL(/version=131&slot=43/);
+  await part.selectOption("41");
+  await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toBeEnabled();
+  await page.screenshot({ path: `test-results/practice-after-${test.info().project.name}.png`, fullPage: true });
 });

@@ -9,8 +9,9 @@ POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
 GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것, 무료는 빈 목록)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
-GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록과 소개(다루는 서비스, 연습 문항 예시)
+GET  /api/packs                      고를 수 있는 평가팩(팩마다 가장 최근에 잠근 버전)과 소개(다루는 서비스, 연습 문항 예시)
 GET  /api/slots/{slot_id}/pack-fit    평가팩마다 내 도구가 연습 서버와 맞는지. 시작 전 대조와 같은 규칙
+POST /api/slots/{slot_id}/practice-version  지시문·모델은 그대로, 도구만 평가팩의 연습 도구로 바꾼 새 에이전트 버전
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 후보와 실험은 내 에이전트의 자리에만 만들 수 있음. 남의 자리와 없는 자리는 같은 404.
@@ -22,13 +23,21 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Path, Query, Request, Response
 from fastapi.responses import JSONResponse
+from psycopg.types.json import Jsonb
 
 from slotagent.api import eng_limits
 from slotagent.common import contracts, session
-from slotagent.common.checks import CheckError, check_whole_agent, shared_sql
-from slotagent.common.hashing import canonical_hash
+from slotagent.common.checks import (
+    CheckError,
+    baseline_component,
+    build_slots,
+    check_registration,
+    check_whole_agent,
+    shared_sql,
+)
+from slotagent.common.hashing import agent_spec_hash, canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
-from slotagent.engine.eng_tool_check import pack_fit
+from slotagent.engine.eng_tool_check import pack_fit, practice_spec
 from slotagent.intake import github_spec, runner_credentials, service
 
 router = APIRouter(prefix="/api")
@@ -234,7 +243,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
 
 @router.get("/packs")
 def list_packs_route(request: Request):
-    """잠긴 평가팩만, 최근에 잠근 것부터. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
+    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
     _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
@@ -249,7 +258,10 @@ def list_packs_route(request: Request):
                              ORDER BY s.is_representative DESC, s.template_id LIMIT 3)
                  FROM sa_pack_versions p JOIN sa_domains d USING (domain_code)
                  LEFT JOIN sa_templates t USING (pack_version_id) LEFT JOIN sa_tasks k USING (template_id)
-                WHERE p.status='locked' GROUP BY p.pack_version_id, d.name
+                WHERE p.status='locked' AND NOT EXISTS (SELECT 1 FROM sa_pack_versions n
+                        WHERE n.pack_code = p.pack_code AND n.status='locked'
+                          AND (n.locked_at, n.pack_version_id) > (p.locked_at, p.pack_version_id))
+                GROUP BY p.pack_version_id, d.name
                 ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
     return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks",
                                 "task_types", "services", "examples"), row, strict=True))
@@ -264,7 +276,61 @@ def pack_fit_route(request: Request, slot_id: Id):
             """SELECT v.connection_type, v.spec FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
                 WHERE s.slot_id = %s""", (slot_id,)).fetchone()
         packs = conn.execute("SELECT pack_version_id, pack_code, version FROM sa_pack_versions WHERE status='locked'").fetchall()
-    return {"fits": [{"pack_version_id": i, "fit": pack_fit(connection, spec, code, version)} for i, code, version in packs]}
+    return {"fits": [{"pack_version_id": i, "fit": pack_fit(connection, spec, code, version)} for i, code, version in packs],
+            "own_tasks": os.environ.get("SLOTAGENT_OWN_TASKS") == "1"}
+
+
+@router.post("/slots/{slot_id}/practice-version")
+def practice_version_route(request: Request, slot_id: Id, pack_version_id: Annotated[int, Body(embed=True, ge=1, le=2**63 - 1)]):
+    """등록한 버전은 안 고치고 새 버전을 더함. 같은 구성의 버전이 이미 있으면 그것을 돌려줌."""
+    user = _user()
+    with request.app.state.connect() as conn, conn.transaction():
+        check_slot_owner(conn, slot_id, user)
+        agent, connection, control, provider, model, temperature, instructions, spec = conn.execute(
+            """SELECT v.agent_id, v.connection_type, v.control_level, v.model_provider, v.model, v.temperature, v.instructions, v.spec
+                 FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id) WHERE s.slot_id = %s""", (slot_id,)).fetchone()
+        if connection != "spec_upload":
+            raise CheckError("invalid_spec", ["파일로 등록한 에이전트만 연습 도구로 바꿀 수 있습니다."])
+        pack = conn.execute("SELECT pack_code, version FROM sa_pack_versions WHERE pack_version_id = %s AND status = 'locked'",
+                            (pack_version_id,)).fetchone()
+        if pack is None:
+            raise CheckError("not_found", ["쓸 수 있는 평가팩 버전이 없습니다."])
+        if (new := practice_spec(spec, *pack)) is None:
+            raise CheckError("invalid_spec", ["이 평가팩은 연습 도구 목록이 없어 바꿀 수 없습니다."])
+        contracts.validate("agent_spec", new)
+        check_registration(connection, new, {"model": model, "model_provider": provider, "temperature": float(temperature)})
+        conn.execute("SELECT 1 FROM sa_agents WHERE agent_id = %s FOR UPDATE", (agent,))   # 두 번 눌러도 버전 하나
+        digest = agent_spec_hash(model, float(temperature), instructions, new)
+        found = conn.execute("SELECT agent_version_id FROM sa_agent_versions WHERE agent_id = %s AND spec_hash = %s "
+                             "ORDER BY version_no DESC LIMIT 1", (agent, digest)).fetchone()
+        version = found[0] if found else _add_version(conn, agent, digest, new, (connection, control, provider, model, temperature, instructions))
+        slots = conn.execute(
+            """SELECT s.slot_id, s.name, s.service, s.access, s.comparable, s.not_comparable_reason, c.candidate_id
+                 FROM sa_slots s JOIN sa_candidates c ON c.slot_id = s.slot_id AND c.is_baseline
+                WHERE s.agent_version_id = %s ORDER BY s.slot_id""", (version,)).fetchall()
+    keys = ("slot_id", "name", "service", "access", "comparable", "not_comparable_reason", "baseline_candidate_id")
+    return contracts.validate("api", {"agent_id": agent, "agent_version_id": version,
+                                      "slots": [dict(zip(keys, row, strict=True)) for row in slots]}, part="register_agent_response")
+
+
+def _add_version(conn, agent: int, digest: str, spec: dict, same: tuple) -> int:
+    """service.register_agent 의 버전·자리·기준 후보 저장과 같은 모양. 그 함수는 새 에이전트의 첫 버전만 만듦."""
+    version, = conn.execute(
+        """INSERT INTO sa_agent_versions (agent_id, version_no, connection_type, control_level, model_provider, model, temperature,
+                                          instructions, spec, spec_schema_version, spec_hash)
+           SELECT %s, max(version_no) + 1, %s, %s, %s, %s, %s, %s, %s, %s, %s FROM sa_agent_versions WHERE agent_id = %s
+           RETURNING agent_version_id""", (agent, *same, Jsonb(spec), spec["schema_version"], digest, agent)).fetchone()
+    for slot in build_slots(same[0], same[1], spec):
+        slot_id, = conn.execute(
+            """INSERT INTO sa_slots (agent_version_id, name, service, access, comparable, not_comparable_reason)
+               VALUES (%s, %s, %s, %s, %s, %s) RETURNING slot_id""",
+            (version, slot["name"], slot["service"], slot["access"], slot["comparable"], slot["not_comparable_reason"])).fetchone()
+        comp = baseline_component(spec, slot)
+        conn.execute(
+            """INSERT INTO sa_candidates (slot_id, label, name, component_kind, component_spec, spec_schema_version, spec_hash, is_baseline)
+               VALUES (%s, 'A', %s, %s, %s, %s, %s, TRUE)""",
+            (slot_id, slot["name"], comp["kind"], Jsonb(comp), comp["schema_version"], canonical_hash(comp)))
+    return version
 
 
 @router.get("/slots/{slot_id}/opponents")
