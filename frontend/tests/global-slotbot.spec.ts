@@ -119,7 +119,7 @@ test("SlotBot is absent from login, signup and account management and restores i
 });
 
 
-test("initial suggestions disappear immediately on send; pending question and spinner appear once", async ({ page }) => {
+test("initial suggestions disappear immediately on send; pending question and spinner appear once", async ({ page }, testInfo) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
   let release!: () => void;
@@ -134,6 +134,23 @@ test("initial suggestions disappear immediately on send; pending question and sp
   const widget = page.locator("#global-slotbot");
   const suggestions = widget.getByLabel("추천 질문");
   await expect(suggestions).toBeVisible();
+  const greeting = widget.locator(".global-slotbot-greeting");
+  await expect(greeting.locator("br")).toHaveCount(1);
+  await expect(greeting).toHaveCSS("word-break", "keep-all");
+  const suggestionButtons = suggestions.getByRole("button");
+  await expect(suggestionButtons).toHaveCount(3);
+  await expect(suggestionButtons.first()).toHaveCSS("background-color", "rgb(234, 241, 255)");
+  await expect(suggestionButtons.first()).toHaveCSS("font-size", "12px");
+  await expect(suggestionButtons.first()).toHaveCSS("word-break", "keep-all");
+  expect(await suggestions.evaluate(element => {
+    const group = element.getBoundingClientRect();
+    const log = element.parentElement!.getBoundingClientRect();
+    const bounds = [...element.querySelectorAll("button")].map(button => button.getBoundingClientRect());
+    return log.bottom - group.bottom >= 0 && log.bottom - group.bottom <= 16 && bounds.every((button, index) => button.height >= 32 && button.width === group.width && (index === 0 || button.top >= bounds[index - 1].bottom + 5));
+  })).toBe(true);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-initial-" + testInfo.project.name + ".png"});
+  }
   await suggestions.getByRole("button", { name: "최근 실험 결과를 보여줘" }).click();
   try {
     await expect(suggestions).toHaveCount(0);

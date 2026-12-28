@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Ellipsis, History, LoaderCircle, Pencil, Plus, Send, Trash2 } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronRight, Ellipsis, History, ListChecks, LoaderCircle, Pencil, Plug, Plus, Send, Trash2, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
 import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
@@ -19,6 +19,8 @@ function conversationDate(value: string) {
   return { full, compact };
 }
 const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 실험 결과를 보여줘", "무료 요금제에서 결과를 며칠 동안 볼 수 있어?"];
+const GENERAL_QUESTION_ICONS = [Plug, BarChart3, CalendarDays];
+const RESULT_QUESTION_ICONS = [BarChart3, ListChecks, BarChart3, TrendingUp];
 const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
@@ -581,13 +583,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있어요…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
       {active && !resumed && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
-      {showSuggestions && <>
-        <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
-        <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
-          {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question) =>
-            <button type="button" key={question} onClick={() => void sendQuestion(question)}>{question}</button>)}
-        </div>
-      </>}
+      {showSuggestions && <p className="m b global-slotbot-greeting">안녕하세요! SlotBot이에요.<br />이용 방법이나 실험 결과에 대해 물어보세요.</p>}
       {turns.map(({ question, answer, restored }, index) => <article key={index} className="mt-4">
         {question && <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>}
         <div className={floating ? "m b global-slotbot-answer" : undefined}>
@@ -716,6 +712,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
         </div>
       </article>}
       {!pending && error && <p role="alert" className="err">{error}</p>}
+      {showSuggestions && <div className="global-slotbot-suggestions" role="group" aria-label="추천 질문">
+        <p className="global-slotbot-suggestions-label" aria-hidden="true">추천 질문</p>
+        {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question, index) => {
+          const QuestionIcon = (experimentId ? RESULT_QUESTION_ICONS : GENERAL_QUESTION_ICONS)[index];
+          return <button type="button" key={question} onClick={() => void sendQuestion(question)}>
+            <QuestionIcon size={14} aria-hidden="true" /><span>{question}</span><ChevronRight size={13} aria-hidden="true" />
+          </button>;
+        })}
+      </div>}
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
       <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
