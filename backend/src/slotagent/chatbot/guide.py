@@ -225,6 +225,8 @@ def connection_workflow_headings(question: str) -> tuple[str, ...]:
         if re.search(r"등록.*(?:싶|하려|어떻게|방법|순서)|(?:어떻게|방법).*등록", body) and not re.search(r"차이|비교\s*실험", body):
             return ("파일 명세를 어떻게 등록하나요?", "파일 명세의 필수 정보는 무엇인가요?")
     elif method == "외부 API":
+        if re.search(r"무료|유료|free|plus|플러스|구독|요금제", body, re.I) and re.search(r"비교|진단|사용|이용", body):
+            return ("API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?", _API_LIMITS)
         if _EXTERNAL_LIMIT.search(body) or re.search(r"왜.*(?:다르|점수|승자)|정식\s*(?:평가|비교)|(?:어느|어떤).*에이전트.*(?:더\s*좋|우수)|점수|승자|순위", body):
             return (_API_LIMITS, _API_RESULTS)
         if confirm:
@@ -632,9 +634,24 @@ def retrieve(query: dict) -> dict:
     if workflow and headings == set(workflow):
         if text.startswith("파일 명세:") and re.search(r"등록.*(?:제대로|정상|성공|됐|되었).*확인", text):
             return {**data, "authoritative_guide": True, "answer":
+                    "등록 완료 화면의 **에이전트를 등록했어요**와 **설정을 서버에 저장했어요** 문구를 확인하세요. "
                     "파일 명세 검증 및 등록이 성공하면 내 에이전트 목록에서 등록한 이름과 구성을 확인하세요. "
                     "등록 이후 비교 가능한 슬롯이 표시되는지도 확인하세요. 등록 성공과 실제 도구 실행 성공은 다릅니다. "
                     "등록 오류가 있다면 화면의 검증 메시지를 확인하세요."}
+        if workflow == ("파일 명세를 어떻게 등록하나요?", "정식 실험 초안은 어떻게 만드나요?"):
+            return {**data, "authoritative_guide": True, "answer":
+                    "등록을 마쳤다면 내 에이전트 목록에서 비교할 에이전트를 선택하고 비교 만들기로 이동하세요. "
+                    "비교 가능한 슬롯에서 같은 슬롯의 후보를 선택하고 시험 문제 세트와 반복 횟수 등 조건을 설정한 뒤 실험 초안을 검토하세요."}
+        if workflow == ("API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?", _API_LIMITS):
+            return {**data, "authoritative_guide": True, "answer":
+                    "로그인 후 무료 회원도 운영자가 서버에 설정한 두 API의 참고용 A/B 진단은 이용할 수 있습니다. "
+                    "다만 서버에 대상이 설정되어 있어야 하며 정식 평가나 순위를 제공하지 않습니다. "
+                    "다른 에이전트와의 정식 비교 및 외부 에이전트 평가는 Plus 전용입니다."}
+        if workflow == ("API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?", _API_RESULTS) and re.search(r"어떤\s*정보|무슨\s*정보|필요|준비", text):
+            return {**data, "authoritative_guide": True, "answer":
+                    "운영자가 서버에 API A·B의 URL과 필요한 인증 정보를 미리 설정해야 합니다. "
+                    "사용자는 로그인한 뒤 읽기 전용 질문(최대 5개)을 입력하고 진단 실행에 동의하면 됩니다. "
+                    "API 키나 비밀값을 챗봇에 입력하지 마세요. 이 기능은 참고용 진단이며 정식 평가가 아닙니다."}
         return {**data, "authoritative_guide": True, "answer": "\n\n".join(hit.section.text for hit in hits)}
     if same_history_period_question(text) and any(hit.section.heading == HEADING for hit in hits):
         return {**data, "authoritative_guide": True, "answer":

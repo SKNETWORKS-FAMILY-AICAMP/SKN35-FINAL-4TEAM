@@ -104,7 +104,7 @@ def _read_guide(query: dict) -> dict:
                   " 동일 에이전트의 도구·지시문 후보 비교는 Free에서도 연결한 로그인 서비스마다 1회(최대 3회) 가능합니다.")
         if slotbot.api_diagnostic_plan_question(query["text"]):
             answer = ("외부 API A/B 참고용 진단은 정식 외부 에이전트 평가와 별개입니다. "
-                      "현재 서버 지정 API 진단은 로그인 후 이용할 수 있으며 정식 점수·승자·교체 판정은 제공하지 않습니다. " + answer)
+                      "현재 서버 지정 API 진단은 로그인 후 무료 회원도 이용할 수 있으며 정식 점수·승자·교체 판정은 제공하지 않습니다. " + answer)
         return {"found": True, "lines": [answer], "citations": [],
                 "answer": answer, "authoritative_policy": True}
     data = guide.retrieve(query)

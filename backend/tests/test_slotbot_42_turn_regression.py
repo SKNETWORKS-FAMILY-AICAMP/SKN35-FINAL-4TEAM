@@ -79,6 +79,13 @@ def test_existing_six_turn_dialog_matches_baseline(monkeypatch, scenario):
                 "content": data.get("answer") or data.get("lines"), "experiment_id": data.get("experiment_id"),
                 "draft": section.get("draft"),
             })
+        if review := case.get("review"):
+            assert len(evidence) == 1 and evidence[0]["kind"] == "guide", question
+            assert evidence[0]["headings"] == review["expected_headings"], question
+            content = evidence[0]["content"]
+            if isinstance(content, list):
+                content = "\n".join(content)
+            assert all(term in content for term in review["required_terms"]), question
         observed = {
             "scenario": scenario, "turn": case["turn"], "question": question, "route": reply["route"],
             "message": reply.get("message"), "evidence": evidence,
