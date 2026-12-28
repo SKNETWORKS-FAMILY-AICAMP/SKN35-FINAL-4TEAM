@@ -26,9 +26,11 @@ def api(agent_db_context, monkeypatch):
     return TestClient(create_app(lambda: nullcontext(conn)), raise_server_exceptions=False), conn
 
 
-def lock(conn, version, code=CODE, days=0):
+def lock(conn, version, code=CODE, days=0, split="held"):
     pack, = conn.execute("INSERT INTO sa_pack_versions (domain_code, pack_code, version) VALUES ('it_ops',%s,%s) RETURNING pack_version_id",
                          (code, version)).fetchone()
+    conn.execute("""WITH t AS (INSERT INTO sa_templates (pack_version_id, code, question_pattern, split) VALUES (%s,'T1','q',%s) RETURNING template_id)
+                    INSERT INTO sa_tasks (template_id, code, prompt, seed) SELECT template_id, 'T1-0', 'q', 1 FROM t""", (pack, split))
     conn.execute("INSERT INTO sa_data_snapshots (pack_version_id, source_kind, location, content_hash, frozen_at) "
                  "VALUES (%s,'fixed_response','x','frozen',now())", (pack,))
     conn.execute("UPDATE sa_pack_versions SET status='locked', locked_at=now()+make_interval(days=>%s) WHERE pack_version_id=%s", (days, pack))
@@ -90,8 +92,9 @@ def test_refusals(api, agent_request, monkeypatch):
 def test_only_the_latest_version_of_each_pack_is_listed(api):
     client, conn = api
     old, new, other = lock(conn, "t-old", "t-pack", 100), lock(conn, "t-new", "t-pack", 200), lock(conn, "t-1", "t-other", 1)
+    dev_only = lock(conn, "0.0.1", "t-check", 300, split="dev")  # 최종 평가 문항이 없는 연결 확인용 팩
     listed = [p["pack_version_id"] for p in client.get("/api/packs").json()["packs"]]
-    assert new in listed and other in listed and old not in listed
+    assert new in listed and other in listed and old not in listed and dev_only not in listed
 
 
 def test_own_tasks_is_off_unless_turned_on(api, agent_request, monkeypatch):
