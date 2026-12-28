@@ -24,6 +24,8 @@ version:
       description: 릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.
       service: github            # 위 services의 code
       access: read               # 읽기만 하면 read, 바꾸거나 보내면 write
+      capabilities:              # 도구가 하는 일(이름표). 조회 도구도 적어야 실험을 만들 수 있어요. 이름은 전체 예시 파일을 참고하세요
+      - github.releases.read
       origin: mcp:it-ops-v02     # MCP 서버의 도구는 mcp:서버이름, 직접 만든 도구는 custom
       parameters:                # 도구가 받는 값 (JSON Schema). 연습 서버의 도구와 똑같아야 시작돼요
         type: object
