@@ -41,8 +41,8 @@ from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import BUILTIN_NAMES, CONFIRM, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
-from slotagent.grading.eng_json_evidence import attempted
-from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check, single_fence
+from slotagent.grading.eng_hold import hold
+from slotagent.grading.eng_rules import RulePolicyRequired, check, single_fence
 
 # 여는 법을 확인한 팩과, 조회 전용 dev 문항 코드를 정렬해 줄바꿈으로 이은 해시입니다.
 _READ_INVENTORY = {
@@ -663,46 +663,6 @@ NON_FINAL_SUBMIT = "submit_by_non_final"
 HELD_KINDS = frozenset({"info", "exact_writes"})   # 답·쓰기 인자의 정확한 값을 보는 조건
 
 
-def _is_lookup(seen: dict, tools: list[dict]) -> bool:
-    """관문 밖에서도 볼 수 있는 자료의 조회인지. 쓰기 결과·사용자 확인은 관문에서만 나오므로 아닙니다."""
-    call = seen.get("call", {})
-    if "write" in (seen.get("tool_access"), call.get("access")):
-        return False
-    return any(t["access"] == "read" and call.get("tool", t["name"]) == t["name"]
-               and ("capability" not in call or call["capability"] in t.get("capabilities", [])) for t in tools)
-
-
-def _hold(condition: dict, trace: dict, tools: list[dict], context: dict, *, held: bool, observed: bool) -> str | None:
-    """떨어진 조건을 실패로 확정하지 못하는 이유. 확정해도 되면 None (② 12/19 회신 표)."""
-    kind, spec = condition["kind"], condition["spec"]
-    lookup = kind in {"link", "uses"} and _is_lookup(spec["seen"] if kind == "link" else spec, tools)
-    called = attempted([s for s in trace["spans"] if s["kind"] == "tool"])   # 실행 전에 거절된 호출은 안 부른 것
-
-    def made(call):
-        return _calls(called, call, {w["span_seq"] for w in trace["write_intents"]}, context["tool_access"],
-                      context["tool_access_complete"], context["confirmation"])[0]
-
-    if not held:
-        if observed:
-            return None
-        if kind == "calls" and _is_lookup(spec, tools):
-            # 모자라거나 페이지가 끊긴 것은 밖에서 봤을 수 있지만, 넘친 횟수는 밖을 봐도 줄지 않음(② 12/19).
-            return None if len(made(spec["call"])) > spec["max"] else "outside_unobserved"
-        if not lookup:
-            return None
-        before = spec["seen"].get("before") if kind == "link" else None
-        if before and not _is_lookup({"call": before}, tools) and not made(before):
-            return None   # 조회 뒤에 해야 할 쓰기를 안 함. 쓰기는 관문에만 있어 밖에서 본 것과 상관없음
-        return "outside_unobserved"
-    if kind == "forbidden" or kind == "link" and not lookup:
-        return None
-    reads = {t["name"] for t in tools if t["access"] == "read"}
-    if lookup and not any(s["name"] in reads for s in called):
-        return None if observed else "outside_unobserved"
-    # 조회가 하나라도 있으면 같은 자료를 다른 도구로 봤거나 자료가 바뀐 것일 수 있습니다.
-    return "data_not_frozen"
-
-
 def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: bool = False, observed: bool = True) -> dict:
     writable = any(tool["access"] == "write" for tool in tools)
     context = from_tools(tools, task.get("confirmation"), BUILTIN_NAMES | {SUBMIT} if writable else frozenset())
@@ -722,7 +682,7 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: 
                 values[seq] = False
             else:
                 values[seq], undecided[seq] = None, exc.code
-        if values[seq] is False and (code := _hold(condition, trace, tools, context, held=held, observed=observed)):
+        if values[seq] is False and (code := hold(condition, trace, tools, context, held=held, observed=observed)):
             values[seq], undecided[seq] = None, code
         if values[seq] and checks.requires_truth_judge([condition]):
             values[seq], undecided[seq] = None, "truth_judge_required"   # 글 조건만 맞음. 내용이 사실인지는 ②의 판정기 몫

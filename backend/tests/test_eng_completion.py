@@ -383,3 +383,23 @@ def test_final_analysis_is_newest_with_report(experiment):
     report(conn, ids, b)
     assert advance.final_analysis_id(conn, ids["experiment"]) == b
     assert advance.on_reports_done(conn, ids["experiment"]) == []
+
+
+def test_single_candidate_is_done_after_grading(experiment):
+    """비교할 후보가 없으면 분석·리포트를 기다리지 않고, 전체 채점이 끝나야만 끝남."""
+    conn, ids = experiment
+    with conn.transaction():   # 잠긴 실험에서 비교 후보만 빼 후보 하나짜리로 만듦
+        conn.execute("SET LOCAL session_replication_role=replica")
+        other = conn.execute("""SELECT experiment_candidate_id FROM sa_experiment_candidates
+                                 WHERE experiment_id=%s AND role<>'baseline'""", (ids["experiment"],)).fetchone()[0]
+        gone = [r[0] for r in conn.execute("DELETE FROM sa_trials WHERE experiment_candidate_id=%s RETURNING trial_id", (other,))]
+        conn.execute("DELETE FROM sa_jobs WHERE kind='run_trial' AND payload->>'trial_id'=ANY(%s)", ([str(t) for t in gone],))
+        conn.execute("DELETE FROM sa_experiment_candidates WHERE experiment_candidate_id=%s", (other,))
+    left = [t for t in ids["trials"] if t not in gone]
+    assert left and gone
+    run(conn, *left)
+    assert advance.on_reports_done(conn, ids["experiment"]) == ["grading_missing"]
+    grading(conn, {**ids, "trials": left})
+    assert status(conn, ids) == ("done", None)
+    assert conn.execute("SELECT count(*) FROM sa_jobs j JOIN sa_grading_runs g ON j.payload->>'grading_run_id'=g.grading_run_id::text "
+                        "WHERE j.kind='analyze' AND g.experiment_id=%s", (ids["experiment"],)).fetchone()[0] == 0
