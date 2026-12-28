@@ -1,5 +1,5 @@
 {
-  "baseline": "0218ff7399e583100aeb261016d68b24474804c2",
+  "baseline": "cfdbc482 original; 20c74eae integrated + reviewed CLI Runner, connection context and Plus policy (2026-12-29)",
   "turns": [
     {
       "question": "이 플랫폼은 어떤 서비스인가요?",
@@ -13,14 +13,46 @@
       "scenario": 1,
       "turn": 2,
       "route": "guide",
-      "sha256": "d0e966f41bfb0138959fef16b4c5869dce8999ec0a12c5c839e0eb89dcb56ca0"
+      "sha256": "21ac91254ec49df12e5e580cae56c5ce4e8aeb427ee997b85263b5aa42a97d23",
+      "review": {
+        "previous_sha256": "d0e966f41bfb0138959fef16b4c5869dce8999ec0a12c5c839e0eb89dcb56ca0",
+        "previous_route": "guide",
+        "remote_previous_sha256": "21ac91254ec49df12e5e580cae56c5ce4e8aeb427ee997b85263b5aa42a97d23",
+        "expected_headings": [
+          "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+        ],
+        "required_terms": [
+          "파일 명세",
+          "Runner",
+          "외부 API",
+          "실행 프로그램이 있어요",
+          "설정 파일만 있어요",
+          "참고"
+        ]
+      }
     },
     {
       "question": "연결 방식 3가지에 대해 알려주세요.",
       "scenario": 1,
       "turn": 3,
       "route": "guide",
-      "sha256": "f3df9bc9e8ccb8cb64d0b87a483ab6a985ed75c0bf899742e5db7193ede14178"
+      "sha256": "0e43624688ecf165646c6432bdf1e8af60df6bb98e02dfcbfc9e181e7e7c9106",
+      "review": {
+        "previous_sha256": "f3df9bc9e8ccb8cb64d0b87a483ab6a985ed75c0bf899742e5db7193ede14178",
+        "previous_route": "guide",
+        "remote_previous_sha256": "0e43624688ecf165646c6432bdf1e8af60df6bb98e02dfcbfc9e181e7e7c9106",
+        "expected_headings": [
+          "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+        ],
+        "required_terms": [
+          "파일 명세",
+          "Runner",
+          "외부 API",
+          "실행 프로그램이 있어요",
+          "설정 파일만 있어요",
+          "참고"
+        ]
+      }
     },
     {
       "question": "개발자가 아닌 사람도 사용할 수 있나요?",
@@ -48,126 +80,409 @@
       "scenario": 2,
       "turn": 1,
       "route": "guide",
-      "sha256": "c209f0ce05c4810db6f2e133b47f4cf03464c841f66249ca416094be29edd370"
+      "sha256": "f57ab507f1473b80a66c595ac6d4c879a9cdd47bf5641c6df20eba8c71ba6a49",
+      "review": {
+        "previous_sha256": "c209f0ce05c4810db6f2e133b47f4cf03464c841f66249ca416094be29edd370",
+        "previous_route": "guide",
+        "remote_previous_sha256": "f57ab507f1473b80a66c595ac6d4c879a9cdd47bf5641c6df20eba8c71ba6a49",
+        "expected_headings": [
+          "파일 명세를 어떻게 등록하나요?",
+          "파일 명세의 필수 정보는 무엇인가요?"
+        ],
+        "required_terms": [
+          "파일 업로드로 연결",
+          "JSON",
+          "YAML",
+          "모델"
+        ]
+      }
     },
     {
       "question": "어떤 정보를 파일에 넣어야 하나요?",
       "scenario": 2,
       "turn": 2,
       "route": "guide",
-      "sha256": "ecbd54475e86d41a9f40671b6b341997af9a773822cda945d33c6221e53be235"
+      "sha256": "483e1879af548cfc38af1917c557d7bcde675b6aeefdd8641bf7d28d411201ee",
+      "review": {
+        "previous_sha256": "ecbd54475e86d41a9f40671b6b341997af9a773822cda945d33c6221e53be235",
+        "previous_route": "guide",
+        "remote_previous_sha256": "483e1879af548cfc38af1917c557d7bcde675b6aeefdd8641bf7d28d411201ee",
+        "expected_headings": [
+          "파일 명세의 필수 정보는 무엇인가요?"
+        ],
+        "required_terms": [
+          "에이전트 이름",
+          "모델명",
+          "도구 정의",
+          "스키마",
+          "API 키는 명세에 적지 않습니다"
+        ]
+      }
     },
     {
       "question": "JSON 말고 YAML도 가능한가요?",
       "scenario": 2,
       "turn": 3,
       "route": "guide",
-      "sha256": "128b4a016aed544c0bdb978782fffe73a1ace64cbf6e08a4bc5965647d5c6445"
+      "sha256": "95cb6020e323697aaff600e5accc0930d5e6352d94832612be93a5c31cff23fb",
+      "review": {
+        "previous_sha256": "128b4a016aed544c0bdb978782fffe73a1ace64cbf6e08a4bc5965647d5c6445",
+        "previous_route": "guide",
+        "remote_previous_sha256": "95cb6020e323697aaff600e5accc0930d5e6352d94832612be93a5c31cff23fb",
+        "expected_headings": [
+          "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?"
+        ],
+        "required_terms": [
+          "JSON",
+          "YAML",
+          "JSON 또는 YAML",
+          "소스 코드 전체를 업로드하는 방식이 아닙니다"
+        ]
+      }
     },
     {
       "question": "GitHub에 있는 파일도 사용할 수 있나요?",
       "scenario": 2,
       "turn": 4,
       "route": "guide",
-      "sha256": "343a7185cad33b24a3fe484a2d51c36fe7495fbef2191a844efd893f1ecb7b26"
+      "sha256": "b3916d1a6e106dbe2ab00b98e107234a323e74569da38c7888cc45a4e266dd7a",
+      "review": {
+        "previous_sha256": "343a7185cad33b24a3fe484a2d51c36fe7495fbef2191a844efd893f1ecb7b26",
+        "previous_route": "guide",
+        "remote_previous_sha256": "b3916d1a6e106dbe2ab00b98e107234a323e74569da38c7888cc45a4e266dd7a",
+        "expected_headings": [
+          "GitHub에서 파일 명세를 가져올 수 있나요?",
+          "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?"
+        ],
+        "required_terms": [
+          "공개 저장소",
+          "JSON/YAML",
+          "비공개 저장소",
+          "직접 파일 업로드",
+          "저장소 전체 가져오기는 지원하지 않아요"
+        ]
+      }
     },
     {
       "question": "등록이 제대로 됐는지는 어떻게 확인하나요?",
       "scenario": 2,
       "turn": 5,
       "route": "guide",
-      "sha256": "26d2a43e906c7633c7aad3f3771fefa77e5b6cc4d369068c4061e04570514b97"
+      "sha256": "c9aaf395a4dd44dc5b718c3eb856423aa2f05260359be03442ed3488aa606868",
+      "review": {
+        "previous_sha256": "26d2a43e906c7633c7aad3f3771fefa77e5b6cc4d369068c4061e04570514b97",
+        "previous_route": "guide",
+        "remote_previous_sha256": "4526204c432414ce2b60032b50d6b8a5e38167b5fa1f3e21c6850ac8155694e7",
+        "expected_headings": [
+          "파일 명세를 어떻게 등록하나요?",
+          "파일 명세 등록 오류는 어떻게 점검하나요?"
+        ],
+        "required_terms": [
+          "내 에이전트",
+          "검증",
+          "슬롯",
+          "에이전트를 등록했어요",
+          "설정을 서버에 저장했어요"
+        ]
+      }
     },
     {
       "question": "등록이 완료되면 다음에는 무엇을 해야 하나요?",
       "scenario": 2,
       "turn": 6,
-      "route": "out_of_scope",
-      "sha256": "7722850b61b2554ada0ad256acc4357981ef63e0a0c5bdfd6b896c5905369704"
+      "route": "guide",
+      "sha256": "573d0f120238dd63754fb74d33cdf1e69f0e4270dfee0c039e31259c06114703",
+      "review": {
+        "previous_sha256": "7722850b61b2554ada0ad256acc4357981ef63e0a0c5bdfd6b896c5905369704",
+        "previous_route": "out_of_scope",
+        "remote_previous_sha256": "6cadb96bfbc0665b29133b338bf747a5dfe7bac8d644fcb7866deb4498b83126",
+        "expected_headings": [
+          "파일 명세를 어떻게 등록하나요?",
+          "정식 실험 초안은 어떻게 만드나요?"
+        ],
+        "required_terms": [
+          "비교 가능한 슬롯",
+          "후보",
+          "초안",
+          "비교 만들기",
+          "같은 슬롯",
+          "실험 초안"
+        ]
+      }
     },
     {
       "question": "Runner 연결 방식이 무엇인가요?",
       "scenario": 3,
       "turn": 1,
       "route": "guide",
-      "sha256": "ff467b73f3c44c683a509f45d21949f2754f790672083b264e63e93fdfad3043"
+      "sha256": "ce90e881fc26e46e7ac0fa90bfe6c646bdf4fd5b0bfe0cfdb2a95e378c5d3e4b",
+      "review": {
+        "previous_sha256": "ff467b73f3c44c683a509f45d21949f2754f790672083b264e63e93fdfad3043",
+        "previous_route": "guide",
+        "remote_previous_sha256": "ce90e881fc26e46e7ac0fa90bfe6c646bdf4fd5b0bfe0cfdb2a95e378c5d3e4b",
+        "expected_headings": [
+          "Runner란 무엇인가요?",
+          "Runner 연결은 어떤 순서로 하나요?"
+        ],
+        "required_terms": [
+          "실행 프로그램",
+          "설정 파일",
+          "slotagent-runner",
+          "설치형",
+          "실행 프로그램 방식",
+          "설정 파일 방식",
+          "참고용"
+        ]
+      }
     },
     {
       "question": "그럼 파일 명세 방식과 어떤 차이가 있어요?",
       "scenario": 3,
       "turn": 2,
       "route": "guide",
-      "sha256": "22434ddfe9007c08ad9461e13b4865a8ad118474515bf6ba17b8c8e1efaf2b89"
+      "sha256": "bfe3203db97948a95112d9cfce5f62fb04e41f357d04f7b1bdfc3c4080cd1ea1",
+      "review": {
+        "previous_sha256": "22434ddfe9007c08ad9461e13b4865a8ad118474515bf6ba17b8c8e1efaf2b89",
+        "previous_route": "guide",
+        "remote_previous_sha256": "bfe3203db97948a95112d9cfce5f62fb04e41f357d04f7b1bdfc3c4080cd1ea1",
+        "expected_headings": [
+          "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+        ],
+        "required_terms": [
+          "파일 명세:",
+          "Runner:",
+          "Plus 전용",
+          "파일 명세",
+          "실행 프로그램이 있어요",
+          "설정 파일만 있어요"
+        ]
+      }
     },
     {
       "question": "Runner를 사용하려면 무엇을 준비해야 하나요?",
       "scenario": 3,
       "turn": 3,
       "route": "guide",
-      "sha256": "799a00eb2839b7a79a3e3f3e98baf17b602a9f1f56bbeb4730a96080b5e93183"
+      "sha256": "d6572fc909026ffd7b9a5c77ec6c0d9204baa0120111d1a18c0a02e614674a52",
+      "review": {
+        "previous_sha256": "799a00eb2839b7a79a3e3f3e98baf17b602a9f1f56bbeb4730a96080b5e93183",
+        "previous_route": "guide",
+        "remote_previous_sha256": "d6572fc909026ffd7b9a5c77ec6c0d9204baa0120111d1a18c0a02e614674a52",
+        "expected_headings": [
+          "Runner를 사용하려면 무엇을 준비해야 하나요?",
+          "시작하기 전에 무엇을 준비해야 하나요?"
+        ],
+        "required_terms": [
+          "Plus",
+          "Python",
+          "uv",
+          "JSON/YAML",
+          "저장소 복제는 필요 없습니다",
+          "JSON/YAML 명세가 필요하지 않습니다"
+        ]
+      }
     },
     {
       "question": "연결 코드는 어디에서 발급받고 얼마나 사용할 수 있나요?",
       "scenario": 3,
       "turn": 4,
       "route": "guide",
-      "sha256": "116e6eeddef422a7fbba2a88d782c712501849061a0e42cc1b68c5b7f63723f5"
+      "sha256": "accc30234a9079301a81f35bf74b037aa13f65d8efe2437a2d528828ede93090",
+      "review": {
+        "previous_sha256": "116e6eeddef422a7fbba2a88d782c712501849061a0e42cc1b68c5b7f63723f5",
+        "previous_route": "guide",
+        "remote_previous_sha256": "accc30234a9079301a81f35bf74b037aa13f65d8efe2437a2d528828ede93090",
+        "expected_headings": [
+          "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?"
+        ],
+        "required_terms": [
+          "10분",
+          "한 번",
+          "연결 코드 받기",
+          "한 번만",
+          "agent",
+          "login",
+          "채팅에 입력하지 마세요"
+        ]
+      }
     },
     {
       "question": "연결이 제대로 되었는지 어떻게 확인하나요?",
       "scenario": 3,
       "turn": 5,
       "route": "guide",
-      "sha256": "0764551075db12c71439d6f6aeaed327156b275b9fbebf670e9ec9d7e6f6ca02"
+      "sha256": "9e9b186535d942b6e71cd0fc3d42c1135b70454e82083a48d5eb80b29393d65c",
+      "review": {
+        "previous_sha256": "0764551075db12c71439d6f6aeaed327156b275b9fbebf670e9ec9d7e6f6ca02",
+        "previous_route": "guide",
+        "remote_previous_sha256": "37be4b9f95e615cd04ae37c0ca71a2d86315d1ce1921fc40daaa5adf3697d12b",
+        "expected_headings": [
+          "doctor 는 무엇을 확인하나요?",
+          "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
+        ],
+        "required_terms": [
+          "내 PC와 연결됐어요",
+          "slotagent-runner agent",
+          "doctor",
+          "PASS",
+          "agent"
+        ]
+      }
     },
     {
       "question": "연결에 실패하면 무엇부터 확인해야 하나요?",
       "scenario": 3,
       "turn": 6,
       "route": "guide",
-      "sha256": "2405693599fba09e956bdaed88145aaeaae3e59615cab583f511440cb797e8a2"
+      "sha256": "f6946b8eeb0ff56fab776afb2bb2be4ea9c1bb735d561ffa62c19f6f70bcfc8e",
+      "review": {
+        "previous_sha256": "2405693599fba09e956bdaed88145aaeaae3e59615cab583f511440cb797e8a2",
+        "previous_route": "guide",
+        "remote_previous_sha256": "19d7edcae9f970f404fedc786a628a3826e185288d0af053f35f02fd01208a7d",
+        "expected_headings": [
+          "Runner 연결 오류는 어떻게 점검하나요?"
+        ],
+        "required_terms": [
+          "CLI",
+          "설정 파일형",
+          "LINK_CODE_INVALID",
+          "slotagent-runner --help",
+          "doctor"
+        ]
+      }
     },
     {
       "question": "외부 API 방식으로 에이전트를 연결하려면 어떻게 해야 하나요?",
       "scenario": 4,
       "turn": 1,
       "route": "guide",
-      "sha256": "4a556718bed6afc6f99349718a2e96433de7348c427c933fba6eba252be09d4c"
+      "sha256": "00ea8ae3e8f49420d5a60998ceee66c75baf5c784c8ce2e197b4ecf83add755e",
+      "review": {
+        "previous_sha256": "4a556718bed6afc6f99349718a2e96433de7348c427c933fba6eba252be09d4c",
+        "previous_route": "guide",
+        "remote_previous_sha256": "00ea8ae3e8f49420d5a60998ceee66c75baf5c784c8ce2e197b4ecf83add755e",
+        "expected_headings": [
+          "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?",
+          "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+        ],
+        "required_terms": [
+          "API A/B 비교",
+          "운영자",
+          "운영자가 서버에서",
+          "임의의 API URL이나 키",
+          "참고용 진단"
+        ]
+      }
     },
     {
       "question": "연결할 때 어떤 정보가 필요한가요?",
       "scenario": 4,
       "turn": 2,
       "route": "guide",
-      "sha256": "3e73932def5f5f0a4ed7e560fa13a5f6d01b7c851b1cf843d07f03e630dc727b"
+      "sha256": "8f22d27e4dcd5bef7f86893cc66259133a059dc0113f1f8875b2744dd4c7a483",
+      "review": {
+        "previous_sha256": "3e73932def5f5f0a4ed7e560fa13a5f6d01b7c851b1cf843d07f03e630dc727b",
+        "previous_route": "guide",
+        "remote_previous_sha256": "9d75910a20b37fe492d63ae460675926add7b95f35d7f7039a30604c81800114",
+        "expected_headings": [
+          "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?",
+          "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+        ],
+        "required_terms": [
+          "운영자",
+          "API A·B",
+          "URL",
+          "운영자가 서버에",
+          "최대 5개",
+          "동의",
+          "비밀값"
+        ]
+      }
     },
     {
       "question": "정상적으로 연결되었는지는 어떻게 확인하나요?",
       "scenario": 4,
       "turn": 3,
       "route": "guide",
-      "sha256": "44eec4fe9d876903508ea86b923a074ea05bc55535c237fbeefdd3b6059483bf"
+      "sha256": "8c497c69c53438a1cf513575f25647b4fdde075e582e93c9b5298328e08e4934",
+      "review": {
+        "previous_sha256": "44eec4fe9d876903508ea86b923a074ea05bc55535c237fbeefdd3b6059483bf",
+        "previous_route": "guide",
+        "remote_previous_sha256": "8c497c69c53438a1cf513575f25647b4fdde075e582e93c9b5298328e08e4934",
+        "expected_headings": [
+          "API A/B 비교에서 어떤 결과를 볼 수 있나요?",
+          "API A/B 비교에 실패했어요."
+        ],
+        "required_terms": [
+          "HTTP 상태",
+          "인증 실패",
+          "시간 초과",
+          "오류"
+        ]
+      }
     },
     {
       "question": "외부 API로 등록한 에이전트도 서로 비교할 수 있나요?",
       "scenario": 4,
       "turn": 4,
       "route": "guide",
-      "sha256": "b27d8d9894a62c22a5c1b80c336901b57c23cc90e625222b8fe1fbd59df6c21d"
+      "sha256": "5faa50beb3166c82bae8b9ed04b982f37009a45dcadc5be840693958b05e3cbe",
+      "review": {
+        "previous_sha256": "b27d8d9894a62c22a5c1b80c336901b57c23cc90e625222b8fe1fbd59df6c21d",
+        "previous_route": "guide",
+        "remote_previous_sha256": "5faa50beb3166c82bae8b9ed04b982f37009a45dcadc5be840693958b05e3cbe",
+        "expected_headings": [
+          "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?",
+          "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+        ],
+        "required_terms": [
+          "참고용 진단",
+          "동일한 사용자 질문",
+          "운영자"
+        ]
+      }
     },
     {
       "question": "그럼 왜 정식 비교 실험과 결과가 다른가요?",
       "scenario": 4,
       "turn": 5,
       "route": "guide",
-      "sha256": "9cc0d6441a7d4a829cd134ad5a2d91fcc0a62be8b68749ce286ea00d8117a73d"
+      "sha256": "d4e1b0fd8761de6bc5e0222546308f03276e165019f4c00c6846b5efd9324b4a",
+      "review": {
+        "previous_sha256": "9cc0d6441a7d4a829cd134ad5a2d91fcc0a62be8b68749ce286ea00d8117a73d",
+        "previous_route": "guide",
+        "remote_previous_sha256": "d4e1b0fd8761de6bc5e0222546308f03276e165019f4c00c6846b5efd9324b4a",
+        "expected_headings": [
+          "API 비교에서 왜 점수나 승자가 나오지 않나요?",
+          "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+        ],
+        "required_terms": [
+          "정식 평가가 아닙니다",
+          "승자·순위",
+          "산출하지 않습니다"
+        ]
+      }
     },
     {
       "question": "비교 결과에서 어느 에이전트가 더 좋은지 알려주나요?",
       "scenario": 4,
       "turn": 6,
-      "route": "clarify",
-      "sha256": "532fe99eb4f268d7e88f64cff03521c20ac129137b4f5ce79291d711109e3ca4"
+      "route": "guide",
+      "sha256": "bb1b53aeef8f3764b47e5278043fac5af7c701e2d25188126970770f8ed7def8",
+      "review": {
+        "previous_sha256": "532fe99eb4f268d7e88f64cff03521c20ac129137b4f5ce79291d711109e3ca4",
+        "previous_route": "clarify",
+        "remote_previous_sha256": "bb1b53aeef8f3764b47e5278043fac5af7c701e2d25188126970770f8ed7def8",
+        "expected_headings": [
+          "API 비교에서 왜 점수나 승자가 나오지 않나요?",
+          "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+        ],
+        "required_terms": [
+          "정식 평가가 아닙니다",
+          "승자·순위",
+          "산출하지 않습니다"
+        ]
+      }
     },
     {
       "question": "IT 운영 에이전트의 도구 구성을 비교하고 싶어요.",
@@ -258,14 +573,39 @@
       "scenario": 7,
       "turn": 1,
       "route": "guide",
-      "sha256": "8db8da5a9e54b9fc3ddaf26e5557f223a8691f8639f824e54bb106af24808d74"
+      "sha256": "066caccdb4d4122a773d6c7032abd4f6cfd47d89a026bf88162e8253d4996ba4",
+      "review": {
+        "previous_sha256": "8db8da5a9e54b9fc3ddaf26e5557f223a8691f8639f824e54bb106af24808d74",
+        "previous_route": "guide",
+        "remote_previous_sha256": "8db8da5a9e54b9fc3ddaf26e5557f223a8691f8639f824e54bb106af24808d74",
+        "expected_headings": [
+          "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+        ],
+        "required_terms": [
+          "에이전트 간 비교(본인 소유 포함)",
+          "이용 불가",
+          "최대 3회"
+        ]
+      }
     },
     {
       "question": "무료 회원도 외부 API 에이전트를 비교할 수 있나요?",
       "scenario": 7,
       "turn": 2,
       "route": "guide",
-      "sha256": "59c1f7f797a0e068e38de3c355778cf6cb24333c44eacdafa153ada1fefbaec9"
+      "sha256": "2ae3a4e325f4608a3fdd526d490844be74a35ad8bf7a954cc30fe4fb1f59e4ea",
+      "review": {
+        "previous_sha256": "59c1f7f797a0e068e38de3c355778cf6cb24333c44eacdafa153ada1fefbaec9",
+        "previous_route": "guide",
+        "remote_previous_sha256": "21c5135989b4a54b009bea22bd372248254324c235adbc07d8c531af7dfc418e",
+        "expected_headings": [],
+        "required_terms": [
+          "Plus 구독 회원만",
+          "참고용 진단",
+          "로그인 후",
+          "무료 회원"
+        ]
+      }
     },
     {
       "question": "실험 결과와 리포트는 얼마나 오래 보관되나요?",
@@ -286,14 +626,46 @@
       "scenario": 7,
       "turn": 5,
       "route": "guide",
-      "sha256": "7ca33293139573939ad0a260a37d8a58c3d95f77eb0719a330fc321fde86a4fc"
+      "sha256": "2cd85fb5137d444eaf41b735ab0125c3945dc52cdf1a687649ed4c448a57e0ea",
+      "review": {
+        "previous_sha256": "7ca33293139573939ad0a260a37d8a58c3d95f77eb0719a330fc321fde86a4fc",
+        "previous_route": "guide",
+        "remote_previous_sha256": "2cd85fb5137d444eaf41b735ab0125c3945dc52cdf1a687649ed4c448a57e0ea",
+        "expected_headings": [
+          "Runner란 무엇인가요?",
+          "Runner 연결은 어떤 순서로 하나요?"
+        ],
+        "required_terms": [
+          "실행 프로그램",
+          "설정 파일",
+          "10분",
+          "설치형",
+          "저장소 없이",
+          "실행 프로그램 방식",
+          "설정 파일 방식"
+        ]
+      }
     },
     {
       "question": "다시 요금제 이야기로 돌아가서, 유료 회원만 사용할 수 있는 기능을 정리해 주세요.",
       "scenario": 7,
       "turn": 6,
-      "route": "out_of_scope",
-      "sha256": "fd1ddf7f13cb7f96cf50d9344ee045ff830fab70b458ecc8b70cf71f44bb73d4"
+      "route": "guide",
+      "sha256": "575be1f93ac5de7f29a75d872625b58a864ac7bc0d484687b78de590569f4b9a",
+      "review": {
+        "previous_sha256": "fd1ddf7f13cb7f96cf50d9344ee045ff830fab70b458ecc8b70cf71f44bb73d4",
+        "previous_route": "out_of_scope",
+        "remote_previous_sha256": "fd1ddf7f13cb7f96cf50d9344ee045ff830fab70b458ecc8b70cf71f44bb73d4",
+        "expected_headings": [
+          "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+        ],
+        "required_terms": [
+          "Plus 전용",
+          "본인 소유 포함",
+          "Runner",
+          "기간 제한 없이"
+        ]
+      }
     }
   ]
 }

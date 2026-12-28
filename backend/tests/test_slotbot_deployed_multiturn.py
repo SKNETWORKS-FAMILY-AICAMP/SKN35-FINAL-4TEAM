@@ -64,7 +64,7 @@ def test_runner_context(conversation):
     data = recap["sections"][0]["data"]
     assert data["authoritative_guide"]
     answer = data["answer"]
-    assert all(word in answer for word in ("backend", "uv", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "작업이 배정되면 run"))
+    assert all(word in answer for word in ("설치 명령", "저장소 복제", "uv", "slotagent-runner agent", "slotagent-runner login", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "작업이 배정되면 run"))
     assert [line[0] for line in answer.splitlines() if line[0].isdigit()] == list("123456")
 
 
@@ -151,8 +151,9 @@ def test_policy_period_and_plan_summary(conversation):
     assert "정식 외부 에이전트 평가 | 이용 불가 | 이용 가능" in answer and "최초 최종 분석 후 7일" in answer
     table = summary["sections"][0]["data"]["table"]
     assert table["headers"] == ["항목", "무료(Free)", "유료(Plus)"]
-    assert len(table["rows"]) == 6 and all(len(row) == 3 for row in table["rows"])
+    assert len(table["rows"]) == 7 and all(len(row) == 3 for row in table["rows"])
     assert ["정식 외부 에이전트 평가", "이용 불가", "이용 가능"] in table["rows"]
+    assert ["에이전트 간 비교(본인 소유 포함)", "이용 불가", "이용 가능"] in table["rows"]
     assert not calls
 
 
