@@ -82,6 +82,18 @@ test("finishes a pending sign-up with consent and without another provider trip"
   expect(trips).toEqual([]);
 });
 
+test("a pending sign-up can be linked to an existing account instead", async ({ page }) => {
+  await api(page, null);
+  const calls = await signupApi(page, { provider: "naver", name: "김네이버", email: null });
+  const trips = await captureLogin(page, "google");
+  await page.goto("/login?error=join_not_found&signup=1"); // 없는 계정을 골랐다 돌아와도 가입 대기는 남는다
+  await expect(page.locator("#login-error")).toContainText("그 로그인으로 가입한 계정이 없어요.");
+  await expect(page.getByRole("button", { name: "NAVER 계정에 연결하기" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Google 계정에 연결하기" }).click();
+  await expect.poll(() => trips).toEqual([{ join: true }]);
+  expect(calls.filter((c) => c.method !== "GET")).toEqual([]);
+});
+
 test("an expired pending sign-up sends the user back to the login buttons", async ({ page }) => {
   await api(page, null);
   await signupApi(page, null);
@@ -339,7 +351,7 @@ test("hides archiving, keeps restore for old archived agents and explains why it
 test("shows a one-time runner link code only for runner agents of subscribers", async ({ page }) => {
   await api(page, me);
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [
-    { agent_id: 8, name: "러너 도우미", archived: false, runner: true },
+    { agent_id: 8, name: "러너 도우미", archived: false, runner: true, model_provider: "google" },
     { agent_id: 7, name: "운영 도우미", archived: false, runner: false },
   ] } }));
   await page.route("**/api/agents/8/runner/link-code", (route) =>
@@ -354,7 +366,7 @@ test("shows a one-time runner link code only for runner agents of subscribers", 
   const panel = page.getByRole("status").filter({ hasText: "한 번만" });
   await expect(panel).toContainText("code-abc");
   await expect(panel).toContainText(`slotagent-runner login --base-url ${new URL(page.url()).origin} --profile agent-8`);
-  await expect(panel).toContainText("ANTHROPIC_API_KEY");
+  await expect(panel.getByLabel("모델 키 넣기 (Google)", { exact: true })).toHaveText('$env:GEMINI_API_KEY = Read-Host "Google key"');
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
   await panel.getByRole("button", { name: "연결 코드 복사" }).click();
