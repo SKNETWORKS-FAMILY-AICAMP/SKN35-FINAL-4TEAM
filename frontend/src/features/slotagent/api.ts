@@ -183,6 +183,10 @@ export const listSlotBotConversations = (before?: number) =>
   call<{ conversations: SlotBotConversation[]; next_before: number | null }>(
     `/api/chat/history?slotbot_only=true&limit=20${before ? `&before=${before}` : ""}`, "GET", undefined, "no-store"
   );
+export const renameSlotBotConversation = (threadId: string, title: string) =>
+  call<{ conversation_id: string; title: string }>(`/api/chat/history/${encodeURIComponent(threadId)}`, "PATCH", { title });
+export const deleteSlotBotConversation = (threadId: string) =>
+  call<{ conversation_id: string; deleted: boolean }>(`/api/chat/history/${encodeURIComponent(threadId)}`, "DELETE");
 export const getSlotBotHistory = (threadId: string, before?: number) =>
   call<{ conversation_id: string; messages: SlotBotHistoryMessage[] }>(
     `/api/chat/history/${encodeURIComponent(threadId)}?limit=200${before ? `&before=${before}` : ""}`, "GET", undefined, "no-store"

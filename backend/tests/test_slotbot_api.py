@@ -32,6 +32,7 @@ class ExperimentStore:
         self.chat_records = []
         self.audit_records = {}
         self.experiments = {}
+        self.chat_metadata = {}
 
     def transaction(self):
         return nullcontext()
@@ -41,6 +42,19 @@ class ExperimentStore:
             return type("Row", (), {"fetchone": lambda _: value})()
 
         if "pg_advisory_xact_lock" in sql:
+            return None
+        if "SELECT 1 FROM sa_chat_conversation_metadata" in sql:
+            return row((1,) if self.chat_metadata.get(params, {}).get("deleted") else None)
+        if "SELECT 1 FROM sa_chat_audit_requests" in sql:
+            user, cid = params
+            return row((1,) if any(u == user and event[0] == cid and event[1] == "ask"
+                                  and event[3] is not None for (u, _), event in self.audit_records.items()) else None)
+        if "INSERT INTO sa_chat_conversation_metadata" in sql:
+            meta = self.chat_metadata.setdefault(params[:2], {})
+            if "deleted_at" in sql:
+                meta["deleted"] = True
+            else:
+                meta["title"] = params[2]
             return None
         if "INSERT INTO sa_chat_audit_requests" in sql:
             user, rid, cid, op, payload = params
@@ -1056,3 +1070,42 @@ def test_postgres_one_template_statistical_followups(experiment, engine_db, monk
     assert data["analysis_id"] == analysis_id and data["diagnostic_only"] and not data["trials"]
     assert any("다음 실험:" in line for line in data["metrics"])
     assert conn.execute("SELECT count(*) FROM sa_comparisons WHERE analysis_id=%s", (analysis_id,)).fetchone()[0] == 1
+
+
+def test_conversation_management_api_ownership_and_replay(monkeypatch):
+    from uuid import UUID
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    rid = uuid4().hex
+    body = {"text": "Runner login doctor", "request_id": rid}
+    first = client.post("/api/chat/ask", json=body)
+    assert first.status_code == 200, first.text
+    thread = first.json()["thread_id"]
+    path = f"/api/chat/history/{thread}"
+    for title in (" ", "x" * 71, 1):
+        assert client.patch(path, json={"title": title}).status_code == 422
+    assert client.patch(path, json={"title": "  Runner test  "}).json()["title"] == "Runner test"
+    assert store.chat_metadata[(1, UUID(thread))]["title"] == "Runner test"
+    follow = client.post("/api/chat/ask", json={"text": "doctor?", "thread_id": thread})
+    assert follow.status_code == 200 and follow.json()["thread_id"] == thread
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.patch(path, json={"title": "other"}).status_code == 404
+    assert client.delete(path).status_code == 404
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    original = list(store.chat_records)
+    audit_before = dict(store.audit_records)
+    assert client.delete(path).status_code == 200
+    assert client.get(path).status_code == 404
+    assert client.patch(path, json={"title": "restore"}).status_code == 404
+    assert client.delete(path).status_code == 404
+    assert client.post("/api/chat/ask", json={"text": "again", "thread_id": thread}).status_code == 404
+    assert client.post("/api/chat/ask", json=body).status_code == 404
+    assert client.post(f"/api/chat/history/recover/{rid}").status_code == 404
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, None)))
+    assert client.post("/api/chat/threads/from-result", json={"thread_id": thread, "handoff_id": uuid4().hex}).status_code == 404
+    assert store.chat_records == original and store.audit_records == audit_before
+    assert client.post("/api/chat/ask", json={"text": "new question"}).status_code == 200

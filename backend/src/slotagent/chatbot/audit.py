@@ -72,7 +72,10 @@ def pending(conn, user_id: int, limit: int) -> list[dict]:
     return [{"request_id": rid.hex, "conversation_id": cid.hex, "operation": op, "created_at": created}
             for rid, cid, op, created in conn.execute(
                 """SELECT r.request_id,r.conversation_id,r.operation,r.created_at FROM sa_chat_audit_requests r
-                   WHERE r.user_id=%s AND r.completed_at IS NULL
+                   WHERE r.user_id=%s AND r.completed_at IS NULL AND NOT EXISTS (
+                       SELECT 1 FROM sa_chat_conversation_metadata meta
+                       WHERE meta.user_id=r.user_id AND meta.conversation_id=r.conversation_id
+                       AND meta.deleted_at IS NOT NULL)
                    ORDER BY r.created_at DESC LIMIT %s""",
                 (user_id, limit),
             ).fetchall()]

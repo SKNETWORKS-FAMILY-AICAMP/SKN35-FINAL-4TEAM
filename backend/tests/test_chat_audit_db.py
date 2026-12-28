@@ -228,3 +228,43 @@ def test_slotbot_history_list_pagination_and_scope(pg, monkeypatch):
         monkeypatch.setattr(chat, "_user", lambda: other)
         assert [row["conversation_id"] for row in chat.list_history(
             request, limit=10, slotbot_only=True, before=None)["conversations"]] == [foreign]
+
+
+def test_conversation_metadata_preserves_original_rows_and_isolates_owners(pg):
+    with psycopg.connect(pg, autocommit=True) as conn:
+        def new_user():
+            return conn.execute(
+                "INSERT INTO sa_users(email,name) VALUES (%s,'metadata') RETURNING user_id",
+                (f"{uuid4().hex}@example.test",),
+            ).fetchone()[0]
+        user, stranger = new_user(), new_user()
+        thread, other = uuid4(), uuid4()
+        for cid in (thread, other):
+            rid = uuid4()
+            audit.begin(conn, user_id=user, request_id=rid, thread_id=cid.hex,
+                        operation="ask", payload={"text": "first question"})
+            audit.complete(conn, user_id=user, request_id=rid, thread_id=cid.hex,
+                           text="first question", reply={"sections": []})
+        pending = uuid4()
+        audit.begin(conn, user_id=user, request_id=pending, thread_id=thread.hex,
+                    operation="ask", payload={"text": "pending"})
+        before = history.messages(conn, user, thread, 100, None)
+        assert len(history.slotbot_conversations(conn, user, 20, None)) == 2
+        for title in ("renamed", None):
+            with pytest.raises(CheckError):
+                history.manage(conn, stranger, thread, title=title)
+        history.manage(conn, user, thread, title="renamed")
+        rows = history.slotbot_conversations(conn, user, 20, None)
+        assert next(row for row in rows if row["conversation_id"] == thread.hex)["title"] == "renamed"
+        assert history.messages(conn, user, thread, 100, None) == before
+        history.manage(conn, user, thread)
+        assert [row["conversation_id"] for row in history.slotbot_conversations(conn, user, 20, None)] == [other.hex]
+        assert [row["conversation_id"] for row in history.conversations(conn, user, 20)] == [str(other)]
+        assert not audit.pending(conn, user, 20)
+        with pytest.raises(CheckError):
+            history.messages(conn, user, thread, 100, None)
+        with pytest.raises(CheckError):
+            history.manage(conn, user, thread, title="reopen")
+        assert conn.execute("SELECT count(*) FROM sa_chat_messages WHERE conversation_id=%s", (thread,)).fetchone()[0] == len(before)
+        assert conn.execute("SELECT count(*) FROM sa_chat_audit_requests WHERE conversation_id=%s", (thread,)).fetchone()[0] == 2
+        assert history.messages(conn, user, other, 100, None)

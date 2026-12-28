@@ -23,6 +23,11 @@ ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 RECENT_EXPERIMENT_LIMIT = 10
 
 
+class ConversationTitle(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=70)]
+
+
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -185,6 +190,7 @@ def ask(request: Request, body: Question):
         with conn.transaction():
             lock_key = UUID(hex=thread_id).int >> 65
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (lock_key,))
+            history.require_visible(conn, user_id, UUID(hex=thread_id))
             config = runtime.config(thread_id)
             stored = graph.get_state(config).values
             if (body.thread_id or stored) and (stored.get("user_id") != user_id or (
@@ -329,6 +335,7 @@ def recover_history(request: Request, request_id: UUID):
     user_id = _user()
     with request.app.state.connect() as conn:
         conversation_id, operation, payload = audit.request_to_recover(conn, user_id, request_id)
+        history.require_visible(conn, user_id, conversation_id)
     if operation == "ask":
         return ask(request, Question(**payload, request_id=request_id.hex))
     if operation == "result":
@@ -341,6 +348,21 @@ def recover_history(request: Request, request_id: UUID):
     if operation == "approval":
         return intake_chat.answer_thread(conversation_id, intake_chat.AnswerRequest(**payload))
     raise CheckError("invalid_spec", ["복구할 수 없는 요청 유형입니다."])
+
+
+@router.patch("/history/{conversation_id}")
+def rename_history(request: Request, conversation_id: UUID, body: ConversationTitle):
+    title = " ".join(body.title.split())
+    with request.app.state.connect() as conn:
+        history.manage(conn, _user(), conversation_id, title=title)
+    return {"conversation_id": conversation_id.hex, "title": title}
+
+
+@router.delete("/history/{conversation_id}")
+def delete_history(request: Request, conversation_id: UUID):
+    with request.app.state.connect() as conn:
+        history.manage(conn, _user(), conversation_id)
+    return {"conversation_id": conversation_id.hex, "deleted": True}
 
 
 @router.get("/history/{conversation_id}")

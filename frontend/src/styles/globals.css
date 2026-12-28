@@ -1242,3 +1242,12 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
     .live-result-screen .grid.g3.result-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 }
+
+.slotbot-history-row { display: flex; flex-direction: column; gap: 6px; }
+.slotbot-history-row-main { display: flex; align-items: stretch; gap: 4px; }
+.slotbot-history-row-main .slotbot-history-item { flex: 1; min-width: 0; }
+.slotbot-history-more { min-width: 34px; border: 1px solid var(--border, #d5dbe5); border-radius: 8px; font-size: 21px; cursor: pointer; }
+.slotbot-history-more:hover, .slotbot-history-more:focus-visible { background: var(--muted, #eef2f7); }
+.slotbot-history-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+.slotbot-history-actions p { flex-basis: 100%; margin: 0; font-size: 13px; }
+.slotbot-history-title { width: 100%; min-width: 0; padding: 7px; border: 1px solid var(--border, #d5dbe5); border-radius: 6px; background: var(--card, transparent); }
