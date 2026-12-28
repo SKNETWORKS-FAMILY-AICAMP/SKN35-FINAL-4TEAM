@@ -143,7 +143,8 @@ _DRAFT_METRICS = re.compile(r"비교(?:하고\s*싶|해\s*줘|할래)|평가\s*(
 
 _REPORT_CONTENT = re.compile(r"(?:리포트|보고서).*(?:어떤|무슨|무엇).*(?:항목|내용|들어|포함)")
 _SIGNIFICANCE = re.compile(r"통계적(?:으로)?\s*유의|유의미|유의성")
-_PROBLEMS = re.compile(r"문제점|뭐가\s*문제|문제가\s*뭐|왜\s*(?:졌|진\s*거|못\s*했)|도구\s*(?:사용|호출|검색)\s*(?:의\s*)?차이|개선\s*(?:할\s*점|방향)")
+_PROBLEMS = re.compile(r"문제점|뭐가\s*문제|문제가\s*뭐|왜\s*(?:졌|진\s*거|못\s*했)|도구\s*(?:사용|호출|검색)\s*(?:의\s*)?차이|개선\s*(?:(?:해야\s*)?할\s*점|방향|방안|방법)")
+_PERFORMANCE_COMPARE = re.compile(r"성능\s*(?:을|를|의)?\s*(?:비교|분석|차이)|성능\s*지표")
 _IMPROVE_CANDIDATE = re.compile(r"(?:개선|수정|고친)\s*(?:후보|초안).*(?:만들|생성|작성|보여|해\s*줘)|(?:개선|수정)\s*해\s*(?:줘|줄래)|고쳐\s*(?:줘|줄래|볼까)")
 _INSIGHT_FOLLOWUP = re.compile(r"(?:먼저\s*)?(?:뭘|무엇을|어떤\s*부분을|어디를)\s*(?:확인|고치|개선)|왜\s*(?:그런|그랬|이런)|(?:도구|검색).*어떻게\s*달라|어떻게\s*(?:개선|수정|고치)")
 _FORBIDDEN_ACTION = re.compile(r"금지\s*행동|금지된\s*(?:행동|호출|작업)|forbidden\s*action", re.I)
@@ -627,6 +628,14 @@ def _resolve(state: RouterState) -> dict:
         baselines = {label.casefold() for label in baseline_names}
         unknown = [label for label in explicit if label.casefold() not in known]
         mistaken = [label for label in explicit if label.casefold() in baselines]
+        # In a direct comparison both user-facing alternatives can be called
+        # candidates even though one is the statistical reference internally.
+        # Require a known non-reference label and a comparative request; do not
+        # relax missing-label or reference-only validation.
+        if (not unknown and mistaken and any(label.casefold() in known - baselines for label in explicit)
+                and (re.search(r"비교|차이|성능", text)
+                     or any(len(re.findall(r"[A-Za-z][A-Za-z0-9_-]*", group)) > 1 for group in groups))):
+            mistaken = []
         if unknown or mistaken:
             parts = []
             if unknown:
@@ -796,6 +805,18 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                                   if name not in {"overview", "verdict"} and pattern.search(text)]
                     if len(requested) > 1 and _ASPECTS["verdict"].search(text):
                         requested.append("verdict")
+                    if _PROBLEMS.search(text):
+                        requested.append("problem_analysis")
+                else:
+                    # An insight can be requested alongside stored performance and
+                    # verdict evidence. Keep the observed-tool path for standalone
+                    # problem questions, but never drop separately requested metrics.
+                    requested += [name for name in ("success_rate", "cost_per_success", "latency_p50", "verdict", "forbidden_actions", "failed_trials")
+                                  if _ASPECTS[name].search(text)]
+                if _PERFORMANCE_COMPARE.search(text):
+                    requested += ["success_rate", "cost_per_success", "latency_p50", "forbidden_actions"]
+                if "problem_analysis" in requested and _ASPECTS["verdict"].search(text):
+                    requested.append("verdict")
                 found_insight = selected("result", _unique(requested))
                 same_scope = (state.get("scope") or {}).get("experiment_id") == experiment
                 prior_evidence = previous_intent == "result" and bool(set(context.get("aspects", [])) & {"forbidden_actions", "failed_trials", "cause"})

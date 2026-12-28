@@ -9,6 +9,23 @@ STATUS = {
 }
 
 
+def combine(result: dict, observation: dict) -> dict:
+    """Keep official results distinct from practice-only observations in one read."""
+    if "message" in result:
+        return result
+    if (result.get("experiment_id") != observation.get("experiment_id")
+            or result.get("analysis_id") is None
+            or result.get("analysis_id") != observation.get("analysis_id")):
+        return {**result, "notes": [*result.get("notes", []),
+                                    "문제점 조회의 분석 시점이 일치하지 않아 함께 표시하지 않았어요. 다시 조회해 주세요."]}
+    observed = [f"연습 문항 관찰 · {line}" for line in observation.get("metrics", [])]
+    return {**result, "summary": False,
+            "metrics": [*result.get("metrics", []),
+                        "문제점 및 개선 방향 (연습 문항 관찰이며 전체 실험 판정·성공률과 별개)", *observed],
+            "notes": list(dict.fromkeys([*result.get("notes", []), *observation.get("notes", [])])),
+            "improvement_offer": bool(observation.get("improvement_offer"))}
+
+
 def _eligible(conn, experiment_id: int) -> bool:
     # The authoritative draft endpoint checks these conditions again on approval.
     status = conn.execute("SELECT status FROM sa_experiments WHERE experiment_id=%s", (experiment_id,)).fetchone()
@@ -20,7 +37,11 @@ def _eligible(conn, experiment_id: int) -> bool:
 
 def answer(conn, experiment_id: int, user_id: int, *, candidates: list[str], offer: bool = False) -> dict:
     data = insight.problems(conn, experiment_id, user_id)
-    rows = [row for row in data["comparisons"] if not candidates or row["candidate"] in candidates or row["baseline"] in candidates]
+    # If the question names both the reference and selected alternatives, only
+    # show the requested alternatives rather than every comparison to that reference.
+    selected_alternatives = {row["candidate"] for row in data["comparisons"] if row["candidate"] in candidates}
+    rows = [row for row in data["comparisons"] if not candidates or row["candidate"] in selected_alternatives
+            or (not selected_alternatives and row["baseline"] in candidates)]
     if candidates and not rows and data["status"] in {"ready", "no_difference", "no_pairs"}:
         message = "선택한 후보의 비교 기록이 없어요. 기준과 비교할 후보 이름을 확인해 주세요."
         rows = []
