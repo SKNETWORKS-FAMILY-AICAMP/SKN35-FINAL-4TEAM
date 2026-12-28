@@ -57,9 +57,9 @@ export function PricingPage() {
           <p className="hm-plan-for">내 에이전트를 평가해 보는 분</p>
           <p className="hm-plan-price">0원</p>
           <ul>
-            <li><Check size={18} aria-hidden="true" /><span><b>내 에이전트 평가</b> 로그인 서비스마다 1회 (최대 3회)</span></li>
+            <li><Check size={18} aria-hidden="true" /><span><b>무료 비교 최대 3회</b><small className="hm-plan-sub">연결한 로그인 서비스마다 1회씩이라, 하나만 연결하면 1회예요.</small></span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>3개</b>까지 등록</span></li>
-            <li><Check size={18} aria-hidden="true" /><span>실험 결과·리포트 <b>최초 최종 분석 후 7일</b> 조회</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>비교 결과·리포트 <b>최초 최종 분석 후 7일</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>설정 파일을 올려 연결</span></li>
           </ul>
           {freeAction}
@@ -70,9 +70,9 @@ export function PricingPage() {
           <p className={`hm-plan-price ${price === null && !checking ? "tbd" : ""}`} aria-busy={checking || undefined}>{priceText}{price !== null && <small> / 30일</small>}</p>
           <ul>
             <li><Check size={18} aria-hidden="true" /><span><b>Free 기능 전부</b> + 내 에이전트 평가 <b>제한 없음</b></span></li>
-            <li><Check size={18} aria-hidden="true" /><span><b>다른 에이전트와 비교</b> (다른 사용자의 에이전트·외부 CLI 에이전트)</span></li>
+            <li><Check size={18} aria-hidden="true" /><span><b>다른 에이전트와 비교</b> (내 다른 에이전트·다른 사용자의 에이전트·외부 CLI 에이전트)</span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>제한 없이</b> 등록</span></li>
-            <li><Check size={18} aria-hidden="true" /><span>구독 중 과거 실험 결과·리포트 <b>기간 제한 없이</b> 조회</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>구독 중 과거 비교 결과·리포트 <b>기간 제한 없이</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>Free 연결 방식 + <b>Runner</b></span></li>
           </ul>
           {plusAction}

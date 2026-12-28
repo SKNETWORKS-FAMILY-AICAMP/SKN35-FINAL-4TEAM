@@ -335,6 +335,7 @@ a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .hm .hm-plan ul { display: grid; gap: 14px; margin: 22px 0 28px; flex: 1; }
 .hm-plan li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 16px; line-height: 1.5; }
 .hm-plan li svg { margin-top: 3px; color: #0b7d72; }
+.hm-plan-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--soft); }
 :root[data-theme="dark"] .hm-plan li svg { color: #3fe0d5; }
 .hm-plan .hm-btn { justify-content: center; width: 100%; }
 /* 로그인 확인 중 자리 표시. 가격(38px 글자)과 버튼(52px) 높이에 맞춘다 */

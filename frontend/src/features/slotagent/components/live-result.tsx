@@ -99,14 +99,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     return <section className="card mt-4" aria-labelledby="live-report-title">
       <h1 id="live-report-title" tabIndex={-1}>E3 동일 구성 검증 · A/A2</h1>
       <h2>실제 반복 결과</h2>
-      <p>{e3.status === "done" ? "실행만 함" : `실험 상태 · ${e3.status}`}</p>
+      <p>{e3.status === "done" ? "실행만 함" : `비교 상태 · ${e3.status}`}</p>
       {summary ? <dl className="friendly-facts">
         <dt>성공률 차이 (A2 − A)</dt>
         <dd>{summary.diff === null || summary.n_tasks === 0 ? "산출 불가" : `${(summary.diff * 100).toFixed(1)}%p`}</dd>
         <dt>신뢰구간</dt><dd>{interval}</dd>
         <dt>비교 문항 수</dt><dd>{summary.n_tasks}개</dd>
       </dl> : <p>최종 비교 결과가 아직 없어요.</p>}
-      <h2>모의실험</h2>
+      <h2>모의 비교</h2>
       <p>결과 미등록</p>
     </section>;
   }
@@ -115,7 +115,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     <section className="live-result-screen mt-4" aria-labelledby="live-report-title">
       <header className="result-page-header">
         <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
-          : current?.data.kind === "tool" ? "도구 비교 · A/S" : "실험 결과"}</h1>
+          : current?.data.kind === "tool" ? "도구 비교 · A/S" : "비교 결과"}</h1>
         {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" /></div>}
       </header>
       {content ? <>
@@ -219,8 +219,8 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           </section>
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />
         {followups.length > 0 && <section className="card mt-4" aria-labelledby="report-followup-title">
-          <h2 id="report-followup-title">판단 보류 시 추가 필요 유형 수/비용</h2>
-          <ul>{followups.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+          <h2 id="report-followup-title">‘판단 보류’일 때 더 필요한 유형 수/비용</h2>
+          <ul>{followups.map((entry, index) => <li key={index}>{String(entry.text).replace(/^판단 보류 · 추가 필요 유형\/비용\s*[·:]?\s*/, "")}</li>)}</ul>
         </section>}
         <section className="card mt-4" aria-labelledby="report-risks-title">
           <h2 id="report-risks-title">위험 요인</h2>
@@ -234,14 +234,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
         {report && <section className="card result-next"><h2>리포트(PDF) 다운로드</h2><p>저장된 실험 결과의 정식 PDF 리포트입니다.</p><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" variant="outline" /></section>}
         <Button variant="outline" className="mt-4" onClick={openSlotBot}>
-          SlotBot에게 실험 결과 묻기
+          SlotBot에게 비교 결과 묻기
         </Button>
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         {subscriptionRequired
           ? <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>
           : <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>}
-        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 결과 묻기</Button>}
+        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>SlotBot에게 비교 결과 묻기</Button>}
       </> : <p role="status">리포트를 불러오는 중이에요.</p>}
     </section>
   );

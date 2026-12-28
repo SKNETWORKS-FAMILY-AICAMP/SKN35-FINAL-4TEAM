@@ -15,26 +15,28 @@ for (const plan of ["free", "subscription", "expired"] as const) {
       ] } });
     });
     await page.route("**/api/slots/31/opponents", (r) => r.fulfill({ json: { opponents: [
-      { agent_version_id: 70, name: "Own opponent", own: true },
-      ...(paid ? [{ agent_version_id: 80, name: "Other company", own: false }] : []),
+      // 내 다른 에이전트와 비교도 Plus 전용이라 Free 에게는 서버가 빈 목록을 준다(①, 12/27)
+      ...(paid ? [{ agent_version_id: 70, name: "Own opponent", own: true }, { agent_version_id: 80, name: "Other company", own: false }] : []),
     ] } }));
     await page.goto("/live?version=130&slot=31");
     await expect(page.getByRole("heading", { name: "다른 에이전트와 비교" })).toBeVisible();
-    await expect(page.getByRole("group", { name: "비교할 에이전트" })).toBeVisible();
     await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0); // 도구 비교에서만 쓴다
-    await expect(page.getByRole("radio", { name: /Own opponent/ })).toBeEnabled();
-    const plusNote = page.getByText("다른 사용자의 에이전트나 외부 CLI 에이전트와 비교하려면 Plus가 필요해요.");
+    const plusNote = page.getByText("다른 에이전트와 비교(내 다른 에이전트 포함)와 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있어요.", { exact: false });
     if (paid) {
       await expect(plusNote).toHaveCount(0);
+      const section = page.getByRole("button", { name: "다른 에이전트와 비교", exact: true });
+      if (await section.getAttribute("aria-expanded") !== "true") await section.click(); // 문제 세트를 안 골랐으면 접혀 있다
+      await expect(page.getByRole("group", { name: "비교할 에이전트" })).toBeVisible();
+      await expect(page.getByRole("radio", { name: /Own opponent/ })).toBeEnabled();
       await page.getByRole("radio", { name: /Other company/ }).check();
       await expect.poll(() => sent.length).toBe(1);
       expect(sent[0]).toMatchObject({ component_spec: { kind: "whole_agent", run_by: "engine", agent_version_id: 80 } });
     } else {
       await expect(plusNote).toBeVisible();
-      await expect(page.getByRole("radio", { name: /Other company/ })).toHaveCount(0);
-      await page.locator("details.live-json summary").click();
-      await page.locator("#candidate-json").fill(JSON.stringify({ label: "D", name: "CLI", component_spec: { kind: "whole_agent", run_by: "cli" } }));
-      await expect(page.locator("details.live-json").getByRole("button")).toBeDisabled();
+      await expect(page.getByRole("link", { name: "Plus 요금제 보기" })).toHaveAttribute("href", "/pricing");
+      await expect(page.getByText("비교할 수 있는 에이전트가 아직 없어요")).toHaveCount(0); // 빈 목록이어도 Plus 안내가 먼저
+      await expect(page.locator('input[name="opponent"]')).toHaveCount(0);
+      await expect(page.locator("details.live-json")).toHaveCount(0); // 직접 넣는 후보도 Plus 전용이라 숨긴다
       expect(sent).toEqual([]);
     }
   });
