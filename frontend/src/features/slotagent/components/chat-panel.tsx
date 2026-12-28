@@ -560,11 +560,11 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             <input className="slotbot-history-title" aria-label="대화 제목" autoFocus value={manageTitle} maxLength={70}
               disabled={manageBusy} onChange={event => setManageTitle(event.target.value)}
               onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void saveConversation(item, false); } }} />
-            <Button type="button" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
+            <Button type="button" className="slotbot-history-action-primary" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
           </>}
           {manageMode === "delete" && <>
             <p className="slotbot-history-delete-message">이 대화를 삭제할까요?<span>삭제한 대화는 다시 열 수 없어요.</span></p>
-            <Button type="button" className="slotbot-history-delete-confirm" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제</Button>
+            <Button type="button" className="slotbot-history-action-primary" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제</Button>
           </>}
           <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); manageTrigger.current?.focus({ preventScroll: true }); }}>취소</Button>
           {manageError && <p role="alert">{manageError}</p>}

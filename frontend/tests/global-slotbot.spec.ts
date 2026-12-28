@@ -648,6 +648,29 @@ test("history card visual comparison", async ({ page }, testInfo) => {
   await trigger.click();
   await widget.locator("header").click();
   await expect(widget.locator(".slotbot-history-menu")).toHaveCount(0);
+  await trigger.click();
+  await widget.getByRole("button", {name: "제목 변경"}).click();
+  const renameActions = widget.locator(".slotbot-history-actions");
+  const titleInput = renameActions.getByRole("textbox", {name: "대화 제목"});
+  await expect(titleInput).toHaveValue(titles[0]);
+  await expect(titleInput).toHaveCSS("height", "32px");
+  await expect(titleInput).toHaveCSS("font-size", "12px");
+  const renameButtons = renameActions.getByRole("button");
+  await expect(renameButtons).toHaveText(["저장", "취소"]);
+  expect(await renameButtons.evaluateAll(elements => {
+    const [save, cancel] = elements.map(element => element.getBoundingClientRect());
+    return elements.every(element => element.getBoundingClientRect().height === 30 && element.getBoundingClientRect().width === 60 && getComputedStyle(element).fontSize === "12px") && cancel.left - save.right === 8 && save.top === cancel.top;
+  })).toBe(true);
+  await expect(renameButtons.first()).toHaveCSS("background-color", "rgb(49, 95, 223)");
+  await expect(renameButtons.last()).toHaveCSS("background-color", "rgb(244, 248, 254)");
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-rename-" + testInfo.project.name + ".png"});
+  }
+  await titleInput.fill(" ");
+  await expect(renameButtons.first()).toBeDisabled();
+  await renameButtons.last().click();
+  await expect(trigger).toBeFocused();
+  await expect(rows.first().locator(".slotbot-history-name")).toHaveText(titles[0]);
   await widget.getByRole("button", {name: titles[titles.length-1]+" 대화 관리"}).click();
   await expect(widget.getByRole("button", {name: "대화 삭제", exact: true})).toBeVisible();
   await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
