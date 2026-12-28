@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { getRunnerLinkCode, type RunnerState } from "../api";
 import { RunnerInstall } from "./runner-install";
@@ -25,30 +25,44 @@ export function CopyLine({ label, text }: { label: string; text: string }) {
   );
 }
 
-/** 러너 PC 에서 칠 명령. 키는 서버로 안 보내고 그 PC 환경 변수로만 읽음. */
-export function RunnerSteps({ agentId }: { agentId: number }) {
+// 러너가 읽는 이름 (backend common/llm.py KEY_NAMES)
+export const KEYS: Record<string, { company: string; name: string }> = {
+  openai: { company: "OpenAI", name: "OPENAI_API_KEY" }, anthropic: { company: "Anthropic", name: "ANTHROPIC_API_KEY" },
+  google: { company: "Google", name: "GEMINI_API_KEY" }, deepseek: { company: "DeepSeek", name: "DEEPSEEK_API_KEY" },
+};
+
+/** 러너 PC 에서 차례로 할 일: 설치 → 이 PC 연결 → 키 → 점검 → 실행. 키는 서버로 안 보내고 그 PC 환경 변수로만 읽음.
+ *  code = 연결 코드를 보여 주는 칸. providers = 이 비교에서 쓰는 모델 회사들, servers = 도구 서버 이름들(러너가 이 이름으로 설정 파일을 찾음) */
+export function RunnerSteps({ agentId, providers, servers, code }: { agentId: number; providers: string[]; servers: string[]; code: ReactNode }) {
+  const keys = providers.filter((p) => KEYS[p]), names = keys.map((p) => KEYS[p].company).join("·");
   const target = `--base-url ${window.location.origin} --profile agent-${agentId}`;   // 에이전트마다 프로필을 나눠 여러 에이전트를 한 PC 에서 써도 안 겹침
-  const steps = [
-    { title: "모델 키 넣기", command: '$env:OPENAI_API_KEY = "내 키"' },
-    { title: "로그인 (연결 코드 붙여넣기)", command: `slotagent-runner login ${target}` },
-    { title: "연결 점검", command: `slotagent-runner doctor ${target} --mcp-config <MCP 설정 파일>` },
-    { title: "실행 (비교를 시작한 뒤에)", command: `slotagent-runner run ${target} --mcp-config <MCP 설정 파일>` },
+  const mcp = servers.map((name) => ` --mcp-server ${/^[A-Za-z0-9._-]+$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`}`).join("");
+  const steps: { title: string; note: ReactNode; before?: ReactNode; command: string }[] = [
+    { title: "이 PC 연결하기 (처음 한 번)", before: code, command: `slotagent-runner login ${target}`,
+      note: <>웹 로그인과 달라요. 이 PC의 러너를 내 에이전트에 연결하는 단계예요. 명령을 실행하면 <code>Connection code (hidden):</code>이 나와요. 거기에 연결 코드를 붙여 넣고 Enter를 누르세요. 붙여 넣은 글자는 안 보이는 게 맞아요. <code>PROFILE_EXISTS</code>가 나오면 이미 연결된 PC이니 넘어가세요.</> },
+    { title: names ? `모델 키 넣기 (${names})` : "모델 키 넣기", command: keys.length ? keys.map((p) => `$env:${KEYS[p].name} = Read-Host "${KEYS[p].company} key"`).join("; ") : '$env:OPENAI_API_KEY = Read-Host "key"',
+      note: <>명령을 그대로 실행하면 키를 물어봐요. 붙여 넣고 Enter를 누르세요. 창을 새로 열 때마다 다시 넣어야 해요.</> },
+    { title: "연결 점검", command: `slotagent-runner doctor ${target}${keys.length === 1 ? ` --provider ${keys[0]}` : ""}${mcp}`,
+      note: <>도구 서버를 적은 MCP 설정 파일은 러너가 찾아요. Claude Desktop·Claude Code·Cursor·Windsurf의 설정과 지금 폴더를 봐요. 못 찾으면 물어보니, 파일을 PowerShell 창에 끌어다 놓고 Enter를 누르세요. <code>FAIL</code>이 없으면 다음으로 가세요.</> },
+    { title: "실행 (비교를 시작한 뒤에)", command: `slotagent-runner run ${target}${mcp}`,
+      note: <>문제를 다 풀면 저절로 끝나요. 다음 비교부터는 키를 넣고 이 명령만 다시 실행하면 돼요.</> },
   ];
   return <>
-    <p>PowerShell 한 창에서 차례로 실행하세요. <code>내 키</code>와 <code>&lt;MCP 설정 파일&gt;</code>은 내 것으로 바꾸세요. 이미 로그인한 PC라면 2번은 건너뛰어도 돼요.</p>
     <ol>
+      <li className="mt-3"><b>1. 러너 설치하기 (처음 한 번)</b><RunnerInstall /></li>
       {steps.map((step, i) => (
-        <li key={step.title} className="mt-3">
-          <b className="small">{i + 1}. {step.title}</b>
+        <li key={step.title} className="mt-4">
+          <b>{i + 2}. {step.title}</b>
+          <p className="small muted">{step.note}</p>
+          {step.before}
           <CopyLine label={step.title} text={step.command} />
         </li>
       ))}
     </ol>
     <details className="mt-4">
       <summary>키 이름과 주의할 점</summary>
-      <p>OpenAI <code>OPENAI_API_KEY</code><br />Anthropic <code>ANTHROPIC_API_KEY</code><br />
-        Google <code>GEMINI_API_KEY</code><br />DeepSeek <code>DEEPSEEK_API_KEY</code></p>
-      <p>모델 비용은 이 키의 계정으로 청구돼요. 키는 웹이나 메신저에 붙이지 말고, 창을 새로 열면 다시 넣으세요.</p>
+      <p>{Object.values(KEYS).map((k) => <span key={k.name} className="block">{k.company} <code>{k.name}</code></span>)}</p>
+      <p>모델 비용은 이 키의 계정으로 청구돼요. 키는 웹이나 메신저에 붙이지 마세요.</p>
       <p>다시 연결하면 지금 러너가 받아 둔 작업은 다른 러너나 다음 실행에서 다시 받게 돼요.</p>
     </details>
   </>;
@@ -76,13 +90,11 @@ export function RunnerConnect({ state, started }: { state: Extract<RunnerState, 
       ? <Button className="mt-3" asChild><Link href={`/?view=register&method=local&id=${state.agent_id}`} target="_blank">설치하고 연결하기 (새 창)</Link></Button>
       : <details className="friendly-details" open={!state.linked}>
         <summary>러너 설치하고 연결하기</summary>
-        <RunnerInstall />
-        <div className="my-2">
+        <RunnerSteps agentId={state.agent_id} providers={state.providers} servers={state.servers} code={<div className="my-2">
           {link && <><p><b>연결 코드</b> <span className="small muted">한 번만 · {link.until}까지</span></p><CopyLine label="연결 코드" text={link.code} /></>}
           {error && <p role="alert" className="err">{error}</p>}
           <Button size="sm" variant="outline" disabled={busy} onClick={get}>{busy ? "받고 있어요" : link ? "연결 코드 다시 받기" : "연결 코드 받기"}</Button>
-        </div>
-        <RunnerSteps agentId={state.agent_id} />
+        </div>} />
       </details>}
   </section>;
 }

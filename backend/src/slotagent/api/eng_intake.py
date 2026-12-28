@@ -101,18 +101,19 @@ def list_agents_route(request: Request):
     with request.app.state.connect() as conn:
         rows = conn.execute(
             """SELECT a.agent_id, a.name, a.archived_at IS NOT NULL, coalesce(latest.connection_type, 'cli') IN ('runner', 'cli'),
-                 coalesce(latest.connection_type, 'cli')='cli', latest.agent_version_id,
+                 coalesce(latest.connection_type, 'cli')='cli', latest.agent_version_id, latest.model_provider,
+                 ARRAY(SELECT s->>'name' FROM jsonb_array_elements(coalesce(latest.spec->'mcp_servers', '[]')) s),
                  COALESCE((SELECT jsonb_agg(jsonb_build_object('id', s.slot_id, 'name', s.name) ORDER BY s.slot_id)
                    FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]'),
                  (SELECT coalesce(jsonb_agg(t.tool->>'name' ORDER BY t.no), '[]')
                    FROM jsonb_array_elements(latest.spec->'tools') WITH ORDINALITY t(tool, no))
-               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id, connection_type, spec FROM sa_agent_versions v
+               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id, connection_type, model_provider, spec FROM sa_agent_versions v
                  WHERE v.agent_id=a.agent_id ORDER BY version_no DESC LIMIT 1) latest ON true
                WHERE a.owner_id=%s AND a.deleted_at IS NULL ORDER BY a.agent_id DESC""", (user,)
         ).fetchall()
     return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner, "cli": cli,
-                        "agent_version_id": version, "slots": slots, "tools": tools}
-                       for i, name, archived, runner, cli, version, slots, tools in rows],
+                        "agent_version_id": version, "model_provider": provider, "mcp_servers": servers, "slots": slots, "tools": tools}
+                       for i, name, archived, runner, cli, version, provider, servers, slots, tools in rows],
             "cli_open": eng_cli.opened()}
 
 

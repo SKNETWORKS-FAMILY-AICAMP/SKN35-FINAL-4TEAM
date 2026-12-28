@@ -6,7 +6,7 @@ const trial = (trial_id: number, status: "running" | "ended", sec: number) =>
   ({ trial_id, label: trial_id % 2 ? "A" : "B", task_no: Math.ceil(trial_id / 2), rep: 1, run_no: 1, status, sec });
 
 test("connects the runner from the running experiment", async ({ page }) => {
-  let runner = { connection: "runner", agent_id: 51, linked: false, waiting: true };
+  let runner = { connection: "runner", agent_id: 51, linked: false, waiting: true, providers: ["anthropic"], servers: ["github", "my tools"] };
   await page.route("**/api/**", (route) => route.fulfill({ json: {} }));
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [] } }));
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google"] } }));
@@ -25,6 +25,10 @@ test("connects the runner from the running experiment", async ({ page }) => {
   await expect(panel.getByLabel("설치할 명령")).toContainText("uv tool install");
   await panel.getByRole("button", { name: "연결 코드 받기" }).click();
   await expect(panel.getByLabel("연결 코드", { exact: true })).toHaveText("code-abc");
+  await expect(panel.getByRole("listitem").filter({ hasText: "2. 이 PC 연결하기" })).toContainText("붙여 넣고 Enter를 누르세요");
+  await expect(panel.getByLabel("이 PC 연결하기 (처음 한 번)", { exact: true })).toContainText("slotagent-runner login --base-url");
+  await expect(panel.getByLabel("모델 키 넣기 (Anthropic)", { exact: true })).toHaveText('$env:ANTHROPIC_API_KEY = Read-Host "Anthropic key"');
+  await expect(panel.getByLabel("연결 점검", { exact: true })).toContainText("--provider anthropic --mcp-server github --mcp-server 'my tools'");
   await expect(panel.getByLabel("실행 (비교를 시작한 뒤에)", { exact: true })).toContainText("slotagent-runner run --base-url");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/live-run-runner-${test.info().project.name}.png`, fullPage: true });

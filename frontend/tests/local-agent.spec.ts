@@ -39,17 +39,30 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   await expect(line).toContainText("--code code-1 --profile agent-12");
   await expect(copy).toBeDisabled(); // 진짜 도구를 껐다고 확인하기 전
   await page.getByRole("checkbox", { name: /진짜 도구를 껐고/ }).check();
+  await expect(copy).toBeDisabled(); // 모델 회사를 고르기 전
+  await page.getByRole("button", { name: "Anthropic", exact: true }).click();
+  await expect(line).toContainText("--pass-env ANTHROPIC_API_KEY -- python my_agent.py");
   await expect(copy).toBeEnabled();
-  await page.getByLabel(/넘길 키 이름/).fill("sk-secret-value"); // 키 값을 붙여 넣으면 막는다
+  await page.getByRole("button", { name: "키가 필요 없어요" }).click(); // 고른 회사가 풀린다
+  await expect(line).not.toContainText("--pass-env");
+  await expect(copy).toBeEnabled();
+  await page.getByRole("button", { name: "OpenAI", exact: true }).click();
+  await page.getByRole("button", { name: "다른 회사" }).click();
+  await page.getByLabel("다른 회사의 키 이름").fill("sk-secret-value"); // 키 값을 붙여 넣으면 막는다
   await expect(copy).toBeDisabled();
   await expect(page.getByText("키 값은 넣지 마세요")).toBeVisible();
-  await page.getByLabel(/넘길 키 이름/).fill("OPENAI_API_KEY, OTHER_KEY");
-  await expect(line).toContainText("--pass-env OPENAI_API_KEY --pass-env OTHER_KEY -- python my_agent.py");
+  await page.getByLabel("다른 회사의 키 이름").fill("OTHER_KEY");
+  await page.getByLabel("모델 서버 주소").fill("https://api.mistral.ai/v1");
+  await expect(copy).toBeDisabled();
+  await page.getByLabel("모델 서버 주소").fill("api.mistral.ai");
+  await expect(line).toContainText("--pass-env OPENAI_API_KEY --pass-env OTHER_KEY --allow-host api.mistral.ai -- python my_agent.py");
+  await expect(copy).toBeEnabled();
+  await page.locator(".local-connect").screenshot({ path: `test-results/local-keys-${test.info().project.name}.png` });
   now.state = { ...empty, waiting: false, linked: true, version };
   await expect(page.getByRole("heading", { name: "내 PC와 연결됐어요" })).toBeFocused({ timeout: 10_000 });
   await expect(page.getByText("gpt-5.4-mini")).toBeVisible();
   await page.getByText("실행할 명령 보기").click(); // 내 실제 도구
-  await expect(page.getByLabel("풀고 비교하기 명령")).toContainText("--profile agent-12 --agent-version 1 --pass-env OPENAI_API_KEY --own-tasks eval.json");
+  await expect(page.getByLabel("풀고 비교하기 명령")).toContainText("--profile agent-12 --agent-version 1 --pass-env <키 이름> --own-tasks eval.json");
   expect(sent).toEqual([{ name: "고객 문의 봇" }]); // 실행 명령과 키 이름은 보내지 않는다
 });
 
@@ -113,6 +126,7 @@ test("connects two versions at once and compares versions or tools", async ({ pa
   await page.getByRole("button", { name: "다시 연결하기" }).click();
   await page.getByText("두 버전을 함께 연결해 비교하기").click();
   await page.getByLabel("다른 버전의 실행 명령").fill("python v2.py");
+  await page.getByRole("button", { name: "OpenAI", exact: true }).click();
   await expect(page.getByLabel("실행할 명령")).toContainText(/--agent-version 1 --agent-version 2 .* -- python my_agent\.py "\{mcp_url\}" --vs python v2\.py$/);
   now.state = { ...now.state, waiting: false, version: { ...version, agent_version_id: 35, version_no: 2 }, versions: [{ ...one, agent_version_id: 35, version_no: 2 }, one] };
   await page.reload();
