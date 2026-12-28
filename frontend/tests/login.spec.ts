@@ -525,7 +525,7 @@ test("lets Plus users register a runner agent from a spec file", async ({ page }
   await input.setInputFiles(saved);
   await expect(page.locator(".read-list")).toContainText(runnerSpec.name); // 올린 파일 내용은 "파일에서 이렇게 읽었어요"에서 확인한다
   await page.getByRole("button", { name: "다음", exact: true }).click();
-  await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
+  await page.getByRole("checkbox", { name: "실제로 바꾸는 도구와 시험 방식을 확인했어요." }).check();
   await page.getByRole("button", { name: "다음", exact: true }).click();
   await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
   await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
@@ -641,7 +641,7 @@ test("opens the FAQ from the intro menu and the footer", async ({ page }) => {
   await expect(page.locator(".hm-faq-item")).toHaveCount(0);
   await expect(page.getByText("에 맞는 질문이 없어요.")).toBeVisible();
   await page.getByRole("button", { name: "검색어 지우기" }).click();
-  await expect(page.locator(".hm-faq-item")).toHaveCount(11);
+  await expect(page.locator(".hm-faq-item")).toHaveCount(13);
   await page.goto("/");
   const footer = page.locator(".hm-footer");
   await expect(footer.getByRole("link", { name: "자주 묻는 질문" })).toHaveAttribute("href", "/faq");
@@ -979,7 +979,7 @@ test("starts practice with a few tasks spread over the plan", async ({ page }) =
   expect(created?.plan.tasks.map((task) => task.task_id)).toEqual([100, 104, 108, 112, 116]);
 });
 
-test("compares whole agents on a few practice tasks by default", async ({ page }) => {
+test("whole-agent comparison asks the purpose first and suggests 5 practice tasks", async ({ page }) => {
   await api(page, { ...me, plan: "subscription" }); // 에이전트끼리 비교는 Plus 전용
   await mockPacks(page);
   const candidate = (candidate_id: number, label: string) => ({ candidate_id, label, name: `에이전트 ${label}`, component_kind: "whole_agent", is_baseline: label === "A", spec_hash: label });
@@ -995,11 +995,15 @@ test("compares whole agents on a few practice tasks by default", async ({ page }
   });
   await page.goto("/live?version=130&slot=31");
   await page.getByRole("radio", { name: /IT 운영 v0\.5/ }).check();
+  await expect(page.getByRole("radio", { name: /연습 문항/ })).not.toBeChecked(); // 목적은 에이전트 비교에서도 기본으로 골라 두지 않는다
+  await expect(page.getByRole("radio", { name: /최종 평가 문항/ })).not.toBeChecked();
+  await page.getByRole("radio", { name: /연습 문항/ }).check();
+  await expect(page.getByRole("group", { name: "연습 문항 수" }).getByRole("radio", { name: "5문항", exact: true })).toBeChecked(); // 연습을 고르면 비용을 줄이려 5문항을 먼저 골라 둔다
+  await openSection(page, "다른 에이전트와 비교");
   await page.getByRole("radio", { name: /상대/ }).check();
   await expect(page.getByText("총 10번", { exact: true })).toBeVisible(); // 에이전트 2개 x 5문항 x 1번
   expect(sent.at(-1)).toMatchObject({ split: "dev", reps: 1 });
   await openSection(page, "어떤 목적으로 풀까요?");
-  await expect(page.getByRole("group", { name: "연습 문항 수" }).getByRole("radio", { name: "5문항", exact: true })).toBeChecked();
   await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
   await expect(page.getByRole("group", { name: "연습 문항 수" })).toHaveCount(0);
   await expect(page.getByText("총 120번", { exact: true })).toBeVisible();

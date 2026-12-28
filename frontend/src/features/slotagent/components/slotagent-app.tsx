@@ -617,7 +617,7 @@ export function SlotAgentApp() {
 
           {step === 2 && <TrialSettings agentName={current.name} ids={allCandidates} preference={preference} targets={targets} design={design} locked={settingsLocked} onResult={() => go(4)} onStartOver={startOver} onPreference={(v) => changeSetting(() => setPreference(v))} onTargets={(v) => changeSetting(() => setTargets(v))} onDesign={(v) => changeSetting(() => setDesign(v))} onBack={() => go(1)} onStart={startComparison} />}
 
-          {step === 3 && liveId && <LiveRun experimentId={liveId} onBack={() => go(2)} onComplete={reached < 4 ? showLiveResult : undefined} />}
+          {step === 3 && liveId && <LiveRun experimentId={liveId} onBack={() => go(2)} onComplete={reached < 4 ? showLiveResult : undefined} onHistory={() => navigate("history")} onNewComparison={() => navigate("test")} />}
           {step === 3 && !liveId && <ReplayRun ids={allCandidates} progress={progress} design={design} leaving={leaveTo ? navigation.find((n) => n.id === leaveTo)?.label ?? "다른 화면" : ""} onStay={() => setLeaveTo(null)} onLeave={leaveRun} onStop={stopRun} onFinish={() => setProgress(100)} />}
 
           {step === 4 && liveId && <LiveResult key={liveId} experimentId={liveId} />}

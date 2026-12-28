@@ -1,7 +1,7 @@
 // ① 실제 API 호출. 주소는 next.config 의 /api 프록시가 FastAPI(기본 127.0.0.1:8000)로 넘깁니다.
 import type {
   ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
-  RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, RunResponse, StatusResponse,
+  RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, ResumeJobResponse, RunResponse, StatusResponse,
   TrialExplainResponse, GithubSpecRequest, GithubSpecResponse,
 } from "@/types/contracts";
 
@@ -63,6 +63,8 @@ export const explainTrial = (experimentId: number, trialId: number, analysisId?:
   call<TrialExplainResponse>(`${base(experimentId)}/trials/${trialId}/explain${analysisId ? `?analysis_id=${analysisId}` : ""}`);
 
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
+// 끝내 실패한 작업 하나를 다시 넣는다. 서버는 진행 중(locked·running) 실험만 받는다.
+export const resumeJob = (id: number, jobId: number) => call<ResumeJobResponse>(`${base(id)}/jobs/${jobId}/resume`, "POST");
 
 export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecResponse>("/api/agent-spec/github", "POST", req);
 

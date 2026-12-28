@@ -243,11 +243,16 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
 
 @router.get("/packs")
 def list_packs_route(request: Request):
-    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
+    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄.
+    최종 평가 문항이 0개인 버전은 비교에 못 쓰므로 빼고, 그런 버전이 가장 최근이면 그 앞의 쓸 수 있는 버전을 보여 줌."""
     _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
-            """SELECT p.pack_version_id, d.name, p.version,
+            """WITH usable AS (
+                 SELECT u.pack_version_id, u.pack_code, u.locked_at FROM sa_pack_versions u
+                  WHERE u.status='locked' AND EXISTS (SELECT 1 FROM sa_templates s JOIN sa_tasks k USING (template_id)
+                                                       WHERE s.pack_version_id = u.pack_version_id AND s.split = 'held'))
+               SELECT p.pack_version_id, d.name, p.version,
                       count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held'),
                       count(DISTINCT t.template_id),
                       ARRAY(SELECT split_part(c, '.', 1) FROM sa_templates s, jsonb_array_elements_text(s.required_capabilities) c
@@ -258,9 +263,8 @@ def list_packs_route(request: Request):
                              ORDER BY s.is_representative DESC, s.template_id LIMIT 3)
                  FROM sa_pack_versions p JOIN sa_domains d USING (domain_code)
                  LEFT JOIN sa_templates t USING (pack_version_id) LEFT JOIN sa_tasks k USING (template_id)
-                WHERE p.status='locked' AND NOT EXISTS (SELECT 1 FROM sa_pack_versions n
-                        WHERE n.pack_code = p.pack_code AND n.status='locked'
-                          AND (n.locked_at, n.pack_version_id) > (p.locked_at, p.pack_version_id))
+                WHERE p.pack_version_id IN (SELECT u.pack_version_id FROM usable u WHERE NOT EXISTS (SELECT 1 FROM usable n
+                        WHERE n.pack_code = u.pack_code AND (n.locked_at, n.pack_version_id) > (u.locked_at, u.pack_version_id)))
                 GROUP BY p.pack_version_id, d.name
                 ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
     return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks",
