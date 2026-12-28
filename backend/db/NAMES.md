@@ -644,3 +644,7 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | document_version | `document_version` |  |
 | created_at | `created_at` |  |
 | revoked_at | `revoked_at` |  |
+
+## chat_conversation_metadata — sa_chat_conversation_metadata
+
+User-facing title and logical deletion metadata only. Primary key chat_conversation_metadata_id; unique (user_id, conversation_id); nullable title and deleted_at. Original chat messages, audit requests and graph checkpoints remain unchanged.

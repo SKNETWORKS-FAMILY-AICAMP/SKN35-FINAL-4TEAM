@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { DiagnosticReport } from "../src/features/slotagent/external-diagnostics";
+import type { ComparisonReport, DiagnosticReport } from "../src/features/slotagent/external-diagnostics";
 
 const route = "**/api/diagnostics/external/basic";
 const normal: DiagnosticReport = {
@@ -45,7 +45,7 @@ test("runs diagnosis from registration and downloads the actual report", async (
   }).toPass({ timeout: 20000 });
   await expect(page.getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await page.getByRole("link", { name: "외부 API 기본 진단 시작하기" }).click();
-  await expect(page.getByRole("heading", { name: "외부 API 기본 진단 결과" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "외부 API 응답 진단" })).toBeVisible();
   const run = page.getByRole("button", { name: "진단 실행" });
   await expect(run).toBeDisabled();
   await page.getByLabel("테스트 질문").fill("배포 상태\n장애 알림");
@@ -53,19 +53,22 @@ test("runs diagnosis from registration and downloads the actual report", async (
   await expect(page.getByRole("status")).toContainText("응답을 기다리고");
   await expect(page.getByRole("button", { name: "진단 중…" })).toBeDisabled();
 
-  const summary = page.getByRole("region", { name: "기본 진단 리포트" });
+  const summary = page.getByRole("region", { name: "2건 모두 정상으로 답했어요" });
   await expect(summary).toBeVisible();
-  for (const [label, value] of [
-    ["실제 호출", "2건"], ["정상 응답", "2건"], ["인증 실패", "0건"],
-    ["기타 오류", "0건"], ["진단 오류율 (인증 실패 제외)", "0.0%"],
-  ]) {
-    await expect(summary.getByText(label, { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText(value);
+  await expect(summary.getByText("오류율 (인증 실패 제외)", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("0.0%");
+  await summary.getByText("자세한 숫자 보기").click();
+  for (const [label, value] of [["실제 호출", "2건"], ["정상 응답", "2건"], ["인증 실패", "0건"], ["기타 오류", "0건"]]) {
+    await expect(summary.locator("details").getByText(label, { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText(value);
   }
-  const cards = page.getByRole("article", { name: "정상 응답" });
-  await expect(cards).toHaveCount(2);
-  await expect(cards.first().getByText("응답: 배포 상태", { exact: true })).toBeVisible();
-  await expect(cards.first().getByText("HTTP 200", { exact: true })).toBeVisible();
-  await expect(cards.first().getByText("측정 불가", { exact: true })).toHaveCount(2);
+  const rows = page.getByRole("list", { name: "질문별 결과" }).getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.getByRole("button", { name: /정상/ })).toHaveCount(2);
+  const first = rows.first();
+  await first.getByRole("button").click();
+  await expect(first.getByRole("button")).toHaveAttribute("aria-expanded", "true");
+  await expect(first.getByText("응답: 배포 상태", { exact: true })).toBeVisible();
+  await expect(first.getByText("HTTP", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("200");
+  await expect(first.getByText("측정 불가", { exact: true })).toHaveCount(2);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "JSON 다운로드" }).click();
   expect((await download).suggestedFilename()).toBe("slotagent-api-diagnostic.json");
@@ -95,11 +98,15 @@ test("shows authentication stop and configuration errors without a stale report"
   await page.getByLabel("테스트 질문").fill("배포 상태\n장애 알림");
   await page.getByRole("button", { name: "진단 실행" }).click();
   await expect(page.getByText("인증 실패로 남은 호출을 중단했어요.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("article", { name: "인증 실패" })).toBeVisible();
-  await expect(page.getByText("HTTP 401", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "정상으로 답한 질문이 없어요" })).toBeVisible();
+  const rows = page.getByRole("list", { name: "질문별 결과" }).getByRole("listitem");
+  await expect(rows.nth(0).getByText("인증 실패", { exact: true })).toBeVisible();
+  await expect(rows.nth(1).getByText("미실행", { exact: true })).toBeVisible();
+  await rows.nth(0).getByRole("button").click();
+  await expect(rows.nth(0).getByText("HTTP", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("401");
   await page.getByRole("button", { name: "진단 실행" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("진단 대상이 설정되지 않았거나 연결 설정이 올바르지 않아요");
-  await expect(page.getByRole("region", { name: "기본 진단 리포트" })).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "질문별 결과" })).toHaveCount(0);
   await page.getByRole("button", { name: "진단 실행" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("진단 호출 한도에 도달했어요");
 });
@@ -128,8 +135,8 @@ test("real local backend report (opt-in)", async ({ page }) => {
   const report = await actual.json() as DiagnosticReport;
   expect(report.summary.succeeded).toBe(2);
   expect(report.results.map((row) => row.output)).toEqual(questions);
-  await expect(page.getByRole("region", { name: "기본 진단 리포트" })).toBeVisible();
-  await expect(page.getByRole("article", { name: "정상 응답" })).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "2건 모두 정상으로 답했어요" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "질문별 결과" }).getByRole("button", { name: /정상/ })).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -140,7 +147,7 @@ test("reference A/B comparison uses two real fixture APIs and safety consent", a
   await page.waitForURL("**/api-diagnostics/compare");
   await expect(page.getByRole("heading", { name: "외부 API A/B 비교" })).toBeVisible();
   await page.getByLabel("테스트 질문").fill("배포 상태\n이슈 조회");
-  await expect(page.getByText("(2/5)", { exact: false })).toBeVisible();
+  await expect(page.getByText("2 / 5", { exact: false })).toBeVisible();
   const run = page.getByRole("button", { name: "A/B 비교 실행" });
   await expect(run).toBeDisabled();
   await page.getByRole("checkbox").check();
@@ -148,10 +155,61 @@ test("reference A/B comparison uses two real fixture APIs and safety consent", a
   const response = page.waitForResponse(res => res.url().endsWith("/api/diagnostics/external/compare"));
   await run.click();
   expect((await response).status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "참고용 비교 리포트" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2건 모두 A와 B 둘 다 정상으로 답했어요" })).toBeVisible();
+  const rows = page.getByRole("list", { name: "질문별 비교" }).getByRole("listitem");
+  await expect(rows.locator(".diag-row-status", { hasText: "정상" })).toHaveCount(4);
+  for (const row of await rows.all()) await row.getByRole("button").click();
   await expect(page.getByText("B: 배포 상태", { exact: true })).toBeVisible();
   await expect(page.getByText("B: 이슈 조회", { exact: true })).toBeVisible();
-  await expect(page.getByText("정상 응답", { exact: true })).toHaveCount(4);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "JSON 다운로드" }).click();
+  expect((await download).suggestedFilename()).toBe("slotagent-api-reference-comparison.json");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("back button returns to the previous page, or home when opened directly", async ({ page }) => {
+  await page.goto("/faq");
+  await page.goto("/api-diagnostics");
+  await page.getByRole("button", { name: "이전 페이지" }).click();
+  await page.waitForURL("**/faq");
+
+  const fresh = await page.context().newPage();
+  await fresh.goto("/api-diagnostics");
+  await fresh.getByRole("button", { name: "이전 페이지" }).click();
+  await fresh.waitForURL((url) => url.pathname === "/");
+  await fresh.close();
+});
+
+test("A/B comparison shows both sides per question without naming a winner", async ({ page }) => {
+  const side = (output: string, elapsed: number) => ({ status: "ok" as const, error_code: null, http_status: 200, elapsed_ms: elapsed, output });
+  const report: ComparisonReport = {
+    schema_version: 1, kind: "external_api_reference_comparison", generated_at: "2026-12-28T00:00:00Z",
+    notice: "", unavailable_metrics: [], scope: { A: "local_demo", B: "local_demo" },
+    results: [
+      { trial_id: 1, input: "배포 상태", A: side("A: 배포 상태", 1200), B: side("B: 배포 상태", 900) },
+      { trial_id: 2, input: "이슈 조회", A: side("A: 이슈 조회", 1000),
+        B: { status: "failed", error_code: "timeout", http_status: null, elapsed_ms: 5000, output: null } },
+    ],
+  };
+  await page.route("**/api/diagnostics/external/compare", async (request) => {
+    expect(request.request().postDataJSON()).toEqual({ questions: ["배포 상태", "이슈 조회"], read_only_confirmed: true });
+    await request.fulfill({ json: report });
+  });
+  await page.goto("/api-diagnostics/compare");
+  await page.getByLabel("테스트 질문").fill("배포 상태\n이슈 조회");
+  const run = page.getByRole("button", { name: "A/B 비교 실행" });
+  await expect(run).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await run.click();
+  await expect(page.getByRole("heading", { name: "2건 중 A는 2건, B는 1건 정상으로 답했어요" })).toBeVisible();
+  const b = page.getByRole("region", { name: /후보 B/ });
+  await expect(b.getByText("호출 실패", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("1건");
+  const rows = page.getByRole("list", { name: "질문별 비교" }).getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1).locator(".diag-row-status", { hasText: "시간 초과" })).toHaveCount(1);
+  await rows.nth(1).getByRole("button").click();
+  await expect(rows.nth(1).getByText("A: 이슈 조회", { exact: true })).toBeVisible();
+  await expect(rows.nth(1).getByText("시간 초과로 답을 받지 못했어요.", { exact: true })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "JSON 다운로드" }).click();
   expect((await download).suggestedFilename()).toBe("slotagent-api-reference-comparison.json");

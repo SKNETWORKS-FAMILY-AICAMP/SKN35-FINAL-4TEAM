@@ -340,6 +340,9 @@ def create_experiment_draft(conn, req: dict, user_id: int) -> int:
     slot_id = req["slot_id"]
     pack_id = req["pack_version_id"]
     prereg = req["prereg"]
+    # Reject unsupported sequential analysis before creating a draft or work.
+    if prereg.get("sequential", {"method": "none"})["method"] != "none":
+        raise checks.CheckError("invalid_plan", ["순차검정은 아직 지원하지 않습니다. 고정 표본으로 만들어 주세요."])
     plan = dict(req["plan"])
     kind = req.get("kind", "compare")
 

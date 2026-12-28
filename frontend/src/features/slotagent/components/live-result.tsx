@@ -7,6 +7,7 @@ import { ApiError, getComparisonSummary, getFinalReport, getStatus } from "../ap
 import { openSlotBot } from "./global-slotbot";
 import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
+import { VERDICT_DESCRIPTION, failureLabel, metricInterpretation } from "../result-presentation";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 const RESTRICTED_SUCCESS = "표시 제한";
@@ -99,14 +100,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     return <section className="card mt-4" aria-labelledby="live-report-title">
       <h1 id="live-report-title" tabIndex={-1}>E3 동일 구성 검증 · A/A2</h1>
       <h2>실제 반복 결과</h2>
-      <p>{e3.status === "done" ? "실행만 함" : `실험 상태 · ${e3.status}`}</p>
+      <p>{e3.status === "done" ? "실행만 함" : `비교 상태 · ${e3.status}`}</p>
       {summary ? <dl className="friendly-facts">
         <dt>성공률 차이 (A2 − A)</dt>
         <dd>{summary.diff === null || summary.n_tasks === 0 ? "산출 불가" : `${(summary.diff * 100).toFixed(1)}%p`}</dd>
         <dt>신뢰구간</dt><dd>{interval}</dd>
         <dt>비교 문항 수</dt><dd>{summary.n_tasks}개</dd>
       </dl> : <p>최종 비교 결과가 아직 없어요.</p>}
-      <h2>모의실험</h2>
+      <h2>모의 비교</h2>
       <p>결과 미등록</p>
     </section>;
   }
@@ -115,12 +116,13 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     <section className="live-result-screen mt-4" aria-labelledby="live-report-title">
       <header className="result-page-header">
         <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
-          : current?.data.kind === "tool" ? "도구 비교 · A/S" : "실험 결과"}</h1>
+          : current?.data.kind === "tool" ? "도구 비교 · A/S" : "비교 결과"}</h1>
         {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" /></div>}
       </header>
       {content ? <>
         <section className="result-verdict single-result-summary live-verdict" data-verdict={content.verdict} aria-label="종합 판정">
           <div className="result-answer"><h2 className="live-verdict-label">{VERDICT[content.verdict]}</h2>
+          <p className="result-verdict-meaning">{VERDICT_DESCRIPTION[content.verdict]}</p>
           <p className="result-target">{content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
           <p className="result-summary">{content.headline}</p></div>
         </section>
@@ -131,7 +133,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             <div className="grid g3 result-kpis">{[["성공률","작업 성공률"],["예상 월 비용","월 예상 비용"],["풀이 시간 중앙값","응답 시간(중앙값)"]].map(([metric, title]) => {
               const row = pair.rows.find((item) => item.metric === metric);
               const restricted = restrictRawScope && metric === "성공률";
-              return <article className="card result-kpi" key={metric}><p>{title}</p><strong>{restricted ? RESTRICTED_SUCCESS : row ? `${row.baseline} → ${row.candidate}` : "산출 불가"}</strong><small>{restricted ? "평가 환경의 표시 제한을 적용합니다." : row ? row.change : "저장된 비교 수치가 없습니다."}</small></article>;
+              return <article className="card result-kpi" key={metric}><p>{title}</p><strong>{restricted ? RESTRICTED_SUCCESS : row ? `${row.baseline} → ${row.candidate}` : "산출 불가"}</strong><small>{restricted ? "평가 환경의 표시 제한을 적용합니다." : row ? row.change : "저장된 비교 수치가 없습니다."}</small>{row && <p className="small muted">{metricInterpretation(row, restricted)}</p>}</article>;
             })}</div>
           </div>) : <p>저장된 비교표 데이터가 없습니다.</p>}
         </section>
@@ -142,7 +144,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           {content.comparison_table?.length ? content.comparison_table.map((pair) => (
             <div key={`${pair.baseline_label}-${pair.candidate_label}`} className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-sm">
-                <caption className="pb-2 text-left font-semibold">{named(pair.baseline_label)} → {named(pair.candidate_label)} · {VERDICT[pair.verdict]}</caption>
+                <caption className="pb-2 text-left font-semibold">{named(pair.baseline_label)} → {named(pair.candidate_label)} · {VERDICT[pair.verdict]}<span className="block small muted font-normal">{VERDICT_DESCRIPTION[pair.verdict]}</span></caption>
                 <thead className="bg-slate-100 dark:bg-slate-800"><tr>
                   {["지표", `기준 ${named(pair.baseline_label)}`, `후보 ${named(pair.candidate_label)}`, "차이", "신뢰구간", "근거 / 조건"].map((title) =>
                     <th key={title} scope="col" className="border px-2 py-2 text-left">{title}</th>)}
@@ -214,13 +216,13 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <section className="card mt-4">
             <h2>첫 실패 유형</h2>
             {failureCounts.length ? <ul>{failureCounts.map(({ label, type, count }) => (
-              <li key={`${label}-${type}`}>후보 {shown(label)} · {type} · {count}건</li>
+              <li key={`${label}-${type}`}>후보 {shown(label)} · {failureLabel(type)[0]} · {count}건 <span className="small muted">({failureLabel(type)[1]})</span></li>
             ))}</ul> : <p>{detail ? "기록된 첫 실패가 없습니다." : "첫 실패 유형 집계가 없습니다."}</p>}
           </section>
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />
         {followups.length > 0 && <section className="card mt-4" aria-labelledby="report-followup-title">
-          <h2 id="report-followup-title">판단 보류 시 추가 필요 유형 수/비용</h2>
-          <ul>{followups.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+          <h2 id="report-followup-title">‘판단 보류’일 때 더 필요한 유형 수/비용</h2>
+          <ul>{followups.map((entry, index) => <li key={index}>{String(entry.text).replace(/^판단 보류 · 추가 필요 유형\/비용\s*[·:]?\s*/, "")}</li>)}</ul>
         </section>}
         <section className="card mt-4" aria-labelledby="report-risks-title">
           <h2 id="report-risks-title">위험 요인</h2>
@@ -234,14 +236,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
         {report && <section className="card result-next"><h2>리포트(PDF) 다운로드</h2><p>저장된 실험 결과의 정식 PDF 리포트입니다.</p><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" variant="outline" /></section>}
         <Button variant="outline" className="mt-4" onClick={openSlotBot}>
-          SlotBot에게 실험 결과 묻기
+          SlotBot에게 비교 결과 묻기
         </Button>
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         {subscriptionRequired
           ? <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>
           : <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>}
-        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 결과 묻기</Button>}
+        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>SlotBot에게 비교 결과 묻기</Button>}
       </> : <p role="status">리포트를 불러오는 중이에요.</p>}
     </section>
   );

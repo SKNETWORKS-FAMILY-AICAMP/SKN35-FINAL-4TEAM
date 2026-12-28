@@ -192,6 +192,7 @@ def start_from_result(body: ResultHandoffRequest):
     """Start a new approval-only prep thread from the last authorized SlotBot handoff."""
     user_id = _user()
     with _session(user_id) as (conn, compiled):
+        history.require_visible(conn, user_id, UUID(hex=body.thread_id))
         source = slotbot.build().compile(checkpointer=compiled.checkpointer)
         stored = source.get_state(runtime.config(body.thread_id)).values
         if stored.get("user_id") != user_id:

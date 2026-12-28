@@ -3,6 +3,7 @@ import spec from "../public/examples/agent-spec.json";
 import runnerSpec from "../public/examples/runner-spec.json";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { VERDICT_DESCRIPTION } from "../src/features/slotagent/result-presentation";
 
 // 로그인을 켜지 않은 서버의 체험 흐름을 봅니다. 로그인 전 홈에는 작업 메뉴가 없습니다 (login.spec.ts).
 test.beforeEach(async ({ page }) => {
@@ -26,8 +27,7 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
   // Hiding the caret edits the range input and can trip a hydration warning in dev.
   await page.screenshot({ path: `test-results/home-${test.info().project.name}.png`, fullPage: true, caret: "initial" });
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "새 비교", exact: true }).click();
-  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click(); // 예시 에이전트는 버튼으로 불러온다
-  await page.getByRole("button", { name: "이 에이전트로 계속하기" }).click();
+  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click(); // 예시 에이전트를 고른 채 후보 고르기로 바로 간다
   const custom = page.getByRole("checkbox", { name: "직접 만든 도구 비교에 포함" });
   await custom.uncheck();
   await page.getByRole("checkbox", { name: "필요한 것만 비교에 포함" }).uncheck();
@@ -64,7 +64,10 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
   await expect(page.getByRole("cell", { name: /까지\s*7일 남음/ })).toBeVisible(); // Free 는 완료일부터 7일 조회, Plus 는 구독 중 기한 없음
   await page.reload();
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
-  await page.getByRole("button", { name: "결과 다시 보기" }).click();
+  const again = page.getByRole("button", { name: "결과 다시 보기" });
+  // 휴대폰에서 Playwright 의 자동 스크롤·클릭이 이 버튼 칸(td)에 막히는 일이 있어(사람이 누르면 버튼이 맞는 것은 확인함), 키보드로 누른다
+  await again.focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator(".result-limits")).toContainText("하루 300번 쓴다고 가정했어요");
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
@@ -98,12 +101,13 @@ for (const format of ["json", "yaml"]) {
     const downloadedPath = test.info().outputPath(filename);
     await download.saveAs(downloadedPath);
     await input.setInputFiles(downloadedPath);
-    await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
+    await expect(page.locator(".read-list")).toContainText(spec.name); // 올린 파일 내용은 "파일에서 이렇게 읽었어요"에서 확인한다
+    await page.getByRole("button", { name: "이름 수정" }).click();
     await page.getByLabel("에이전트 이름").fill("확인한 에이전트");
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText("확인란에 체크");
-    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "실제로 바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText("등록 설정을 확인해 주세요.");
@@ -111,13 +115,15 @@ for (const format of ["json", "yaml"]) {
     await expect(page.getByText(/에이전트 #42 · 버전 #51/)).toBeAttached(); // 등록 번호는 "기술 정보"에 접혀 있다
     await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeFocused();
     await expect(page).toHaveTitle("등록 완료 · 에이전트 등록 · SlotAgent");
-    await expect(page.getByRole("link", { name: "GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/live?version=51&slot=8");
+    await expect(page.getByRole("link", { name: "GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/?view=test&version=51&slot=8");
     // 파일 등록은 runtime 필수 칸을 채우고 최종 답을 submit_answer 로 받게 켠다 (registration.tsx)
     const runtime = { ...spec.version.spec.runtime, answer_tool: true }; // 예시 파일에는 runtime 이 다 적혀 있어 그대로 가고, answer_tool 만 켠다
     expect(submissions).toEqual(Array.from({ length: 2 }, () => ({ ...spec, name: "확인한 에이전트", version: { ...spec.version, spec: { ...spec.version.spec, runtime } } })));
     await page.getByRole("button", { name: "내 에이전트 보기" }).click();
-    await expect(page.locator(".select-card .pill", { hasText: "등록 완료" }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /비교 만들기$/ }).first()).toHaveAttribute("href", /^\/live\?version=51&slot=\d+$/); // 등록한 뒤에도 실제 비교로 가는 길
+    await expect(page.locator(".select-card .pill", { hasText: "서버에 등록됨" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /비교 만들기$/ })).toHaveCount(0); // 내 에이전트 화면에는 비교 버튼을 두지 않는다
+    await page.goto("/?view=test&step=1");
+    await expect(page.getByRole("link", { name: /비교 만들기$/ }).first()).toHaveAttribute("href", /^\/\?view=test&version=51&slot=\d+$/); // 등록한 뒤에도 '시험하기'에서 실제 비교로 가는 길
   });
 }
 
@@ -125,8 +131,7 @@ test("budget blocks start, saved plan stays distinct from example results", asyn
   await page.goto("/");
   await expect(page.getByRole("button", { name: "근거 자세히 보기", exact: true })).toHaveCount(0);
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "새 비교", exact: true }).click();
-  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click(); // 예시 에이전트는 버튼으로 불러온다
-  await page.getByRole("button", { name: "이 에이전트로 계속하기" }).click();
+  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click(); // 예시 에이전트를 고른 채 후보 고르기로 바로 간다
   await page.getByRole("button", { name: "다음 · 기준과 예산 정하기" }).click();
   await page.getByLabel("문제마다 몇 번 풀까요?").selectOption("3");
   await page.getByLabel("이번 비교에 쓸 최대 금액 (원)").fill("40");
@@ -174,14 +179,15 @@ for (const format of ["json", "yaml"]) {
     const path = test.info().outputPath(filename);
     await download.saveAs(path);
     await input.setInputFiles(path);
-    await expect(page.getByLabel("에이전트 이름")).toHaveValue(runnerSpec.name);
+    await expect(page.locator(".read-list")).toContainText(runnerSpec.name); // 올린 파일 내용은 "파일에서 이렇게 읽었어요"에서 확인한다
+    await expect(page.getByRole("navigation", { name: "등록 단계" })).toContainText("PC에서 연결"); // 러너만 등록 뒤 남은 연결 단계를 보여 준다
     await page.getByRole("button", { name: "다음", exact: true }).click();
-    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "실제로 바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByText(/에이전트 #72 · 버전 #81/)).toBeVisible();
     expect(submissions).toEqual([runnerSpec]);
-    await expect(page.getByRole("link", { name: "연결 코드 받기 (내 에이전트)" })).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("link", { name: "연결 코드 받기 (내 계정)" })).toHaveAttribute("href", "/login");
   });
 }
 
@@ -196,15 +202,13 @@ test("API registration explains diagnosis and never enables replacement verdicts
   await expect(page.getByRole("link", { name: "서버 지정 API A/B 비교 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await page.getByLabel("API 주소").fill("https://example.com/agent");
   await page.getByLabel("에이전트 이름").fill("운영 에이전트");
-  await page.getByLabel("어떤 일을 맡고 있나요?").fill("배포 상태를 확인해요");
-  await page.getByLabel("에이전트에게 주는 기본 지시").fill("조회한 정보만 답해 주세요");
-  await page.locator("#agent-model").fill("gpt-4.1-mini"); // 모델 버전은 미리 채워 두지 않는다
+  await expect(page.getByText("이 주소로 요청을 보내지 않아요.")).toBeVisible();
+  await page.getByRole("button", { name: "이 브라우저에 저장", exact: true }).click(); // API 주소 등록은 한 화면, 필수는 주소·이름·하는 일
+  await expect(page.getByRole("alert").filter({ hasText: "하는 일" })).toHaveText("에이전트 이름과 하는 일을 적어 주세요.");
+  await page.getByLabel("하는 일").fill("배포 상태를 확인해요"); // 모델·기본 지시는 선택이라 비워 둔다
   await page.screenshot({ path: `test-results/registration-${test.info().project.name}.png`, fullPage: true });
-  await page.getByRole("button", { name: "다음", exact: true }).click();
-  await expect(page.getByText("설정을 바꿔 실행할 수 없어", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: "다음", exact: true }).click();
   await page.getByRole("button", { name: "이 브라우저에 저장", exact: true }).click();
-  await page.getByRole("button", { name: "이 에이전트로 계속하기" }).click();
+  await page.getByRole("button", { name: /후보 고르기로/ }).click(); // 브라우저에 둔 에이전트는 카드를 누르면 바로 다음 단계로 간다
   await expect(page.getByText("서버 지정 API 진단 가능", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "다음 · 기준과 예산 정하기" })).toBeDisabled();
 });
@@ -237,10 +241,11 @@ test("home shows the verdict with its reason and starts with the example agent",
   await expect(device).toContainText("판단 보류", { timeout: 6000 });
   await expect(table.getByRole("button", { name: /직접 만든 도구/ })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
-  const sample = page.getByRole("button", { name: /예시 에이전트 우리 팀 GitHub 도우미/ });
-  await expect(sample).toHaveCount(0); // 예시 에이전트는 깔려 있지 않고, 버튼으로 불러온다
+  const sample = page.getByRole("button", { name: /우리 팀 GitHub 도우미/ });
+  await expect(sample).toHaveCount(0); // 예시 에이전트는 카드로 보여 주지 않는다
   await page.getByRole("button", { name: "예시 에이전트", exact: true }).click();
-  await expect(sample).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "후보 고르기" })).toBeVisible(); // 고른 채로 바로 다음 단계
+  await expect(page.locator(".agent-line")).toContainText("우리 팀 GitHub 도우미");
 });
 
 test("the home flow swaps only the tool set by itself and on request", async ({ page }) => {
@@ -269,8 +274,7 @@ test("the home flow swaps only the tool set by itself and on request", async ({ 
 test("back, forward and reload keep the current screen", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
-  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click(); // 예시 에이전트는 버튼으로 불러온다
-  await page.getByRole("button", { name: "이 에이전트로 계속하기" }).click();
+  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click(); // 예시 에이전트를 고른 채 후보 고르기로 바로 간다
   await page.getByRole("checkbox", { name: "직접 만든 도구 비교에 포함" }).uncheck();
   await expect(page).toHaveURL(/\?view=test&step=2&pick=C$/);
   await page.reload();
@@ -312,7 +316,7 @@ test("home keeps keyboard order, returns focus from chat and answers about the e
     if (!await page.getByRole("log").isVisible()) await opener.click({ timeout: 3000 });
     await expect(page.getByRole("log")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20000 });
-  await page.getByRole("button", { name: "왜 조건부 채택이야?" }).click();
+  await page.getByRole("button", { name: "왜 따져 보고 바꾸라고 해?" }).click();
   await expect(page.getByRole("log")).toContainText("범위에 0이 들어 있어");
   await expect(page.locator("#demo-chat input")).toBeFocused();
   await page.keyboard.press("Escape");
@@ -344,10 +348,13 @@ for (const c of [
     await page.getByRole("button", { name: "기다리지 않고 결과 보기" }).click();
     await expect(page.getByRole("heading", { name: c.verdict, exact: true })).toBeVisible();
     const card = page.locator(".result-verdict");
+    await expect(card.locator(".result-reason")).toHaveText(VERDICT_DESCRIPTION[c.verdict === "판단 보류" ? "hold" : "conditional"]);
     await expect(card).toContainText(`고른 기준: ${c.criterion}`);
-    await expect(card.getByRole("figure")).toContainText(c.range);
-    if (c.verdict === "판단 보류") await expect(card).toContainText("몇 문제가 더 필요한지는");
-    if (c.reason) await expect(card).toContainText(c.reason);
+    // 신뢰구간 그림과 판정 근거 문장은 판정 카드 아래 "통계적 판정 근거" 칸에 있다 (16afc3a5)
+    const analysis = page.locator(".single-result-analysis");
+    await expect(analysis.getByRole("figure")).toContainText(c.range);
+    if (c.verdict === "판단 보류") await expect(analysis).toContainText("몇 문제가 더 필요한지는");
+    if (c.reason) await expect(analysis).toContainText(c.reason);
     await expect(page.locator(".result-warning")).toContainText(c.caution);
     await expect(page.locator(".result-kpis")).toContainText("오래 걸린 답변(p90)은 2.7 →");
     await expect(page.locator(".result-limits")).toContainText("모델은 GPT-4.1 mini 하나예요.");
@@ -357,7 +364,7 @@ for (const c of [
       await page.getByLabel("SlotBot에게 질문").fill(question);
       await page.getByRole("button", { name: "질문 보내기" }).click();
     }
-    await expect(log).toContainText(`이번 판정은 ‘${c.verdict}’`);
+    await expect(log).toContainText(`이번 결론은 ‘${c.verdict}’`);
     await expect(log).toContainText(c.target);
     await expect(log).toContainText("보통 걸리는 답변 시간(중앙값)은");
     await expect(log).not.toContainText("하루 300회 기준");
@@ -458,18 +465,12 @@ test("registration steps follow back and forward and keep what was typed", async
   await openRegistration(page);
   // 설정 파일 없이 입력만으로 넘어가는 방식(API)으로 확인한다. Runner는 서버 등록이라 설정 파일이 있어야 다음 단계로 간다
   await page.getByRole("button", { name: /API 주소 적어 두기/ }).click();
-  await expect(page.getByRole("heading", { name: "에이전트를 소개해 주세요" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "API 주소 적어 두기" })).toBeFocused();
   await expect(page).toHaveURL(/view=register&method=api&rstep=1/);
   await expect(page).toHaveTitle("에이전트 소개 · 에이전트 등록 · SlotAgent");
   await page.getByLabel("API 주소").fill("https://example.com/agent");
   await page.getByLabel("에이전트 이름").fill("기억할 에이전트");
-  await page.getByLabel("어떤 일을 맡고 있나요?").fill("배포를 확인해요");
-  await page.getByLabel("에이전트에게 주는 기본 지시").fill("확인한 것만 답해요");
-  await page.locator("#agent-model").fill("gpt-4.1-mini");
-  await page.getByRole("button", { name: "다음", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "도구 정보를 확인해 주세요" })).toBeFocused();
-  await page.goBack();
-  await expect(page.getByRole("heading", { name: "에이전트를 소개해 주세요" })).toBeVisible();
+  await page.getByLabel("하는 일").fill("배포를 확인해요");
   await page.goBack();
   await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
   await page.goBack();
@@ -477,7 +478,7 @@ test("registration steps follow back and forward and keep what was typed", async
   await page.goForward(); await page.goForward();
   await expect(page.getByLabel("에이전트 이름")).toHaveValue("기억할 에이전트");
   await page.reload();
-  await expect(page.getByLabel("어떤 일을 맡고 있나요?")).toHaveValue("배포를 확인해요");
+  await expect(page.getByLabel("하는 일")).toHaveValue("배포를 확인해요");
   await page.getByRole("button", { name: "취소", exact: true }).click();
   await expect(page.getByRole("button", { name: "계속 입력하기" })).toBeFocused();
   await page.getByRole("button", { name: "계속 입력하기" }).click();
@@ -492,22 +493,28 @@ test("registration steps follow back and forward and keep what was typed", async
 test("loads the example agent from its own button on the first step", async ({ page }) => {
   await page.goto("/?view=test&step=1");
   await expect(page.getByRole("button", { name: "홈으로" })).toHaveCount(0);
-  const next = page.getByRole("button", { name: "이 에이전트로 계속하기" });
-  await expect(page.getByRole("button", { name: /우리 팀 GitHub 도우미/ })).toHaveCount(0); // 불러오기 전에는 목록에 없다
-  await expect(next).toBeDisabled();
+  await expect(page.getByRole("button", { name: /우리 팀 GitHub 도우미/ })).toHaveCount(0); // 예시 에이전트는 카드가 없다
+  await expect(page.getByRole("heading", { name: "아직 등록한 에이전트가 없어요" })).toBeVisible(); // 등록한 에이전트가 없으면 계속하기 대신 등록 안내를 띄운다
+  await expect(page.getByRole("button", { name: "이 에이전트로 계속하기" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "에이전트 등록하러 가기" })).toBeVisible();
   await page.getByRole("button", { name: "예시 에이전트", exact: true }).click();
-  await expect(page.getByRole("button", { name: /우리 팀 GitHub 도우미/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(next).toBeEnabled();
-  await next.click();
   await expect(page.getByRole("heading", { name: "후보 고르기" })).toBeVisible();
+  await page.goBack(); // 1단계로 돌아와도 예시 카드는 없고, 등록 안내가 다시 보인다
+  await expect(page.getByRole("heading", { name: "에이전트 고르기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /우리 팀 GitHub 도우미/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "에이전트 등록하러 가기" })).toBeVisible();
 });
 
-test("one agent skips the first step, replay asks before leaving and a reload explains the stop", async ({ page }) => {
+test("example only keeps the first step, replay asks before leaving and a reload explains the stop", async ({ page }) => {
   await page.goto("/?view=test&step=1");
   await page.getByRole("button", { name: "예시 에이전트", exact: true }).click();
   const nav = page.getByRole("navigation", { name: "주 메뉴" });
   await nav.getByRole("button", { name: "홈", exact: true }).click();
   await nav.getByRole("button", { name: "새 비교", exact: true }).click();
+  // 예시 에이전트만 불러왔으면 건너뛰지 않고 1단계의 등록 안내를 보여 준다
+  await expect(page).toHaveURL(/\?view=test&step=1$/);
+  await expect(page.getByRole("heading", { name: "아직 등록한 에이전트가 없어요" })).toBeVisible();
+  await page.getByRole("button", { name: "예시 에이전트", exact: true }).click();
   await expect(page.getByRole("heading", { name: "후보 고르기" })).toBeVisible();
   await expect(page.locator(".agent-line")).toContainText("우리 팀 GitHub 도우미");
   await page.getByRole("button", { name: "다음 · 기준과 예산 정하기" }).click();
@@ -544,25 +551,25 @@ for (const format of ["json", "yaml", "yml"]) {
     await page.goto("/");
     await openRegistration(page);
     await page.getByRole("button", { name: /모델·지시·도구를 알아요/ }).click();
-    await page.getByText("또는 GitHub 주소로 가져오기").click(); // 자주 쓰지 않아 접어 둔다
+    const fetchButton = page.getByRole("button", { name: "가져오기", exact: true });
     if (format === "json") {
-      const url = page.getByLabel("GitHub 파일 URL (선택)");
-      const fill = page.getByRole("button", { name: "주소에서 정보 채우기" });
+      const url = page.getByLabel("공개 저장소의 파일 주소"); // 올리기 칸 바로 아래 주소 한 줄
       await url.fill("https://evil.test/my-team/my-agent/blob/main/config/agent-spec.json");
-      await fill.click();
-      await expect(page.getByRole("main").getByRole("alert")).toContainText("파일 주소를 입력해 주세요");
+      await expect(url).toHaveAttribute("aria-invalid", "true");
+      await expect(page.getByText("형태의 파일 주소를 넣어 주세요")).toBeVisible();
+      await expect(fetchButton).toBeDisabled();
       expect(fetches).toBe(0);
       await url.fill(`https://github.com/my-team/my-agent/blob/main/config/${filename}`);
-      await fill.click();
-      await expect(page.getByLabel("GitHub 저장소 (owner/repository)")).toHaveValue("my-team/my-agent");
-      await expect(page.getByLabel("브랜치·태그·커밋 (선택)")).toHaveValue(ref);
-      await expect(page.getByLabel("명세 파일 경로")).toHaveValue(`config/${filename}`);
+      const parsed = page.getByRole("list", { name: "주소에서 읽은 정보" }); // 주소를 넣으면 바로 읽어 보여 준다
+      await expect(parsed).toContainText("my-team/my-agent");
+      await expect(parsed).toContainText(ref);
+      await expect(parsed).toContainText(`config/${filename}`);
     } else {
-      await page.getByLabel("GitHub 저장소 (owner/repository)").fill("my-team/my-agent");
+      await page.getByRole("button", { name: /직접 적기/ }).click(); // 브랜치에 /가 있으면 주소로 못 나눠 직접 적는다
+      await page.getByLabel("저장소 (소유자/이름)").fill("my-team/my-agent");
       await page.getByLabel("브랜치·태그·커밋 (선택)").fill(ref);
-      await page.getByLabel("명세 파일 경로").fill(`config/${filename}`);
+      await page.getByLabel("파일 경로", { exact: true }).fill(`config/${filename}`);
     }
-    const fetchButton = page.getByRole("button", { name: "GitHub 파일 가져오기" });
     const alert = page.getByRole("main").getByRole("alert");
     await fetchButton.click();
     await expect(alert).toContainText("GitHub에서 파일을 가져오지 못했어요.");
@@ -572,12 +579,13 @@ for (const format of ["json", "yaml", "yml"]) {
     await expect(alert).toContainText("먼저 JSON·YAML 설정 파일을 골라 주세요.");
     expect(submissions).toHaveLength(0);
     await fetchButton.click();
-    await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
-    await expect(page.getByText(`${filename} 내용을 불러왔어요.`, { exact: false })).toBeVisible();
+    await expect(page.locator(".read-list")).toContainText(spec.name); // 올린 파일 내용은 "파일에서 이렇게 읽었어요"에서 확인한다
+    await expect(page.getByText(`${filename}을(를) 읽었어요`, { exact: false })).toBeVisible();
     expect(submissions).toHaveLength(0);
+    await page.getByRole("button", { name: "이름 수정" }).click();
     await page.getByLabel("에이전트 이름").fill("GitHub에서 확인한 에이전트");
     await page.getByRole("button", { name: "다음", exact: true }).click();
-    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "실제로 바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
@@ -596,6 +604,7 @@ for (const format of ["json", "yaml"]) {
     await openRegistration(page);
     await page.getByRole("button", { name: /모델·지시·도구를 알아요/ }).click();
     const downloadReady = page.waitForEvent("download");
+    await page.getByText("등록 파일에 무엇을 적나요?").click(); // 구조 예시는 형식 안내 안에 있다
     await page.getByRole("link", { name: "구조 " + format.toUpperCase() }).click();
     const file = test.info().outputPath("agent-graph." + format);
     await (await downloadReady).saveAs(file);
@@ -606,7 +615,7 @@ for (const format of ["json", "yaml"]) {
     await expect(graph).toContainText('→ investigator · verdict == "retry"일 때 · 최대 1번');
     await expect(graph).toContainText("앞 노드의 도구 결과도 받음");
     await graph.screenshot({ path: test.info().outputPath("graph.png") });
-    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "실제로 바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
@@ -618,3 +627,64 @@ for (const format of ["json", "yaml"]) {
     ] });
   });
 }
+
+// 멘토링 피드백(12/28): 방식마다 무엇까지 테스트되는지 표로 보여 주고, 형식 안내 팝업에서 JSON·YAML 예시를 보고 서로 바꾼다
+test("method screen explains test scope and the format guide converts JSON and YAML", async ({ page }) => {
+  await page.goto("/");
+  await openRegistration(page);
+  await page.getByText("방식별로 무엇까지 테스트되나요?").click();
+  const table = page.getByRole("table", { name: "등록 방식별 테스트 범위" });
+  await expect(table).toContainText("SlotAgent 연습 서버(MCP)의 도구");
+  await expect(table).toContainText("직접 만든 도구·사내 도구 포함");
+
+  await page.getByRole("button", { name: "형식 안내 보기" }).click();
+  const dialog = page.getByRole("dialog", { name: "설정 파일 형식 안내" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("설정 파일로 등록 YAML 예시")).toContainText("connection_type: spec_upload");
+  await dialog.getByRole("button", { name: "JSON", exact: true }).click();
+  await expect(dialog.getByLabel("설정 파일로 등록 JSON 예시")).toContainText('"connection_type": "spec_upload"');
+  await dialog.getByRole("button", { name: "Runner로 연결" }).click();
+  await expect(dialog.getByLabel("내 PC에서 실행해 연결 (Runner) JSON 예시")).toContainText('"connection_type": "runner"');
+
+  // 형식이 틀린 내용은 어디가 다른지 알려 준다
+  const input = dialog.getByLabel("바꿀 설정 (JSON 또는 YAML)");
+  await input.fill('{"name": "도우미", "version": {"connection_type": "spec_upload"}}');
+  await dialog.getByRole("button", { name: "YAML로 바꾸기" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("connection_type이 runner");
+  await expect(dialog.getByLabel("바꾼 YAML")).toContainText("connection_type: spec_upload");
+
+  // 맞는 형식의 JSON은 YAML로 바꾸고 형식에 맞다고 알려 준다
+  await input.fill(JSON.stringify(runnerSpec));
+  await dialog.getByRole("button", { name: "YAML로 바꾸기" }).click();
+  await expect(dialog.getByRole("status")).toContainText("형식에 맞아요");
+  await expect(dialog.getByLabel("바꾼 YAML")).toContainText("connection_type: runner");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("format guide on the upload step converts YAML to JSON and uploads it", async ({ page }) => {
+  await page.goto("/");
+  await openRegistration(page);
+  await page.getByRole("button", { name: /모델·지시·도구를 알아요/ }).click();
+  await page.getByRole("button", { name: "형식 안내·JSON↔YAML 바꾸기" }).click();
+  const dialog = page.getByRole("dialog", { name: "설정 파일 형식 안내" });
+  const minimal = await readFile(path.join(__dirname, "../public/examples/agent-minimal.yaml"), "utf8");
+  await dialog.getByLabel("바꿀 설정 (JSON 또는 YAML)").fill(minimal);
+  await dialog.getByRole("button", { name: "JSON으로 바꾸기" }).click();
+  await expect(dialog.getByRole("status")).toContainText("설정 파일로 등록 형식에 맞아요");
+  await expect(dialog.getByLabel("바꾼 JSON")).toContainText('"name": "배포 도우미"');
+  await dialog.getByRole("button", { name: "이 내용으로 올리기" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator(".file-done")).toContainText("agent-spec.json");
+  await expect(page.locator(".read-list")).toContainText("배포 도우미");
+});
+
+test("file registration warns that custom tools need the runner", async ({ page }) => {
+  const custom = structuredClone(spec);
+  (custom.version.spec.tools[0] as { origin: string }).origin = "custom";
+  await page.goto("/");
+  await openRegistration(page);
+  await page.getByRole("button", { name: /모델·지시·도구를 알아요/ }).click();
+  await page.getByLabel("설정 파일 (JSON·YAML)").setInputFiles({ name: "custom.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(custom)) });
+  await expect(page.getByRole("note").filter({ hasText: "직접 만든 도구 1개는 이 방식에서 비교할 수 없어요" })).toBeVisible();
+});

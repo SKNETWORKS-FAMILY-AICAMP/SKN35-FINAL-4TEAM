@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getSlotBotSummary, makeDrafts, registerCandidate, type Draft } from "../api";
+import { compareHref } from "../compare-href";
 
 const METHOD = { promote: "검색으로 못 찾은 도구를 처음부터 보이기", describe: "도구 설명 고치기" } as const;
 const NONE: Record<string, string> = {
@@ -75,7 +76,7 @@ export function ImproveDrafts({ experimentId, chatMode = false, authorize }: { e
       </>}
     </div>)}
     {result && added.length > 0 && <p className="mt-4">
-      <a href={`/live?version=${result.agent_version_id}&slot=${result.slot_id}`}>고친 후보로 다시 비교하기</a>
+      <a href={compareHref(result.agent_version_id, result.slot_id)}>고친 후보로 다시 비교하기</a>
     </p>}
   </section>;
 }

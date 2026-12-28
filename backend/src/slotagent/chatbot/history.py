@@ -44,16 +44,56 @@ def record_turn(conn, *, thread_id: str, user_id: int, text: str, reply: dict,
         insert("assistant", encode(reply))
 
 
+def require_visible(conn, user_id: int, conversation_id: UUID) -> None:
+    if conn.execute(
+        """SELECT 1 FROM sa_chat_conversation_metadata
+           WHERE user_id=%s AND conversation_id=%s AND deleted_at IS NOT NULL""",
+        (user_id, conversation_id),
+    ).fetchone():
+        raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+
+
+def manage(conn, user_id: int, conversation_id: UUID, *, title: str | None = None) -> None:
+    """Serialize metadata changes with /ask; only owned, completed SlotBot threads."""
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (conversation_id.int >> 65,))
+        require_visible(conn, user_id, conversation_id)
+        if not conn.execute(
+            """SELECT 1 FROM sa_chat_audit_requests
+               WHERE user_id=%s AND conversation_id=%s AND operation='ask'
+               AND completed_at IS NOT NULL LIMIT 1""", (user_id, conversation_id),
+        ).fetchone():
+            raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+        if title is None:
+            conn.execute(
+                """INSERT INTO sa_chat_conversation_metadata(user_id,conversation_id,deleted_at)
+                   VALUES (%s,%s,now()) ON CONFLICT (user_id,conversation_id)
+                   DO UPDATE SET deleted_at=now()""", (user_id, conversation_id),
+            )
+        else:
+            conn.execute(
+                """INSERT INTO sa_chat_conversation_metadata(user_id,conversation_id,title)
+                   VALUES (%s,%s,%s) ON CONFLICT (user_id,conversation_id)
+                   DO UPDATE SET title=EXCLUDED.title""", (user_id, conversation_id, title),
+            )
+
+
 def conversations(conn, user_id: int, limit: int) -> list[dict]:
     return [{"conversation_id": str(cid), "last_message_at": last, "message_count": count}
             for cid, last, count in conn.execute(
                 """SELECT conversation_id,max(created_at),count(*) FROM sa_chat_messages
-                   WHERE user_id=%s GROUP BY conversation_id
+                   WHERE user_id=%s AND NOT EXISTS (
+                       SELECT 1 FROM sa_chat_conversation_metadata meta
+                       WHERE meta.user_id=sa_chat_messages.user_id
+                       AND meta.conversation_id=sa_chat_messages.conversation_id
+                       AND meta.deleted_at IS NOT NULL)
+                   GROUP BY conversation_id
                    ORDER BY max(chat_message_id) DESC LIMIT %s""", (user_id, limit),
             ).fetchall()]
 
 
 def messages(conn, user_id: int, conversation_id: UUID, limit: int, before: int | None) -> list[dict]:
+    require_visible(conn, user_id, conversation_id)
     if conn.execute(
         "SELECT 1 FROM sa_chat_messages WHERE user_id=%s AND conversation_id=%s LIMIT 1",
         (user_id, conversation_id),
@@ -79,7 +119,10 @@ def slotbot_conversations(conn, user_id: int, limit: int, before: int | None) ->
                SELECT m.conversation_id,max(m.created_at) AS last_at,
                       count(*) AS message_count,max(m.chat_message_id) AS last_id
                FROM sa_chat_messages m
-               WHERE m.user_id=%s AND EXISTS (
+               WHERE m.user_id=%s AND NOT EXISTS (
+                   SELECT 1 FROM sa_chat_conversation_metadata meta
+                   WHERE meta.user_id=m.user_id AND meta.conversation_id=m.conversation_id
+                   AND meta.deleted_at IS NOT NULL) AND EXISTS (
                    SELECT 1 FROM sa_chat_audit_requests a
                    WHERE a.user_id=m.user_id AND a.conversation_id=m.conversation_id
                    AND a.operation='ask' AND a.completed_at IS NOT NULL)
@@ -88,8 +131,11 @@ def slotbot_conversations(conn, user_id: int, limit: int, before: int | None) ->
                ORDER BY last_id DESC LIMIT %s
            ) c
            LEFT JOIN LATERAL (
-               SELECT content,cited_experiment_ids FROM sa_chat_messages
-               WHERE user_id=%s AND conversation_id=c.conversation_id AND role='user'
+               SELECT coalesce(meta.title, m.content) AS content,m.cited_experiment_ids
+               FROM sa_chat_messages m
+               LEFT JOIN sa_chat_conversation_metadata meta
+                 ON meta.user_id=m.user_id AND meta.conversation_id=m.conversation_id
+               WHERE m.user_id=%s AND m.conversation_id=c.conversation_id AND m.role='user'
                ORDER BY chat_message_id LIMIT 1
            ) first_message ON true
            ORDER BY c.last_id DESC""", (user_id, before, before, limit, user_id),

@@ -23,6 +23,11 @@ ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 RECENT_EXPERIMENT_LIMIT = 10
 
 
+class ConversationTitle(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=70)]
+
+
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -32,14 +37,14 @@ class Question(BaseModel):
     request_id: ThreadId | None = None
 
 
-def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
+def _label_roles(conn, experiment_id: int, user_id: int) -> list[tuple[str, str]]:
     if not 1 <= experiment_id <= runtime.BIGINT or conn.execute(
         "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user_id),
     ).fetchone() is None:
         raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
-    return [label for (label,) in conn.execute(
-        "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
-    ).fetchall()]
+    return conn.execute(
+        "SELECT label, role FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
+    ).fetchall()
 
 
 def _subscription_reply(thread_id: str) -> dict:
@@ -158,9 +163,17 @@ def ask(request: Request, body: Question):
         def read_result(query):
             if not allowed(query["experiment_id"]):
                 return None
-            if set(query["aspects"]) & {"problem_analysis", "improve_candidate"}:
-                result = insight_answer.answer(conn, query["experiment_id"], user_id,
-                                               candidates=query["candidates"], offer="improve_candidate" in query["aspects"])
+            insight_aspects = {"problem_analysis", "improve_candidate"}
+            regular_aspects = [aspect for aspect in query["aspects"] if aspect not in insight_aspects]
+            if set(query["aspects"]) & insight_aspects:
+                observation = insight_answer.answer(conn, query["experiment_id"], user_id,
+                                                    candidates=query["candidates"], offer="improve_candidate" in query["aspects"])
+                if regular_aspects:
+                    result = results.answer(conn, query["experiment_id"], user_id, query["text"],
+                                            aspects=regular_aspects, candidates=query["candidates"])
+                    result = insight_answer.combine(result, observation)
+                else:
+                    result = observation
             else:
                 result = results.answer(
                     conn, query["experiment_id"], user_id, query["text"],
@@ -185,6 +198,7 @@ def ask(request: Request, body: Question):
         with conn.transaction():
             lock_key = UUID(hex=thread_id).int >> 65
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (lock_key,))
+            history.require_visible(conn, user_id, UUID(hex=thread_id))
             config = runtime.config(thread_id)
             stored = graph.get_state(config).values
             if (body.thread_id or stored) and (stored.get("user_id") != user_id or (
@@ -195,7 +209,10 @@ def ask(request: Request, body: Question):
             experiment_id = slotbot.mentioned_experiment(body.text) or body.experiment_id or previous_id
             if slotbot.latest_result_request(body.text) and not slotbot.mentioned_experiment(body.text):
                 experiment_id = _latest_completed_experiment(conn, user_id)
-            labels = _labels(conn, experiment_id, user_id) if experiment_id is not None else []
+            label_roles = _label_roles(conn, experiment_id, user_id) if experiment_id is not None else []
+            labels = [label for label, _ in label_roles]
+            candidate_labels = [label for label, role in label_roles if role == "candidate"]
+            baseline_labels = [label for label, role in label_roles if role == "baseline"]
             # Independent transaction: a failure before completion must leave durable intent.
             with request.app.state.connect() as journal_conn:
                 event = audit.begin(journal_conn, user_id=user_id, request_id=request_id, thread_id=thread_id,
@@ -214,7 +231,9 @@ def ask(request: Request, body: Question):
             if answer is None:
                 answer = slotbot.ask(
                     graph, body.text, user_id=user_id, thread_id=thread_id,
-                    context={"experiment_id": experiment_id, "labels": labels}, audit_request_id=request_id.hex,
+                    context={"experiment_id": experiment_id, "labels": labels,
+                             "candidate_labels": candidate_labels, "baseline_labels": baseline_labels},
+                    audit_request_id=request_id.hex,
                 )
             else:
                 # Recover the already-completed, read-only graph turn; do not execute it again.
@@ -324,6 +343,7 @@ def recover_history(request: Request, request_id: UUID):
     user_id = _user()
     with request.app.state.connect() as conn:
         conversation_id, operation, payload = audit.request_to_recover(conn, user_id, request_id)
+        history.require_visible(conn, user_id, conversation_id)
     if operation == "ask":
         return ask(request, Question(**payload, request_id=request_id.hex))
     if operation == "result":
@@ -336,6 +356,21 @@ def recover_history(request: Request, request_id: UUID):
     if operation == "approval":
         return intake_chat.answer_thread(conversation_id, intake_chat.AnswerRequest(**payload))
     raise CheckError("invalid_spec", ["복구할 수 없는 요청 유형입니다."])
+
+
+@router.patch("/history/{conversation_id}")
+def rename_history(request: Request, conversation_id: UUID, body: ConversationTitle):
+    title = " ".join(body.title.split())
+    with request.app.state.connect() as conn:
+        history.manage(conn, _user(), conversation_id, title=title)
+    return {"conversation_id": conversation_id.hex, "title": title}
+
+
+@router.delete("/history/{conversation_id}")
+def delete_history(request: Request, conversation_id: UUID):
+    with request.app.state.connect() as conn:
+        history.manage(conn, _user(), conversation_id)
+    return {"conversation_id": conversation_id.hex, "deleted": True}
 
 
 @router.get("/history/{conversation_id}")

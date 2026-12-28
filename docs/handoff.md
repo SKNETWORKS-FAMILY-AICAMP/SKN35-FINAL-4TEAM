@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-28 ① 실행 화면에 경과시간·풀이 기록·채점 진행 수 (dev 에 올림)
+
+- 계약 `api.status_response` 에 선택 칸 `progress`(`elapsed_sec`·`grading`·`recent_trials` 최대 30개). `GET .../status` 에만 들어감. ②③④ 확인(12/28, 사용자 전달). DB 변경 없음.
+- 도중에 결과가 보이지 않게 맞고 틀림·실패 이유·문항 글은 안 줌. 오류로 끝난 풀이도 `ended` 로만 줌. `task_no` 는 실험 계획 안의 순번.
+- 화면: ② 의 새 실행 화면(`4a335c6e`)을 그대로 두고 경과시간 칸, 채점 단계의 `n / 전체`, 진행 기록만 더함. taemin 의 `b4316a6f` 는 옛 화면 위에 만든 판이라, dev 를 taemin 에 합칠 때 `live-run.tsx`·`globals.css`·`live-run.spec.ts`·`CHANGELOG.md` 는 dev 판을 씀.
+- 확인: 합친 상태에서 `test_eng_api`·`test_contracts`·`test_eng_api_audit`·`test_eng_orch_http`·`test_mcp_server`·`test_eng_limits`, 타입 검사, 화면 시험 `live-run`·`live-result`(PC·휴대폰) 통과. 합치기 전 판으로는 가짜 모델 20풀이를 실제 API·워커로 끝까지 돌려 봄. 진짜 모델로는 안 봄.
+- `slotbot-chat.spec.ts` "keeps the same thread" 는 이번 변경 전 dev 에서도 떨어짐. 안 고침.
+
 ## 2026-12-28 ① 실험 60: B 대 고친 지시문 v2, 59문항, 보류 (AWS, 8,294원, 저장소 코드 변경 없음)
 
 - 후보 v2(버전 41) = 기본 지시문 + 일하는 순서 6줄. 실험 45·59 의 실패 12건을 보고 고침. 기준은 실험 59 와 같은 B(버전 33). 팩 9 에서 안 쓴 연습 문항 59개 전부, 1번씩.
@@ -110,6 +118,14 @@
 - 7번 이어서: 드라이브에만 있던 산출물 12개(WBS, 기획서, 요구사항 정의서 2판, 수집 데이터, DB 설계, 학습한 ML 모델, 벡터DB, 화면설계서, 웹 애플리케이션, 시스템 구성도, 중간 발표)를 `docs/deliverables/` 에 `.md` 로 넣음. 제출본 그대로라 지금 구현과 다른 곳이 있음(예: 벡터DB 결과서의 "벡터 미적용"은 12/17 기준). 최종 발표 자료와 시연영상은 아직 없음.
 - 남은 `.html`(origin/dev 기준): `docs/evaluation`·`docs/experiments`(②), `output/`(②④). `scripts/pack_v03_review.html` 은 스크립트가 읽는 틀이라 지우면 안 됨.
 - 시험: `test_eng_payments`·`test_eng_practice_version` 통과. 전체 시험은 안 돌림(코드는 안 바꿈).
+
+## 2026-12-28 ① taemin 전체를 dev 에 올림, ② 새 비교 만들기 화면과 합침 (0원, 배포 안 함)
+
+- **0026(에이전트 삭제)도 dev 에 들어감**(사용자 결정: ② 삭제 화면이 dev 에 올라와서). 받는 사람은 로컬 DB 에 0026 을 먼저 적용해야 에이전트 목록 조회가 됨. Neon 에는 아직 안 넣었으므로 **서버 배포 전에 Neon 에 0026 을 먼저 적용**할 것.
+- 충돌은 `live-setup.tsx`·`registration.tsx`. ② 의 접히는 칸 화면을 바탕으로 우리 기능을 옮김: 평가팩 소개와 도구 맞음 표시, "연습 도구로 바꿔서 계속하기", 내 도구로 만든 문제(기본 꺼짐), 에이전트 비교의 연습 5문항 기본값.
+- ② 화면에서 달라진 점: 에이전트 비교에도 "어떤 목적으로 풀까요?" 칸이 나옴(기본 연습 5문항). 도구 비교는 ② 대로 목적을 직접 골라야 함.
+- 같이 올라간 것: 내 에이전트끼리 비교도 Plus 전용(서버). SlotBot 요금제 표(`api/chat.py`, ④)가 새 기준인지는 확인 안 함.
+- 확인: 관련 백엔드 시험, 타입 검사, 화면 시험(`login`·`pack-fit` 데스크톱·모바일, `external-agent-access` 데스크톱) 통과. 전체 백엔드 시험은 PC 메모리가 모자라 안 돌림. ruff 4건은 이번 수정과 무관한 파일(`reports/demo.py`, `test_demo_report_pdf`·`test_slotbot_demo45`·`test_slotbot_guide_phrasing`).
 
 ## 2026-12-28 ① 에이전트 비교도 문항 수를 고르게 (커밋함, 배포 안 함)
 

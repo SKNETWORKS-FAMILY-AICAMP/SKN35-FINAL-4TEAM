@@ -25,7 +25,6 @@ test("shows elapsed time, a growing log and the grading stage", async ({ page })
   await page.goto("/?experiment=7");
   const log = page.getByRole("log", { name: "풀이 기록" }), timer = page.getByRole("timer");
   await expect(timer).toHaveText(/^1:02:0[5-9]$/);
-  await expect(page.getByText(/풀이는 약 \d+분 남았어요/)).toBeVisible();
   await expect(log.getByText("풀이 끝")).toHaveCount(6);
   await expect(log.getByText("푸는 중")).toHaveCount(4);
   await page.screenshot({ path: `test-results/live-run-solving-${test.info().project.name}.png`, fullPage: true });
@@ -36,7 +35,7 @@ test("shows elapsed time, a growing log and the grading stage", async ({ page })
   now = { finished: 40, graded: 12 };
   await expect(log.getByText("풀이 끝")).toHaveCount(40, { timeout: 10000 });
   await expect(log.locator("p").first()).toContainText("A 1번 문항");
-  await expect(page.getByRole("progressbar", { name: "채점 진행률" })).toHaveAttribute("aria-valuenow", "30");
+  await expect(page.getByRole("region", { name: "진행 단계" })).toContainText("12 / 40 채점");
   await expect(log).toContainText("채점 12 / 40");
   expect(await log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(2);
   await page.screenshot({ path: `test-results/live-run-grading-${test.info().project.name}.png`, fullPage: true });
