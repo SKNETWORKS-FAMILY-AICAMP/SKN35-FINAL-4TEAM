@@ -1,5 +1,30 @@
 # Runner 실행 연결
 
+## 고객 Codex CLI 시험판 (계약 초안 protocol 1)
+
+기존 `login → doctor → run`과 서명 제출 큐는 그대로 유지합니다. 아래는
+별도의 `cli` 명령으로, 서버의 `/runner/v1/cli/{agent,start,heartbeat,finish}`
+가 준비된 뒤에만 연결됩니다. 서버 계약·마이그레이션·채점/통계는 이 변경에 포함되지 않습니다.
+
+```powershell
+# 백엔드 폴더, PYTHONPATH=src. 실제 모델 호출 없이 설정만 검사.
+uv run python -m slotagent.runner cli --base-url https://slotagent.example --codex "C:\path\to\codex.exe"
+# 서버 연동 후, 독립적으로 격리된 승인된 시험 환경에서만 실행.
+uv run python -m slotagent.runner login --base-url https://slotagent.example --profile cli-demo
+uv run python -m slotagent.runner cli --base-url https://slotagent.example --profile cli-demo --pilot-isolated --max-jobs 1 --once
+```
+
+- `--codex` 생략 시 PATH 또는 지원되는 Windows/npm 설치 경로에서 네이티브 실행 파일을 찾습니다. `.cmd`는 셸로 실행하지 않습니다. `--codex-profile`은 Codex 설정 프로필과 동일해야 합니다.
+- 설정 검사는 합성 MCP 환경에서 확인한 개별 `enabled=false` 재정의 방식입니다. 모든 구성 MCP를 열거해 비활성화하고, 예약 이름의 평가 MCP 하나만 활성화됐는지 다시 검사합니다. 이름 충돌·모르는 형식·검사 실패 시 실행하지 않습니다. 고객 설정 파일을 고치지 않습니다.
+- 기본 명령은 preflight만 하며 서버 등록이나 작업 실행을 하지 않습니다. `--pilot-isolated`는 별도로 격리한 시험 환경에 대한 실행자 확인이지, 격리를 기술적으로 증명하는 기능이 아닙니다. 고객 설정의 hooks/plugins 일부를 거절하며 read-only/never 옵션을 사용하나 외부 도구·네트워크·간접 실행 전체 차단은 미검증입니다. 외부 고객 서비스에는 열지 않습니다.
+- 실행하며 15초마다 heartbeat를 전송하고, 404 또는 연결 실패 시 중단합니다. 시간 초과/비정상 종료를 보고합니다. finish는 동일 본문으로 제한 재시도하며, 미확인 시 다음 작업을 받지 않습니다. 프로세스가 종료된 뒤 남은 자식 프로세스 및 crash 시 durable 제출 복구는 추가 검증이 필요합니다.
+- 설정 해시는 명령 틀·버전·선택된 모델 환경변수 이름·민감 필드를 제거한 TOML과 사용자 지시문 파일 해시입니다. 비활성 고객 MCP 설정은 이름만 포함합니다. 관리 정책·플러그인·임의 위치의 파일까지 완전하게 증명하지 않습니다. 원본 설정·실행 경로·인증 값은 서버에 보내지 않습니다.
+- `models`는 확인하지 못하면 `[]`, 사용량은 Codex `turn.completed` 이벤트에서 확인한 입력·출력 토큰만 사용하고 미수집은 `null`로 전송합니다. 평가 MCP 토큰은 동일 서버 origin에 한해 자식 환경 변수로 전달하며 인자나 로그에 출력하지 않습니다. 비용은 계산하지 않습니다.
+
+현재 정식 서버 연동 전의 참고용 시험판입니다. 실제 gateway API의 상태·응답, 버전 없는 agent 인증, 단일 후보 결과 및 보류·끊김 집계는 팀 계약 확정 후 추가 통합 및 검증해야 합니다.
+
+12/28 검증 기준: dev `3541b1ee`, Windows Python 3.12.13, 신규 CLI·기존 Runner(HTTP/서명/MCP 포함)·리포트 출처 테스트 243건 통과, Ruff 통과. 설치된 Codex `0.167.0-alpha.3.2`의 가상 사용자/프로필 MCP preflight 통과. 모의 HTTP 서버와 로컬 합성 자식 프로세스로 확인했으며 실제 고객 MCP·운영 DB·LLM·AWS gateway 실행은 하지 않았습니다.
+
 `slotagent.runner_execute`는 플랫폼의 정식 Runner 큐에서 작업을 받아 기존 실행 엔진을 호출하고 Ed25519 서명본을 제출합니다.
 
 ## 시작과 인증

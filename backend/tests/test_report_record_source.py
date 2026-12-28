@@ -41,6 +41,20 @@ def test_platform_only_and_no_grade_do_not_claim_runner():
     assert _record_source_premises(conn, 42) == []
 
 
+def test_gateway_report_records_source_and_limits_without_changing_existing_labels():
+    conn = Mock()
+    conn.execute.return_value.fetchall.return_value = [("A", "runner", 2), ("C", "gateway", 3)]
+    premises = _record_source_premises(conn, 42)
+    assert premises[0] == "실행 기록 출처 (채점 완료 시행): A · 러너 기록 2건"
+    assert premises[1] == "실행 기록 출처 (채점 완료 시행): C · 평가 관문 기록 3건"
+    assert "고객 PC 실행 · 격리 확인 안 됨" in premises[-1]
+    assert "미수집은 0이 아닙니다" in premises[-1]
+    content = load("grading_analysis_report.json")["report_content"][0]
+    content["premises"] = premises
+    validate("report_content", content)
+    assert pdf.render_report_pdf({"report_id": 1, "experiment_id": 1, "content": content}).startswith(b"%PDF-")
+
+
 def test_record_source_premises_stay_schema_valid_and_are_printed_in_pdf(monkeypatch):
     conn = Mock()
     conn.execute.return_value.fetchall.return_value = [("A", "runner", 2)]
