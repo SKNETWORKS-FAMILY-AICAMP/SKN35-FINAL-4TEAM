@@ -1656,5 +1656,4 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
 .local-score { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 12px 0; }
 .local-score dt { color: var(--muted); font-size: 13px; }
 .local-score dd { margin: 0; font-size: 26px; font-weight: 700; }
-@media (min-width: 1000px) { .method-tiles:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .local-cmd { flex-direction: column; } }

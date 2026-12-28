@@ -353,7 +353,7 @@ test("shows a one-time runner link code only for runner agents of subscribers", 
   await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
   const panel = page.getByRole("status").filter({ hasText: "한 번만" });
   await expect(panel).toContainText("code-abc");
-  await expect(panel).toContainText(`slotagent.runner login --base-url ${new URL(page.url()).origin} --profile agent-8`);
+  await expect(panel).toContainText(`slotagent-runner login --base-url ${new URL(page.url()).origin} --profile agent-8`);
   await expect(panel).toContainText("ANTHROPIC_API_KEY");
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));

@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Agent, getRunnerLinkCode, listAgents, setAgentArchived } from "../api";
 import { AgentServerDelete } from "./agent-delete";
+import { RunnerInstall } from "./runner-install";
 
 /** 러너 PC 에서 칠 명령. 키는 서버로 안 보내고 그 PC 환경 변수로만 읽음. */
 function runnerSteps(origin: string, agentId: number) {
   const target = `--base-url ${origin} --profile agent-${agentId}`;   // 에이전트마다 프로필을 나눠 여러 에이전트를 한 PC 에서 써도 안 겹침
-  const run = "uv run python -m slotagent.runner";
+  const run = "slotagent-runner";
   return [
     { title: "모델 키 넣기", command: '$env:OPENAI_API_KEY = "내 키"' },
     { title: "로그인 (연결 코드 붙여넣기)", command: `${run} login ${target}` },
@@ -109,6 +110,7 @@ export function AgentList({ subscribed }: { subscribed: boolean }) {
         <div key={link.code} role="status" className="friendly-details">
           <p><b>연결 코드</b> <span className="small muted">#{link.agentId} · 한 번만 · {new Date(link.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}까지</span></p>
           <CopyLine label="연결 코드" text={link.code} />
+          <RunnerInstall />
           <p>러너 PC 의 PowerShell 한 창에서 차례로 실행하세요. <code>내 키</code>와 <code>&lt;MCP 설정 파일&gt;</code>은 내 것으로 바꾸세요.</p>
           <ol>
             {runnerSteps(window.location.origin, link.agentId).map((step, i) => (

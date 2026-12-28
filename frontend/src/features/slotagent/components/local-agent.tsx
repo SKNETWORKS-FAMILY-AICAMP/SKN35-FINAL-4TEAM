@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { addVersionCandidate, autoCandidates, createExperiment, getLocalAgent, getRunnerLinkCode, getRunQuote, proposePlan, registerLocalAgent, runExperiment, runWithoutCost, type LocalAgentState, type RunQuote } from "../api";
+import { RunnerInstall } from "./runner-install";
 
 const STEPS = [["이름", "이름만 적어요"], ["PC에서 연결", "명령 한 줄 실행"], ["문항 풀기", "연결 확인 뒤 시작"]] as const;
 const KEY_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -84,7 +85,7 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
   }
 
   const shownName = state?.name ?? name.trim();
-  const title = (text: string, note: string) => <div className="screen-title"><p className="small muted mb-2">{step + 1} / 3 · 내 에이전트를 그대로 실행</p><h1 ref={heading} tabIndex={-1}>{text}</h1><p className="muted">{note}</p></div>;
+  const title = (text: string, note: string) => <div className="screen-title"><p className="small muted mb-2">{step + 1} / 3 · 러너로 내 에이전트 그대로 실행</p><h1 ref={heading} tabIndex={-1}>{text}</h1><p className="muted">{note}</p></div>;
   const alert = error && <p role="alert" className="err">{error}</p>;
   return <div className="registration reg-wizard">
     <nav className="reg-steps" aria-label="등록 단계"><ol>{STEPS.map(([label, note], i) => <li key={label} className={i < step ? "done" : i === step ? "on" : "later"} aria-current={i === step ? "step" : undefined}>
@@ -102,7 +103,7 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
       </>}
       {step === 1 && <>
         {title("내 PC의 터미널에서 실행해 주세요", "PowerShell이나 터미널에 명령을 붙여 넣으면 연결돼요.")}
-        <Connect code={code && code.until > now ? code.text : null} />
+        <Connect agentId={agentId!} code={code && code.until > now ? code.text : null} />
         <section className="card local-status" role="status" aria-label="연결 상태">
           {code && code.until > now
             ? <><b><span className="run-live-dot" aria-hidden="true" /> 연결을 기다리고 있어요</b><p className="small muted">{new Date(code.until).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}까지 한 번만 쓸 수 있는 코드예요. 연결되면 다음 화면으로 넘어가요.</p></>
@@ -116,23 +117,25 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
         {title("내 PC와 연결됐어요", "이제 연습 문항을 풀 수 있어요. 푸는 동안 터미널을 닫지 마세요.")}
         <section className="card"><h2>내 PC에서 알려 준 정보</h2>
           <dl className="friendly-facts"><dt>에이전트</dt><dd>{state.version.agent.name}</dd><dt>버전</dt><dd>{state.version.agent.version}</dd><dt>모델</dt><dd>{state.version.models.join(", ") || "알려 주지 않았어요"}</dd><dt>등록 버전</dt><dd>{state.version.version_no}번째</dd></dl>
-          <p className="small muted mt-3">실행 명령이나 명령에 적은 파일이 바뀌면 새 버전으로 등록돼요. 터미널을 닫았다면 다시 연결해 주세요.</p>
+          <p className="small muted mt-3">실행 명령이나 명령에 적은 파일이 바뀌면 새 버전으로 등록돼요.</p>
+          <p className="small muted mt-3">연결은 이 PC에 저장됐어요. 터미널을 닫았다면 썼던 명령에서 <code>--code</code>와 그 뒤의 코드만 지우고 다시 실행해 주세요. <code>--profile</code> 앞에 <code>--check</code>를 넣으면 문항을 풀지 않고 연결만 점검해요. 다른 PC에서 쓰거나 명령을 잊었다면 다시 연결하면 돼요.</p>
           <Button className="mt-3" size="sm" variant="outline" disabled={busy} onClick={() => newCode(true)}>다시 연결하기</Button>
         </section>
         <Practice state={state} onStarted={(run) => setState({ ...state, run })} />
         <Compare state={state} />
+        <OwnTools agentId={state.agent_id} version={state.version.agent.version} />
         {lost && <p role="status" className="small muted">상태를 확인하지 못하고 있어요. 계속 다시 확인할게요.</p>}
         {alert}
         <div className="page-actions"><Button variant="outline" onClick={onList}>내 에이전트 보기</Button></div>
       </>}
     </div>
-    <aside className="reg-preview" aria-label="등록될 모습 미리보기"><p className="reg-preview-cap">내 에이전트에 이렇게 들어가요</p><div className="reg-pcard"><span className="pill">내 에이전트를 그대로 실행</span><b className="reg-pcard-name">{shownName || "에이전트 이름"}</b>{step === 0 && <p className="small muted">{job.trim() || "하는 일은 비워도 돼요"}</p>}
+    <aside className="reg-preview" aria-label="등록될 모습 미리보기"><p className="reg-preview-cap">내 에이전트에 이렇게 들어가요</p><div className="reg-pcard"><span className="pill">러너로 내 에이전트 그대로 실행</span><b className="reg-pcard-name">{shownName || "에이전트 이름"}</b>{step === 0 && <p className="small muted">{job.trim() || "하는 일은 비워도 돼요"}</p>}
       <ul className="reg-ready">{["이름", "PC와 연결", "연습 문항 풀기"].map((label, i) => <li key={label} className={i < step || (i === 2 && state?.run?.status === "done") ? "y" : undefined}>{label}</li>)}</ul></div></aside>
   </div>;
 }
 
 /** 실행 명령을 받아 터미널에 붙여 넣을 한 줄을 만든다. 진짜 도구를 껐다고 확인하기 전에는 복사할 수 없다. */
-function Connect({ code }: { code: string | null }) {
+function Connect({ agentId, code }: { agentId: number; code: string | null }) {
   const [command, setCommand] = useState('python my_agent.py "{mcp_url}"');
   const [keys, setKeys] = useState("OPENAI_API_KEY");
   const [version, setVersion] = useState("1");
@@ -143,8 +146,8 @@ function Connect({ code }: { code: string | null }) {
   const badKey = words(keys).find((key) => !KEY_NAME.test(key));
   const problem = !command.trim() ? "실행 명령을 적어 주세요." : badKey ? "키 이름 칸에는 OPENAI_API_KEY 같은 이름만 적어 주세요. 키 값은 넣지 마세요."
     : [version, ...(other.trim() ? [otherVersion] : [])].some((v) => !/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(v.trim())) ? "버전은 1.2.0처럼 영어·숫자·점으로 적어 주세요." : "";
-  // shortcut: 저장소의 시험용 러너를 부른다. ④ 가 설치하는 러너를 내놓으면 이 한 줄을 바꾼다
-  const line = `uv run python ../scripts/eng_cli_runner.py --url ${typeof window === "undefined" ? "" : window.location.origin} --code ${code ?? "<연결 코드>"} --agent-version ${version.trim()}${other.trim() ? ` --agent-version ${otherVersion.trim()}` : ""}${words(keys).map((key) => ` --pass-env ${key}`).join("")} -- ${command.trim()}${other.trim() ? ` --vs ${other.trim()}` : ""}`;
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const line = `slotagent-runner agent --url ${origin} --code ${code ?? "<연결 코드>"} --profile agent-${agentId} --agent-version ${version.trim()}${other.trim() ? ` --agent-version ${otherVersion.trim()}` : ""}${words(keys).map((key) => ` --pass-env ${key}`).join("")} -- ${command.trim()}${other.trim() ? ` --vs ${other.trim()}` : ""}`;
   async function copy() {
     try { await navigator.clipboard.writeText(line); setCopied("복사했어요"); } catch { setCopied("직접 복사해 주세요"); }
     window.setTimeout(() => setCopied("복사"), 2000);
@@ -166,7 +169,8 @@ function Connect({ code }: { code: string | null }) {
     <p className="banner">에이전트에 진짜 Slack·GitHub 같은 도구가 연결돼 있으면, 문항을 풀다가 진짜 서비스에 글을 쓸 수 있어요. 러너가 연습 도구와 모델 회사 말고 다른 주소로 나가는 요청을 막지만, 모든 프로그램을 막지는 못해요. 꼭 직접 꺼 주세요.</p>
     <label className="local-check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /> 진짜 도구를 껐고, SlotAgent 연습 도구만 쓰게 했어요</label>
     <h2 className="local-sec">3. 명령을 붙여 넣어 주세요</h2>
-    <p className="small muted">SlotAgent 저장소의 <code>backend</code> 폴더에서 실행해요. 지금은 우리 팀만 쓸 수 있어요.</p>
+    <RunnerInstall />
+    <p className="small muted">설치했으면 이 명령으로 연결해요.</p>
     <div className="local-cmd"><code tabIndex={0} aria-label="실행할 명령">{line}</code><Button size="sm" variant="outline" disabled={!off || !code || Boolean(problem)} onClick={copy}>{copied}</Button></div>
     <p className="small muted" role="status">{problem || (!off ? "2번을 확인하면 복사할 수 있어요." : !code ? "아래에서 연결 코드를 받으면 복사할 수 있어요." : "")}</p>
   </section>;
@@ -231,6 +235,23 @@ function Practice({ state, onStarted }: { state: LocalAgentState; onStarted: (ru
     {!going && !asked && <><div className="choices" role="group" aria-label="풀 문항 수">{[3, 7, 14].map((n) => <button type="button" key={n} className={`tchip${count === n ? " on" : ""}`} aria-pressed={count === n} onClick={() => setCount(n)}>{n}문항</button>)}</div>
       <Button disabled={busy} onClick={() => guarded(() => prepare(ids, [version.candidate_id], count))}>{busy ? "준비하고 있어요" : run ? "다시 풀기" : "연습 문항 풀기"}</Button></>}
     {notice}
+  </section>;
+}
+
+/** 내 실제 도구로 시험하는 명령. 문제·답·결과가 서버로 오지 않아 화면은 명령만 보여 준다. */
+function OwnTools({ agentId, version }: { agentId: number; version: string }) {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const steps: [string, string, string][] = [
+    ["도구 읽기", "slotagent-runner tools servers.json --out eval.json", "servers.json은 평소 쓰는 mcpServers 설정과 같은 모양이에요. eval.json에서 조회만 하는 도구인데 write로 적힌 것은 read로 고쳐 주세요."],
+    ["문제 만들기", 'slotagent-runner draft eval.json --purpose "에이전트가 하는 일" --count 10', "AI가 내 자료로 문제를 만들고, 정답은 도구 응답에서 다시 계산해요. OPENAI_API_KEY가 필요하고 비용은 내 계정에서 나가요. 맞는 문제만 approved를 true로 바꿔 주세요."],
+    ["풀고 비교하기", `slotagent-runner agent --url ${origin} --profile agent-${agentId} --agent-version ${version} --pass-env OPENAI_API_KEY --own-tasks eval.json --out result.json -- python my_agent.py "{mcp_url}"`, "-- 뒤에는 연결할 때 쓴 실행 명령을 적어 주세요. 뒤에 --vs와 다른 명령을 적고 --agent-version을 하나 더하면 두 버전을, --own-setups로 도구 구성을 비교해요."],
+  ];
+  return <section className="card" aria-labelledby="local-own">
+    <h2 id="local-own">내 실제 도구로 시험하기</h2>
+    <ul className="local-facts"><li>러너가 내 MCP 서버를 대신 불러 줘요. 쓰기 도구는 보내지 않고 가짜 결과를 줘요.</li><li>문제·답·결과는 내 PC에만 남아요. 도구 응답은 모델 회사로 전달되니 민감한 값을 뺀 자료를 써 주세요.</li><li>참고 결과예요. 웹 리포트와 바꿀지 판단에는 들어가지 않아요.</li></ul>
+    <details className="mt-3"><summary>실행할 명령 보기</summary>
+      {steps.map(([label, line, note], i) => <div key={label} className="mt-3"><b>{i + 1}. {label}</b><div className="local-cmd"><code tabIndex={0} aria-label={`${label} 명령`}>{line}</code></div><p className="small muted">{note}</p></div>)}
+    </details>
   </section>;
 }
 

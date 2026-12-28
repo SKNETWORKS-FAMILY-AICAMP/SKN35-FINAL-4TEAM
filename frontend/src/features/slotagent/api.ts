@@ -93,6 +93,8 @@ export const deleteAgent = (id: number) => call<null>(`/api/agents/${id}`, "DELE
 export const setAgentArchived = (id: number, archived: boolean) =>
   call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");
 // 러너 login 에 붙여넣는 1회용 연결 코드(10분). 새로 받으면 옛 코드는 무효
+/** Plus 만. 10분 동안 쓰는 설치 파일 주소 */
+export const getRunnerInstall = () => call<{ path: string; minutes: number }>("/api/runner/install", "POST");
 export const getRunnerLinkCode = (id: number) =>
   call<{ connection_code: string; expires_at: string }>(`/api/agents/${id}/runner/link-code`, "POST");
 // 계약에 응답 모양이 없어 백엔드가 저장한 ID 만 돌려줍니다.

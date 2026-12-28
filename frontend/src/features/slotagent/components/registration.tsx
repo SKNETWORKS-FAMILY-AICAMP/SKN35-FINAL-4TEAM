@@ -23,9 +23,13 @@ const methods = {
   // gets 는 고르면 얻는 것: [문구, 되는지(true) · 안 되는지(false) · 정보(null)]
   file: { title: "모델·지시·도구를 알아요", label: "설정 파일로 등록", description: "파일에 적은 모델·지시·도구로 SlotAgent 서버가 에이전트를 만들어, 연습 도구(MCP 연습 서버)로 시험해요. 직접 만든 도구는 실행하지 않아요.", need: "SlotAgent 형식 설정 파일(.json · .yaml)", gets: [["MCP 도구 바꿔 비교", true], ["바꿀지 판단", true], ["직접 만든 도구 비교", false]], icon: FileUp, soon: false },
   api: { title: "API 주소만 있어요", label: "API 주소로 등록", description: "서버에 정해 둔 API로 응답·시간·오류를 진단하거나, 내 주소를 적어 둬요.", need: "API 주소", gets: [["도구 바꿔 비교", false], ["바꿀지 판단", false], ["응답 참고 진단", null]], icon: Plug, soon: false },
-  runner: { title: "회사 안에서만 돌아가요", label: "내 PC에서 실행해 연결", description: "같은 설정 파일로, 내 PC나 CI의 실행 도우미(Runner)가 내 실제 도구 서버와 API 키를 써서 시험해요. 직접 만든 도구·사내 도구까지 실제로 불러요.", need: "설정 파일 + 실행 도우미(Runner)", gets: [["직접 만든 도구까지 비교", true], ["바꿀지 판단", true], ["API 키는 내 PC에만", null]], icon: Laptop, soon: false },
-  local: { title: "내 에이전트를 그대로 써 볼래요", label: "내 에이전트를 그대로 실행", description: "이름만 등록하고, 내 PC의 터미널에서 명령 한 줄로 연결해요. SlotAgent는 문항과 연습 도구, 채점만 맡아요.", need: "터미널에서 실행하는 에이전트", gets: [["설정 파일 없이 바로", true], ["도구 바꿔 비교", false], ["연습 문항 참고 결과", null]], icon: Terminal, soon: false },
+  runner: { title: "회사 안에서만 돌아가요", label: "러너로 설정 파일 실행", description: "같은 설정 파일로, 내 PC나 CI의 실행 도우미(Runner)가 내 실제 도구 서버와 API 키를 써서 시험해요. 직접 만든 도구·사내 도구까지 실제로 불러요.", need: "설정 파일 + 실행 도우미(Runner)", gets: [["직접 만든 도구까지 비교", true], ["바꿀지 판단", true], ["API 키는 내 PC에만", null]], icon: Laptop, soon: false },
+  local: { label: "러너로 내 에이전트 그대로 실행" }, // 러너 칸 안에서 고른다
 };
+type Tile = Exclude<keyof typeof methods, "local">;
+/** 서버가 local 을 열었을 때의 러너 칸. 내 PC 에서 도는 두 방식을 한 칸에 모으고 가진 것으로 고르게 한다. */
+const runnerTile: (typeof methods)[Tile] = { ...methods.runner, title: "내 PC에서 돌리고 싶어요", label: "러너로 내 PC에서 실행",
+  description: "내 PC의 실행 도우미(Runner)가 문항을 받아 풀고, SlotAgent가 채점해요. 가진 것을 골라 주세요.", need: "실행하는 프로그램 또는 설정 파일 + 실행 도우미(Runner)", gets: [["도구 바꿔 비교", true], ["API 키는 내 PC에만", null], ["바꿀지 판단은 설정 파일만", null]] };
 // 뒤로 가기로 등록 화면을 벗어났다 돌아와도 입력이 남도록 탭 안에만 보관한다.
 const DRAFT = "slotagent-reg-draft-v1";
 type Draft = { name: string; job: string; model: string; prompt: string; provider: string; temperature: number; access: ToolAccess[]; writeMode: NonNullable<DemoAgent["writeMode"]>; confirmed: boolean; dryRun: boolean; url: string; tools: string[]; file: string; uploaded: RegisterAgentRequest | null; discovery: DemoAgent["discovery"] };
@@ -253,9 +257,10 @@ export function Registration({ method, step, runnerLocked, signedIn, onPlace, on
 
   if (method === "local" && !blocked) return <LocalAgent agentId={localAgentId ?? null} onAgent={(id) => onLocalAgent?.(id)} onCancel={onCancel} onList={onCancel} onFile={() => setMethod("file")} />;
 
-  if (!method || blocked) return <><Button variant="ghost" size="sm" className="reg-back" onClick={leave}><ArrowLeft size={16} /> 돌아가기</Button><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">지금 가진 것에 맞는 칸을 골라 주세요. 쓰고 있는 에이전트 설정은 바뀌지 않아요. <b>지금은 IT 운영 업무만 정식으로 비교해요.</b> 도구가 달라도 등록할 수 있고, 비교할 때 연습 도구로 바꿀 수 있어요.</p></div><div className="method-tiles">{(Object.entries(methods) as [Method, (typeof methods)[Method]][]).filter(([id]) => id !== "local" || localOpen).map(([id, item]) => {
+  if (!method || blocked) return <><Button variant="ghost" size="sm" className="reg-back" onClick={leave}><ArrowLeft size={16} /> 돌아가기</Button><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">지금 가진 것에 맞는 칸을 골라 주세요. 쓰고 있는 에이전트 설정은 바뀌지 않아요. <b>지금은 IT 운영 업무만 정식으로 비교해요.</b> 도구가 달라도 등록할 수 있고, 비교할 때 연습 도구로 바꿀 수 있어요.</p></div><div className="method-tiles">{(Object.keys(methods) as Method[]).filter((id): id is Tile => id !== "local").map((id) => {
+    const both = id === "runner" && localOpen, item = both ? runnerTile : methods[id];
     const gets = <span className="method-gets">{item.gets.map(([text, ok]) => <span key={text as string} className={`method-get${ok ? " ok" : ""}`}>{ok === true ? <Check size={13} aria-hidden="true" /> : ok === false ? <Minus size={13} aria-hidden="true" /> : null}{ok === false && <span className="sr-only">안 됨: </span>}{text}</span>)}</span>;
-    const inner = <><span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3>{item.title}{(id === "runner" || id === "local") && runnerLocked ? <span className="pill soon">Plus</span> : item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p><p className="method-need">{(id === "runner" || id === "local") && runnerLocked ? <><b>Plus 요금제에서 쓸 수 있어요.</b> 요금제 보기</> : <>필요한 것 · {item.need}</>}</p>
+    const inner = <><span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3>{item.title}{id === "runner" && runnerLocked ? <span className="pill soon">Plus</span> : item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p><p className="method-need">{id === "runner" && runnerLocked ? <><b>Plus 요금제에서 쓸 수 있어요.</b> 요금제 보기</> : <>필요한 것 · {item.need}</>}</p>
       {gets}</>;
     // API 칸은 칸 안에서 할 일을 고른다. 칩(얻는 것)은 다른 칸처럼 맨 아래에 둬 세 칸의 줄을 맞춘다.
     if (id === "api") return <section className="select-card method-tile api-tile" key={id} aria-labelledby="api-tile-title">
@@ -267,9 +272,17 @@ export function Registration({ method, step, runnerLocked, signedIn, onPlace, on
         <Button size="sm" variant="outline" asChild><Link href="/api-diagnostics/compare" aria-label="외부 API 비교 진단 시작하기">비교 진단</Link></Button>
       </div>
       {gets}</section>;
-    return (id === "runner" || id === "local") && runnerLocked ? <Link className="select-card method-tile soon" key={id} href="/pricing">{inner}</Link>
+    if (both && !runnerLocked) return <section className="select-card method-tile api-tile" key={id} aria-labelledby="runner-tile-title">
+      <span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3 id="runner-tile-title">{item.title}</h3><p>{item.description}</p>
+      <div className="api-tile-actions">
+        <button type="button" className="api-tile-save" onClick={() => chooseMethod("local")}><Terminal size={16} aria-hidden="true" /><span>실행 프로그램이 있어요</span><span className="api-tile-save-sub">연습·내 도구</span></button>
+        <button type="button" className="api-tile-save" onClick={() => chooseMethod("runner")}><FileUp size={16} aria-hidden="true" /><span>설정 파일만 있어요</span><span className="api-tile-save-sub">내 도구</span></button>
+        <p className="api-tile-note">프로그램은 고치지 않고 그대로 돌려요. 설정 파일은 SlotAgent 형식 JSON·YAML이에요.</p>
+      </div>
+      {gets}</section>;
+    return id === "runner" && runnerLocked ? <Link className="select-card method-tile soon" key={id} href="/pricing">{inner}</Link>
       : <button className={`select-card method-tile${item.soon ? " soon" : ""}`} key={id} onClick={() => chooseMethod(id)}>{inner}</button>; })}</div>
-    <div className="try-example"><PlayCircle size={24} aria-hidden="true" /><div><h3>아직 준비가 안 됐다면</h3><p>GitHub 도우미 예시로 비교 과정을 처음부터 끝까지 먼저 해 봐요. 아무것도 연결하지 않아요.</p></div><Button className="ml-auto" onClick={() => onSave({ ...sampleAgent })}>예시로 체험하기</Button></div><MethodCompare /><p className="method-other small muted">설정 파일은 SlotAgent 형식으로 따로 만들어야 해요. <button type="button" className="link-button underline" onClick={() => setGuide(true)}>형식 안내 보기</button>에서 JSON·YAML 예시를 보고 서로 바꿀 수 있어요. 전체 예시: <a className="underline" href="/examples/agent-spec.json" download>JSON</a> · <a className="underline" href="/examples/agent-spec.yaml" download>YAML</a></p>{leaveConfirm}<SpecGuideDialog open={guide} kind="file" onClose={() => setGuide(false)} /></>;
+    <div className="try-example"><PlayCircle size={24} aria-hidden="true" /><div><h3>아직 준비가 안 됐다면</h3><p>GitHub 도우미 예시로 비교 과정을 처음부터 끝까지 먼저 해 봐요. 아무것도 연결하지 않아요.</p></div><Button className="ml-auto" onClick={() => onSave({ ...sampleAgent })}>예시로 체험하기</Button></div><MethodCompare local={localOpen} /><p className="method-other small muted">설정 파일은 SlotAgent 형식으로 따로 만들어야 해요. <button type="button" className="link-button underline" onClick={() => setGuide(true)}>형식 안내 보기</button>에서 JSON·YAML 예시를 보고 서로 바꿀 수 있어요. 전체 예시: <a className="underline" href="/examples/agent-spec.json" download>JSON</a> · <a className="underline" href="/examples/agent-spec.yaml" download>YAML</a></p>{leaveConfirm}<SpecGuideDialog open={guide} kind="file" onClose={() => setGuide(false)} /></>;
 
   // API 주소 등록은 주소를 이 브라우저에 적어 두기만 한다(요청을 보내지 않음). 그래서 단계 없이 한 화면, 필수는 주소·이름·하는 일 세 칸이다.
   if (method === "api") {
@@ -355,22 +368,23 @@ export function Registration({ method, step, runnerLocked, signedIn, onPlace, on
  * 근거: backend common/checks.py(WRITE_MODES·build_slots), common/snapshot.py(러너는 에이전트 전체 비교 불가),
  * runner_execute.py(러너도 우리 실행 엔진 run_agent 를 내 PC의 MCP 설정으로 돌린다. 고객 코드는 실행하지 않음),
  * api/eng_customer_tasks.py(내 도구로 시험은 파일 등록만), agent-settings.tsx(러너 테스트 공간 실행은 준비 중). 바뀌면 같이 고친다. */
-function MethodCompare() {
-  const rows: [string, string, string, string][] = [
-    ["누가 실행하나요", "실행하지 않아요. 서버에 정해 둔 API에 요청만 보내요", "SlotAgent 서버가 파일 내용으로 에이전트를 만들어 실행해요", "내 PC·CI의 Runner가 같은 설정 파일로 에이전트를 만들어 실행해요"],
-    ["어떤 도구를 부르나요", "부르지 않아요", "SlotAgent 연습 서버(MCP)의 도구와 연습 데이터", "내 PC에 설정한 MCP 도구 서버: 직접 만든 도구·사내 도구 포함"],
-    ["테스트되는 범위", "응답 내용·걸린 시간·오류 (참고용 진단)", "파일에 적은 모델·기본 지시 + 연습 도구 호출", "파일에 적은 모델·기본 지시 + 내 실제 도구 호출·내 네트워크 환경"],
-    ["테스트되지 않는 것", "도구 바꿔 비교, 바꿀지 판단", "직접 만든(custom) 도구 실행·비교, 사내망 안의 도구", "다른 에이전트와 '에이전트 전체' 비교, 연습 도구로 바꿔 시험"],
-    ["바꾸는(쓰기) 도구", "드라이런으로 설정했다고 적어 두기만 해요", "가짜 도구로 바꾸거나 그 문제를 빼요", "가짜 도구로 바꿔요 (내 테스트 공간 실행은 준비 중)"],
-    ["준비할 것", "API 주소", "SlotAgent 형식 JSON·YAML 파일", "runner 형식 설정 파일 + Runner 실행 (Plus)"],
+function MethodCompare({ local }: { local: boolean }) {
+  // 마지막 칸은 내 에이전트를 그대로 실행하는 방식. 서버가 열었을 때만 보여 준다 (engine/eng_cli.py · eng_cli_gateway.py)
+  const rows: [string, string, string, string, string][] = [
+    ["누가 실행하나요", "실행하지 않아요. 서버에 정해 둔 API에 요청만 보내요", "SlotAgent 서버가 파일 내용으로 에이전트를 만들어 실행해요", "내 PC·CI의 Runner가 같은 설정 파일로 에이전트를 만들어 실행해요", "내 PC의 Runner가 내 프로그램을 그대로 실행해요"],
+    ["어떤 도구를 부르나요", "부르지 않아요", "SlotAgent 연습 서버(MCP)의 도구와 연습 데이터", "내 PC에 설정한 MCP 도구 서버: 직접 만든 도구·사내 도구 포함", "SlotAgent 연습 서버(MCP)의 도구, 또는 내 실제 MCP 도구"],
+    ["테스트되는 범위", "응답 내용·걸린 시간·오류 (참고용 진단)", "파일에 적은 모델·기본 지시 + 연습 도구 호출", "파일에 적은 모델·기본 지시 + 내 실제 도구 호출·내 네트워크 환경", "내 코드의 로직까지 포함한 에이전트 전체 + 도구 호출. 버전과 도구 구성을 바꿔 차이를 볼 수 있어요"],
+    ["테스트되지 않는 것", "도구 바꿔 비교, 바꿀지 판단", "직접 만든(custom) 도구 실행·비교, 사내망 안의 도구", "다른 에이전트와 '에이전트 전체' 비교, 연습 도구로 바꿔 시험", "바꿀지 판단, 최종 평가 문항. 내 실제 도구로 푼 결과는 내 PC에만 남아요. 모델·지시만 바꾸려면 새 버전으로 연결해요"],
+    ["바꾸는(쓰기) 도구", "드라이런으로 설정했다고 적어 두기만 해요", "가짜 도구로 바꾸거나 그 문제를 빼요", "가짜 도구로 바꿔요 (내 테스트 공간 실행은 준비 중)", "가짜 도구로 바꿔요. 내 진짜 도구는 직접 꺼야 해요"],
+    ["준비할 것", "API 주소", "SlotAgent 형식 JSON·YAML 파일", "runner 형식 설정 파일 + Runner 실행 (Plus)", "터미널에서 실행하는 에이전트 + Runner 실행 (Plus)"],
   ];
   return <details className="friendly-details method-compare">
     <summary>방식별로 무엇까지 테스트되나요?</summary>
     <div className="method-compare-wrap"><table className="method-compare-table">
       <caption className="sr-only">등록 방식별 테스트 범위</caption>
-      <thead><tr><th scope="col"><span className="sr-only">항목</span></th><th scope="col">API 주소</th><th scope="col">설정 파일(JSON·YAML)</th><th scope="col">Runner (내 PC에서 실행)</th></tr></thead>
-      <tbody>{rows.map(([head, ...cells]) => <tr key={head}><th scope="row">{head}</th>{cells.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
+      <thead><tr><th scope="col"><span className="sr-only">항목</span></th><th scope="col">API 주소</th><th scope="col">설정 파일(JSON·YAML)</th><th scope="col">Runner · 설정 파일</th>{local && <th scope="col">Runner · 실행 프로그램</th>}</tr></thead>
+      <tbody>{rows.map(([head, ...cells]) => <tr key={head}><th scope="row">{head}</th>{(local ? cells : cells.slice(0, 3)).map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
     </table></div>
-    <p className="small muted">한 줄 요약: <b>설정 파일은 연습 도구로</b>, <b>Runner는 내 실제 도구로</b> 시험해요. 두 방식 모두 파일에 적은 모델·지시·도구로 에이전트를 만들기 때문에, 파일에 적지 않은 내 코드의 로직(LangGraph 코드 등)은 실행하지 않아요.</p>
+    <p className="small muted">한 줄 요약: <b>설정 파일은 연습 도구로</b>, <b>설정 파일을 쓰는 Runner는 내 실제 도구로</b> 시험해요. 이 두 방식은 파일에 적은 모델·지시·도구로 에이전트를 만들기 때문에, 파일에 적지 않은 내 코드의 로직(LangGraph 코드 등)은 실행하지 않아요.{local && <> 내 코드까지 그대로 시험하려면 러너에서 <b>실행 프로그램이 있어요</b>를 골라 주세요.</>}</p>
   </details>;
 }
