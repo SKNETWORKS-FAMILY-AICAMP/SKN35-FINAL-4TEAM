@@ -577,7 +577,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await widget.getByRole("button", {name: "질문 보내기"}).click();
   await expect(widget).toContainText("실제 API 응답");
   await widget.getByRole("button", {name: "대화 목록"}).click();
-  await expect(widget.locator(".slotbot-history-item span")).toHaveText(/^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.\s*(?:\uc624\uc804|\uc624\ud6c4)\s*\d{1,2}:\d{2}$/);
+  await expect(widget.locator(".slotbot-history-date")).toHaveAttribute("title", /^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.\s*(?:\uc624\uc804|\uc624\ud6c4)\s*\d{1,2}:\d{2}$/);
   await widget.getByRole("button", {name: "Previous conversation 대화 관리"}).click();
   await widget.getByRole("button", {name: "제목 변경"}).click();
   await widget.getByRole("textbox", {name: "대화 제목"}).fill("발표용 대화");
@@ -604,16 +604,29 @@ test("history menu renames, cancels deletion, and removes active thread", async 
 
 test("history card visual comparison", async ({ page }, testInfo) => {
   await mockApi(page, () => 10, []);
-  const titles = ["실험 45의 핵심 결과를 요약해줘.", "실험 #20에서 비용, 처리 시간, 금지 행동과 도구 호출 기록을 비교해줘.", "실험 결과를 분석해줘.", "Runner 연결 방법을 알려줘."];
+  const titles = ["실험 45의 핵심 결과를 요약해줘.", "실험 #20에서 비용, 처리 시간, 금지 행동과 도구 호출 기록을 비교해줘.", "실험 결과를 분석해줘.", "Runner 연결 방법을 알려줘.", "최근 실험 결과를 보여줘.", "파일 명세 연결 방법", "무료 요금제와 Plus 차이", "후속 실험 설계 방법"];
   await page.route("**/api/chat/history?*", route => route.fulfill({json: {
-    conversations: titles.map((title, i) => ({ conversation_id: String(i+1).repeat(32), title, last_message_at: "2026-12-28T00:00:00Z", message_count: 2, cursor: i+1 })),
+    conversations: titles.map((title, i) => ({ conversation_id: i === 0 ? thread : String(i+1).repeat(32), title, last_message_at: new Date(Date.UTC(2026, 11, 28, 0, -i * 13)).toISOString(), message_count: 2, cursor: i+1 })),
     next_before: null,
   }}));
   await page.goto("/pricing");
   await page.locator(".global-slotbot-fab").click();
   const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("실험 45의 핵심 결과를 요약해줘.");
+  await widget.getByRole("button", {name: "질문 보내기"}).click();
+  await expect(widget).toContainText("실제 API 응답");
   await widget.getByRole("button", {name: "대화 목록"}).click();
-  await expect(widget.locator(".slotbot-history-item")).toHaveCount(4);
+  await expect(widget.locator(".slotbot-history-item")).toHaveCount(titles.length);
+  const toolbar = widget.locator(".global-slotbot-toolbar .btn");
+  expect(await toolbar.evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height <= 36))).toBe(true);
+  const titleElements = widget.locator(".slotbot-history-name");
+  expect(await titleElements.evaluateAll(elements => elements.every(element => getComputedStyle(element).whiteSpace === "nowrap" && getComputedStyle(element).textOverflow === "ellipsis"))).toBe(true);
+  await expect(titleElements.nth(1)).toHaveAttribute("title", titles[1]);
+  await expect(widget.locator(".slotbot-history-date").nth(1)).toHaveText(/^\d{1,2}\/\d{1,2} \d{2}:\d{2}$/);
+  expect(await widget.locator(".slotbot-history-row").evaluateAll(elements => elements.every(element => element.getBoundingClientRect().height <= 42))).toBe(true);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-list-" + testInfo.project.name + ".png"});
+  }
   const rows = widget.locator(".slotbot-history-row");
   const secondBefore = await rows.nth(1).boundingBox();
   const trigger = widget.getByRole("button", {name: titles[0]+" 대화 관리"});
@@ -635,10 +648,10 @@ test("history card visual comparison", async ({ page }, testInfo) => {
   await trigger.click();
   await widget.locator("header").click();
   await expect(widget.locator(".slotbot-history-menu")).toHaveCount(0);
-  await widget.getByRole("button", {name: titles[3]+" 대화 관리"}).click();
+  await widget.getByRole("button", {name: titles[titles.length-1]+" 대화 관리"}).click();
   await expect(widget.getByRole("button", {name: "대화 삭제", exact: true})).toBeVisible();
   await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
   await expect(widget.getByRole("button", {name: "삭제 확인"})).toBeVisible();
   await widget.getByRole("button", {name: "취소", exact: true}).click();
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(titles.length);
 });

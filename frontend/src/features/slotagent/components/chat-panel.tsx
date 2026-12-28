@@ -10,6 +10,14 @@ import { ImproveDrafts } from "./improve-drafts";
 import { clearSlotBotDraft, saveSlotBotDraft, validateSlotBotDraft } from "../slotbot-draft";
 
 type Turn = { question: string; answer: SlotBotAnswer; restored?: boolean };
+// Keep the full localized timestamp available while showing a compact one-line label.
+function conversationDate(value: string) {
+  const date = new Date(value);
+  const full = date.toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const compact = `${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return { full, compact };
+}
 const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 실험 결과를 보여줘", "무료 요금제에서 결과를 며칠 동안 볼 수 있어?"];
 const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
@@ -216,12 +224,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape, true);
-    list?.addEventListener("scroll", close);
+    // Ignore a queued scroll event from bringing the clicked row into view.
+    const openedScrollTop = list?.scrollTop;
+    const onScroll = () => { if (list?.scrollTop !== openedScrollTop) close(); };
+    list?.addEventListener("scroll", onScroll);
     window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape, true);
-      list?.removeEventListener("scroll", close);
+      list?.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", close);
       if (menu.isConnected && menu.matches(":popover-open")) menu.hidePopover();
     };
@@ -516,19 +527,21 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
     <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
     <div className="global-slotbot-toolbar">
-      <Button type="button" variant="outline" aria-expanded={historyOpen} disabled={busy || olderBusy || manageBusy}
-        onClick={() => setHistoryOpen(open => !open)}><History size={15} />대화 목록</Button>
-      <Button type="button" variant="outline" disabled={busy || manageBusy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
+      <Button type="button" variant="outline" size="sm" aria-expanded={historyOpen} disabled={busy || olderBusy || manageBusy}
+        onClick={() => setHistoryOpen(open => !open)}><History size={14} aria-hidden="true" />대화 목록</Button>
+      <Button type="button" variant="outline" size="sm" disabled={busy || manageBusy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={14} aria-hidden="true" />새 대화</Button>
     </div>
     {historyOpen && <div className="slotbot-history-list" aria-label="이전 대화 목록">
       {listError && <p role="alert">{listError} <Button type="button" variant="outline" onClick={() => setListAttempt(n => n + 1)}>다시 시도</Button></p>}
       {!listBusy && !listError && conversations.length === 0 && <p>저장된 대화가 없어요.</p>}
-      {conversations.map(item => <div className={"slotbot-history-row" + (item.conversation_id === threadId ? " is-current" : "")} key={item.conversation_id}>
+      {conversations.map(item => {
+        const date = conversationDate(item.last_message_at);
+        return <div className={"slotbot-history-row" + (item.conversation_id === threadId ? " is-current" : "")} key={item.conversation_id}>
         <div className="slotbot-history-row-main">
           <button type="button" className="slotbot-history-item" disabled={manageBusy}
             aria-current={item.conversation_id === threadId ? "true" : undefined}
             onClick={() => selectConversation(item)}>
-            <strong title={item.title}>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
+            <strong className="slotbot-history-name" title={item.title}>{item.title}</strong><time className="slotbot-history-date" dateTime={item.last_message_at} title={date.full} aria-label={date.full}>{date.compact}</time>
           </button>
           <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy}
             aria-expanded={manageId === item.conversation_id}
@@ -556,7 +569,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); manageTrigger.current?.focus({ preventScroll: true }); }}>취소</Button>
           {manageError && <p role="alert">{manageError}</p>}
         </div>}
-      </div>)}
+      </div>; })}
       {listBusy && <p role="status">대화 목록을 불러오고 있어요…</p>}
       {listBefore && <Button type="button" variant="outline" disabled={listBusy || manageBusy} onClick={() => void moreConversations()}>이전 대화 더 보기</Button>}
     </div>}
