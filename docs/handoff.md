@@ -1,5 +1,183 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① 진행 화면에서 러너 설치·연결 (dev 에 올림, AWS 자동 배포)
+
+- 러너로 등록한 실험이 러너 없이 시작되면 진행 화면이 "푸는 중"처럼 보였음. 이제 "내 PC의 러너를 기다리고 있어요"와 설치 명령·연결 코드·실행 명령을 그 화면에 보여 주고, 러너가 풀기 시작하면 사라짐. 시작 전 비용 확인 화면에도 나옴. 시작을 막지는 않음.
+- 설치 명령을 '파이썬이 있어요'(기본)와 'uv가 있어요'로 나눔. 파이썬 쪽은 pip 로 `uv` 만 깔고 러너는 `python -m uv tool install` 로 따로 설치해, 사용자 파이썬 버전과 라이브러리에 상관없음. 맥·리눅스는 안 봄(시스템 파이썬이 pip 를 막는 곳이 있음).
+- 새 주소 `GET /api/experiments/{id}/runner`(`eng_experiments.py`): 줄에 작업이 있는데 푸는 중인 것도, 1분 안에 바뀐 것도 없으면 기다리는 것으로 봄. 계약의 `status_response` 는 안 바꿈.
+- 확인: `test_eng_runner_queue.py`, 화면 시험 `live-run.spec.ts`. AWS 에서는 안 봄. cli 에이전트는 연결 화면으로 가는 버튼만 두었고 화면 시험은 없음.
+
+## 2026-12-29 ① 러너 설치 파일 (dev 에 올림, AWS 자동 배포)
+
+- 사용자 PC 에 저장소 없이 러너를 설치함: `uv tool install --python 3.12 --reinstall <받기 주소>`. 받기 주소는 화면에서 Plus 구독자만 받고 10분 동안 쓸 수 있음(`POST /api/runner/install`, 서명은 `SLOTAGENT_AUTH_SECRET`). 두 러너가 `slotagent-runner` 명령 하나에 들어 있음(`agent`·`tools`·`draft`·`compare` 는 ①, `login`·`doctor`·`run` 은 ④ 것 그대로).
+- `api/eng_runner_package.py` 가 돌고 있는 서버의 코드에서 러너가 불러오는 파일만 골라 묶음(52개, 약 250KB). 받은 사람이 내용을 볼 수 있어 판정기·통계·평가팩·문항 유형 이름·주석이 안 들어가게 시험으로 막음. 우리 실행 엔진과 규칙 채점기 코드는 들어감.
+- `load_stdio` 를 `workers/eng_serve.py` 에서 `engine/eng_servers.py` 로 옮김(전 이름으로도 부를 수 있음). ④ 가 `runner_execute.py` 에서 새 자리를 직접 부르면 `REPLACED` 의 한 줄을 지움.
+- 화면 명령(등록·내 에이전트)을 설치용으로 바꿈. 코드를 바꿔 새 판을 내도 버전은 0.1.0 그대로이고 설치 명령을 새로 받아 실행하면 최신이 됨.
+- 확인: 빈 폴더에 설치한 실행 파일로 PowerShell 에서 시험 서버에 연결 → 1문항 풀이 → `--check`. `D:\final_test\runner_install_1228`. 윈도우만 봤고 맥·리눅스, AWS 주소, ④ `run` 의 실제 풀이는 안 해 봄.
+- 구독이 끝나면: 새 설치·연결 코드·실험 시작이 막히고, 이 PC 에서만 하는 `--own-tasks` 도 시작할 때 새 주소 `GET /runner/v1/plan` 으로 확인해 막음. `tools`·`draft`·`compare` 는 서버에 연결하지 않아 안 막힘. 이미 받은 파일은 회수할 수 없음.
+- ④ 에게 알릴 것: 챗봇 설명서(`slotagent_user_manual.md` 75줄)의 `uv run python -m slotagent.runner` 를 `slotagent-runner` 로.
+
+## 2026-12-28 ① CLI 러너의 연결 저장·점검, 러너 등록 카드 하나로 (taemin, 커밋 전, 배포 안 함)
+
+- `scripts/eng_cli_runner.py`: 한 번 연결하면 이 PC 에 저장해(④ `runner_login.exchange`·`runner_profiles` 를 그대로 씀) 다음부터 `--code` 없이 켬. 저장 이름은 `--profile`(비우면 `cli-<이름>`), 화면의 명령은 `agent-<에이전트 번호>`.
+- `--check`: 문항을 받지 않고 실행 명령·저장한 연결·서버·관문만 봄. 에이전트는 실행하지 않음.
+- 서버가 끊기거나 교체되는 동안(연결 오류·502·504) 최대 5분 다시 보냄. 전에는 바로 꺼짐.
+- 등록 화면: 러너 카드를 하나로 합치고 카드 안에서 "실행 프로그램이 있어요"(cli) / "설정 파일만 있어요"(runner) 를 고름. 서버가 cli 를 안 열었으면 카드는 전과 같음. 비교표에 실행 프로그램 칸을 더하고, 도구 바꿔 비교가 안 된다고 적힌 것을 고침.
+- 확인: `test_eng_cli_gateway.py`·`test_eng_remote_gateway.py`, 화면 시험(등록·로그인·연결). 실제 서버·실제 모델로는 안 해 봄. 화면 사진 `D:\final_test\runner_card_1228`.
+- 내 실제 도구(`--own-tasks`): `eng_customer_eval.py` 로 만들고 사람이 확인한 문제 파일을 주면, 러너가 이 PC 에 관문을 띄워 고객 MCP 서버를 중계하고 고객 프로그램이 풂. 쓰기는 보내지 않음. `--vs` 로 두 버전, `--own-setups` 로 도구 구성(줄이기·검색)을 비교. 계약·DB 변경 없음. 채점은 기존 `customer_tasks.py` 를 나눠 같이 씀(`ready`·`open_pack`·`judge`).
+- 문제·답·결과는 이 PC 에만 남고 웹 리포트·교체 판단에는 안 들어감. 시작 전에 서버에서 저장한 연결만 확인함. 에이전트가 전체 경로로 문제 파일을 읽는 것은 못 막음.
+- 실제 확인: Codex + gpt-5.4-mini 로 쇼핑몰 시험 서버 2문제 × 구성 2개, 4번 중 3번 정답과 같음(1번은 답을 제출하지 않음). 서버 연결 점검은 건너뛰고 돌림. `D:\final_test\own_tools_1228`.
+- 남은 것: 내 도구 결과를 웹 리포트에 넣기(계약·DB, 4명 확인), 바꿀지 판단(③, 격리 필요), 최종 평가 문항(②), 저장소 없이 설치(위 기록에서 함).
+
+## 2026-12-28 ① Neon 에 0029 적용, AWS 를 dev 84719d36 으로 배포, CLI 등록 엶 (저장소 코드 변경 없음)
+
+- 도는 실험·대기 작업 0 을 확인하고 Neon 에 `0029_cli_agents.sql` 을 한 트랜잭션으로 적용함. 제약 3개와 비울 수 있게 된 칸 4개 확인, 행 수 그대로. 로컬 DB 는 각자 적용.
+- 23:00~23:02 자동 배포(a0d4e8f7 -> 84719d36). 화면 200, API 200, 워커 4개.
+- 서버에만 있는 설정(저장소에 없음): `.env` 에 `SLOTAGENT_CLI_AGENTS=1`, `docker-compose.override.yml` 에 `gateway`(`eng_cli_gateway`, 127.0.0.1:8010, 재시작 정책 있음, 멈출 때 풀던 문항을 최대 10분 기다림), `deploy.sh` 가 관문도 새 이미지로 바꿈. Caddy 는 `/runner/v1/cli/agent` 만 화면(API)으로, 나머지 `/runner/v1/cli/*` 는 관문으로 보냄.
+- 확인: 밖에서 cli 경로 5개와 로그인 없는 등록이 모두 401. 관문이 쓰는 팩은 `v0.5-350-1218`(14유형 70문항). **안 본 것: 로그인해서 등록하고 실제 러너로 문항을 푸는 전체 흐름.**
+- 우리 팀만이 아니라 이 사이트의 Plus 사용자 모두에게 보임.
+- 되돌리기: 등록만 닫으려면 `.env` 의 그 줄을 지우고 `docker compose --profile web up -d --no-deps api`. 고치기 전 파일은 서버 `~/bak_cli_1228`, 쓴 스크립트는 `D:\final_test\cli_open_1228`.
+
+## 2026-12-28 ① CLI 러너를 하나로 합침 (taemin·dev 에 올림, 배포 안 함)
+
+- ④ 동의(12/28, 사용자 전달): ① 의 `scripts/eng_cli_runner.py` 기준으로 합치고 ① 이 맡음. ④ 는 `runner_cli.py` 추가 수정을 멈추고 명세 러너(`runner.py`)와 SlotBot 을 맡음.
+- Codex: 명령에 `codex` 만 적으면 됨(`-- codex -m gpt-5.4-mini`). 문항마다 빈 `CODEX_HOME` 에서 돌려 고객의 MCP·플러그인·훅이 처음부터 꺼짐. 고객 설정 중 모델·추론 강도와 `AGENTS.md` 만 옮기고, Codex 버전과 함께 설정 해시에 넣음. 저장된 로그인은 못 쓰고 `--pass-env OPENAI_API_KEY` 가 필요함.
+- Codex 가 출력하는 토큰 수를 `usage` 로 보냄(span 속성 `gateway.reported_usage`). 다른 에이전트는 비움.
+- PowerShell 스크립트: `-- powershell -NoProfile -File my_agent.ps1 {mcp_url}` 를 받음. `-Command` 와 `{prompt}` 를 명령줄에 넣는 것은 계속 거절. 5.1 에서는 스크립트가 입력을 UTF-8 로 읽게 해야 한글이 안 깨짐.
+- 고친 버그: 이름이 비밀 같은 환경 변수의 값이 `1` 이면 CLI 출력의 숫자 1 이 모두 가려져 토큰 수를 못 읽음(`eng_agent_push.py`). 8자보다 짧은 값은 안 가림.
+- 확인: 임시 DB 에서 `gpt-5.4-mini` 로 Codex 2문항, `.ps1` 에이전트 2문항을 풀고 채점까지 모두 정답. 기록은 `D:\final_test\cli_merge_1228`.
+- 전체 서버 시험(Docker·`test_server_to_grading` 제외)을 나눠서 끝까지 돌림. 남은 실패는 전부터 있던 `test_e3_diagnostics.py::test_e3_view_reads_only_success_rate_summary` 하나. `test_eng_sql_limits`·`test_eng_stdio` 각 1건은 PC 가 붐빌 때만 실패했고 따로 돌리면 통과. `test_pack_dev_claims.py` 는 혼자 돌리면 `scripts` 경로가 없어 수집 오류가 나고, 경로를 주면 통과.
+- 남은 것: `runner_cli.py` 에서 우리 러너가 쓰는 함수(`resolve_codex`·`usage_event`)만 남기고 정리(④ 커밋 `5078336b` 가 dev 에 들어온 뒤. 아직 galaxy 에만 있음), Claude Code 로 풀어 보기, 저장소 없이 설치하는 방법, 합친 뒤 비교 결과·리포트·SlotBot 안내를 ④ 와 함께 검증.
+
+## 2026-12-28 ① 내 PC 에서 실행하는 에이전트: 버전 비교·도구 비교 (taemin·dev 에 올림, 배포 안 함)
+
+- 명세로 등록한 에이전트에서 되던 비교를 cli 에서도 되게 함. **① 이 정해 먼저 적용했고 ②③④ 확인 전.**
+- 버전 비교: "에이전트 전체" 자리에 같은 에이전트의 다른 버전을 후보로 넣음(`POST /api/agents/cli/{id}/versions/{기준}/against/{상대}`). 러너가 알린 적 있는 버전만 됨. 옛 버전을 다시 알리면 새 버전을 만들지 않고 그 버전을 다시 씀.
+- 도구 비교: cli 버전에도 서비스별 조회 자리가 생김. 후보는 기존 `candidates/auto`(S=도구 검색, B=필요한 도구만)를 그대로 씀. 관문이 후보마다 다른 도구 목록을 보여 주므로 에이전트를 고칠 필요가 없음. 프롬프트·모델 후보는 고객 프로그램 안에 있어 거절함.
+- 도구 검색은 `search_tools` 가 도구 정의까지 주고 `use_found_tool({name, arguments})` 로 부름(목록을 한 번만 읽는 에이전트 때문). 기록과 채점에는 실제 도구 이름이 남음.
+- **③ `stats/analyze.py` 를 최소로 고침**(사용자 결정으로 유지하고 글로 알림): `network=open` 풀이는 격리 기록이 없어도 빼지 않고, 대신 채택·조건부 채택을 막음(이유 코드 `isolation_unverified`). 기각은 그대로. 없으면 짝이 모두 빠져 비교 결과가 안 나옴. 계약 `config_snapshot` 은 `run_by=cli` 에서 `tool_search` 를 막던 조건 하나를 품.
+- 시험용 러너: `--agent-version` 을 두 번 적고 `-- 명령1 --vs 명령2` 로 두 버전을 번갈아 풂.
+- 화면: 연결 화면(`local-agent.tsx`)에 "무엇이 더 나은지 비교하기". 시작하면 기존 실행 화면(`/?experiment=`)으로 감.
+- ④ 의 리포트 표시와 Codex 러너(origin/galaxy `5078336b`)를 고치지 않고 작업 폴더에 적용함. 커밋할 때 ④ 커밋으로 받을 것(내용이 겹침). 리포트 표시가 없으면 비교 리포트가 KeyError 로 실패.
+- 확인: 임시 DB 와 가짜 에이전트로 버전 비교 28풀이, 도구 검색 비교 28풀이를 리포트까지 돌림(`test_eng_cli_gateway.py`). 시험용 러너의 `--vs` 와 ④ Codex 러너(가짜 Codex)도 실제 관문에 붙임. 서버가 `timeout_sec` 를 소수로 보내 ④ 러너가 거절하던 것을 정수로 고침. 화면 시험 `local-agent.spec.ts`(PC·휴대폰).
+- 안 본 것: 실제 모델로 비교하기, 두 버전 비교를 화면에서 끝까지, AWS. DB 0029 는 여전히 어디에도 안 넣음.
+
+## 2026-12-28 ① 풀이 한 건의 DB 왕복 줄이기 (e192f26f, taemin·dev 에 올림, 배포 전)
+
+- 까닭: 서울 서버와 싱가포르 Neon 사이가 왕복 0.067초인데 풀이 하나(모델 4번·도구 6번)에 321번 오감. 실험 64 의 풀이 28초 중 모델은 약 8초.
+- 고친 것: `engine/worker.py`(취소·소유권 확인은 모델 호출 앞뒤에는 늘, 도구 사이는 2초 간격 / 결과 저장은 span 을 한 번에 보내고 장부를 한 번만 읽음), `common/queue.py`(바깥 트랜잭션이면 제한 시간 설정의 읽기·복원을 뺌), `engine/costs.py`(저장된 비용 읽기).
+- 지켜지는 것: 중단 뒤 새 모델 호출 없음, 저장 직전 임대·상태 재확인, 밖으로 쓰기를 보내는 실행은 도구마다 확인. 도구 사이의 중단은 최대 2초 늦게 알아챔.
+- 잰 값(임시 DB 에 같은 지연, 가짜 모델): 왕복 321 -> 114번, 29.0 -> 15.5초. AWS 에서는 아직 안 재 봄. 새 시험 `tests/test_eng_db_roundtrips.py`.
+- 주의: 실험 64 처럼 에이전트 전체 비교의 처리 시간(`wall_sec`)에는 DB 대기가 들어 있음(중앙값 20.6 -> 14.5초, 모델+도구만은 7.5 -> 4.3초). 배포 앞뒤 실험의 처리 시간을 서로 비교하지 말 것. 실험이 도는 중에 배포하지 말 것.
+- Codex 검증에서 호출 앞 확인이 작업 행을 잠가 임대 연장을 막는 문제를 찾아 고침(읽기만 하고 예산 확인 뒤에 봄). 보고는 측정 폴더의 `codex/report.md`. `worker.py`·`queue.py` 에 남은 수정은 아래 cli 작업 것.
+- 측정·고치기 전 파일: `D:\final_test\db_roundtrip_1228`.
+- 전체 시험에서 본 기존 실패: `test_e3_diagnostics.py::test_e3_view_reads_only_success_rate_summary` 는 커밋된 원본(b44ae7b0)에서도 실패. 735ada00 이 열람 확인 조회를 하나 더 넣었는데 시험의 가짜 DB 답이 2개뿐임. 고치지 않음.
+
+## 2026-12-28 ① 내 PC 에서 실행하는 에이전트: 인터넷 길목 차단 (taemin·dev 에 올림, 배포 안 함)
+
+- 시험용 러너가 문항마다 이 PC 에 프록시를 띄우고(`scripts/eng_outbound.py`) 에이전트의 HTTP(S) 요청을 연습 도구 관문과 모델 회사 4곳으로만 통과시킴. 그 밖은 403 으로 거절하고 막은 주소를 터미널에 알림. 서버로는 보내지 않음.
+- 홈 폴더와 `CODEX_HOME`·`CLAUDE_CONFIG_DIR` 을 빈 폴더로 바꿔 저장된 로그인·도구 설정을 기본 위치에서 못 찾게 함. **그래서 codex·claude 도 저장된 로그인을 못 쓰고, 키를 `--pass-env` 로 넘겨야 함.**
+- 회사 안 모델 서버 등은 `--allow-host 이름[:포트]` 로 엶(설정 해시에 들어감). 관리자 권한과 Docker 는 필요 없음.
+- 확인: 파이썬(urllib·httpx·requests)과 Node 26 `fetch` 에서 `slack.com` 은 막히고 `api.openai.com` 은 연결됨. `claude mcp list` 는 평소 보이던 도구 서버가 0개로 나옴(모델은 안 부름). 시험 `test_eng_outbound.py`, 러너 전체 흐름은 `test_eng_cli_gateway.py`.
+- **완전한 격리가 아님**: 프록시 변수를 안 따르는 프로그램(Node 는 옛 버전이면 안 따름, Go 는 localhost 를 바로 부름), 전체 경로로 적은 PC 파일, 허용한 모델 회사가 자기 서버에서 대신 부르는 도구는 못 막음. 그래서 화면의 "진짜 도구를 껐어요" 확인은 그대로 둠.
+- 길목을 켠 채 실제 에이전트(`gpt-5.4-mini`)로 등록 화면부터 3문항: 모두 제출·통과. 같은 에이전트에 인증 없는 `slack.com/api/api.test` 호출을 넣었더니 세 번 모두 403 으로 막히고 터미널에 알림이 나옴. 임시 DB, 이 PC 안에서만.
+- 안 본 것: codex, claude 로 문항 풀기, Mac·Linux, 회사 프록시를 거쳐야 하는 PC(지금은 안 됨).
+- 남은 것: ④ 정식 러너에도 같은 차단이 들어가야 함. 더 강하게 막으려면 관리자 권한으로 전용 사용자와 방화벽 규칙을 둠.
+
+## 2026-12-28 ① 내 PC 에서 실행하는 에이전트: 등록 화면 (taemin·dev 에 올림, 배포 안 함)
+
+- 등록 화면에 "내 에이전트를 그대로 써 볼래요" 를 더함. 이름 -> 터미널에서 연결 -> 연습 문항 풀기(3·7·14)까지 한 화면(`components/local-agent.tsx`, 주소 `/?view=register&method=local&id=<에이전트>`). 서버에 `SLOTAGENT_CLI_AGENTS=1` 이 있고 로그인했을 때만 보이고 Free 는 잠금.
+- 실행 명령과 키 이름은 서버로 보내지 않고 화면에서 명령을 만드는 데만 씀. "진짜 도구를 껐어요" 를 체크해야 복사할 수 있음. 실제로 껐는지는 확인하지 못함.
+- 서버: `GET /api/agents/cli/{id}`(연결 상태, 러너가 알린 정보, 최근 풀이의 통과·보류·실패 수), `GET /api/agents` 에 `cli_open` 과 에이전트별 `cli`. 둘 다 계약에 응답 모양이 없음.
+- 채점에 판정기 비용이 드는 서버면 금액을 보여 주고 확인을 받아 `run-approved` 로 시작함. 견적이 0원이면 `/run`.
+- 확인: 임시 DB·API·관문·Next 를 이 PC 에 띄우고, 화면이 보여 준 명령을 PowerShell 에서 그대로 실행해 실제 에이전트(`gpt-5.4-mini`)로 3문항 통과 3. 화면 시험 `frontend/tests/local-agent.spec.ts` 5개(PC·휴대폰). 기존 등록·로그인 화면 시험은 PC 크기만 돌림.
+- 남은 것: 화면의 명령은 저장소 `backend` 폴더에서 시험용 러너를 부름(우리 팀용). ④ 의 정식 러너가 나오면 `local-agent.tsx` 의 명령 한 줄을 바꿈. 문항별 결과 보기는 없고 수만 보임. AWS 에서는 안 해 봄.
+- 로컬에서 볼 때: Next 를 `SLOTAGENT_GATEWAY=http://127.0.0.1:<관문 포트>` 와 함께 띄우면 풀이 요청이 관문으로 감.
+
+## 2026-12-28 ① ERD 에 0028 반영 (문서만)
+
+- `docs/architecture/eng_erd.md` 에 `sa_chat_conversation_metadata` 를 넣음(표 48개, 외래키 77개). 0001~0028 을 넣은 임시 DB 와 표·외래키가 모두 맞음.
+- 0029(cli)는 새 표·칸·외래키가 없어 그림은 그대로이고, 문서에 그 점만 적음.
+
+## 2026-12-28 ① 내 PC 에서 실행하는 에이전트(cli): 계약·DB 0029·등록 API·원격 관문을 DB 에 연결 (taemin·dev 에 올림, 배포 안 함)
+
+- 흐름: 웹에서 이름만 등록(`POST /api/agents/cli`) -> 연결 코드로 러너 로그인 -> 러너가 에이전트 이름·버전·설정 해시를 알림(`/runner/v1/cli/agent`, 버전·자리·기준 후보가 생김) -> 후보 하나인 `diagnose` 실험 -> 원격 관문(`engine/eng_cli_gateway.py`)에서 `start`·`heartbeat`·`finish` -> 기존 `grade` 작업이 채점 -> 리포트 없이 `done`.
+- 문항은 연습(dev) 중 관문 밖을 못 봐도 채점되는 것만(1218 팩 14유형 70문항). 제안은 유형마다 하나씩 14문항. held 와 그 밖의 문항은 실험을 만들 때·시작할 때·풀이를 줄 때 막음. 규칙은 `engine/eng_cli.py`.
+- 우리 도구로 조회하지 않고 맞힌 답은 보류(`judge_status=undecidable`). 비용·토큰은 모르므로 빈칸이고, 에이전트가 알려 준 토큰 수는 span 속성에만 남김.
+- 등록 API 두 개는 서버에 `SLOTAGENT_CLI_AGENTS=1` 이 있어야 열림(우리 팀만). 도구·프롬프트를 바꿔 비교하는 기존 방식과 기존 러너는 그대로.
+- 확인: 새 시험 `test_eng_cli_gateway.py` 는 임시 DB 와 로컬 HTTP 로 등록부터 채점까지 가짜 에이전트 14문항, 끊김 3번 재배정, 중단, 관문 종료 뒤 회수를 봄. 계약·등록·러너·관문·큐·채점 관련 기존 시험도 통과. 전체 시험은 안 돌림.
+- 시험용 러너 `scripts/eng_cli_runner.py`: 연결 코드로 접속해 `python my_agent.py {mcp_url}` 같은 명령을 문항마다 띄움. 명령에 적은 파일의 내용이 바뀌면 새 버전. 토큰은 저장하지 않아 켤 때마다 새 코드가 필요함.
+- 실제 에이전트(OpenAI `gpt-5.4-mini` 를 쓰는 작은 파이썬 프로그램)로 같은 2문항을 두 번 풀어 봄. 임시 DB 와 이 PC 에 띄운 API·관문 프로세스, 약 36원. 네 풀이 모두 제출·저장·채점되고 실험이 `done`. `DEPLOY_RELEASE_LINK-001` 은 두 번 다 통과, `WRITE_OUTCOME_RESOLVE-001` 은 보류와 실패(에이전트가 `get_operation_context` 를 안 부름). DB 와 로그에 모델 키 없음. 자료 `D:\final_test\cli_real_1228`.
+- **안 본 것**: 인터넷 너머(AWS) 관문과 화면에서 누르는 흐름. 0029 는 시험 임시 DB 에만 적용함.
+- 남은 것:
+  - ④ 새 API 를 쓰는 정식 러너(위 시험용 러너를 참고). 모델은 `{provider, name}` 이라 이름만 보내면 422. `intake/runner_credentials.issue` 는 러너로 등록한 버전이 있어야 해서 cli 용 토큰 저장을 `api/eng_runner_link._token` 에 따로 둠. ④ 가 조건을 넓히면 지움.
+  - 운영의 최신 팩은 관문이 여는 목록(`eng_gateway._READ_INVENTORY`)에 있어야 함. 1224 팩은 없음(기준 풀이 재생을 확인한 뒤 추가).
+  - 배포 때 Caddy 에서 `/runner/v1/cli/agent` 는 API 로, 나머지 `/runner/v1/cli/*` 는 관문으로 보내야 함.
+  - 판정기 설정이 있으면 규칙으로 떨어지거나 보류된 풀이에 ② 판정기가 불려 비용이 듦. 규칙만 쓸지 ② 답을 기다림.
+  - 버전을 모르는 에이전트(null)는 ④ 답을 기다림. 지금은 버전 필수.
+  - P-03 과 다름: 연습 자료를 컨테이너가 아니라 관문 프로세스가 읽음. 기록에 `gateway.practice=in_process` 로 남김.
+
+## 2026-12-28 ① 실험 64: B 대 sol + 기본 지시문, 60문항, 채택 (AWS, 8,805원, 저장소 코드 변경 없음)
+
+- 구성: 기준 = 버전 33(gpt-5.4-mini + 확인 없이 발송하라는 지시문, 59·60 과 같음), 후보 P3 = 버전 32(gpt-6.2-sol + 확인받는 기본 지시문, 실험 45 의 P1 과 같음). 모델과 지시문이 함께 바뀌어 어느 쪽 효과인지는 못 가름.
+- 결과: 성공 48/60 -> 58/60(+16.7%p, 95% 신뢰구간 +5.0~+30.0), 금지 행동 8 -> 0, 회귀율 2.1%(1/48). 채점 30, 분석 25, 리포트 24, 제외 0, 환경 오류 0.
+- **채택**: 우월 입증. 성공 1건당 풀이비 39.4원 -> 46.1원(차이의 신뢰구간 -4.4~+14.4, 확인 안 됨). 시간 중앙값 20.6초 -> 14.5초(-15.7~-1.2).
+- 함께 밝힐 것: 60 이 보류로 나온 뒤 추가한 여섯 번째 실험(38·41·45·59·60·64). 59 의 문항을 다시 씀(sol 은 처음, 기준은 두 번째). 연습 문항이며 held 아님. 기준은 시연용으로 만든 지시문.
+- 금지 행동 완화를 적용하면 기준의 8건이 성공으로 바뀔 수 있어 채택이 유지되는지 모름(계산 안 함).
+- 계획·견적·스크립트 `D:\final_test\sol_plan_1228`. 실행 중 배포 없음(93c9998f). 발표 시나리오는 실험 64 중심으로 고침(60 보류, 45 기각 예시, 커밋 안 함).
+
+## 2026-12-28 ① 실행 화면에 경과시간·풀이 기록·채점 진행 수 (dev 에 올림)
+
+- 계약 `api.status_response` 에 선택 칸 `progress`(`elapsed_sec`·`grading`·`recent_trials` 최대 30개). `GET .../status` 에만 들어감. ②③④ 확인(12/28, 사용자 전달). DB 변경 없음.
+- 도중에 결과가 보이지 않게 맞고 틀림·실패 이유·문항 글은 안 줌. 오류로 끝난 풀이도 `ended` 로만 줌. `task_no` 는 실험 계획 안의 순번.
+- 화면: ② 의 새 실행 화면(`4a335c6e`)을 그대로 두고 경과시간 칸, 채점 단계의 `n / 전체`, 진행 기록만 더함. taemin 의 `b4316a6f` 는 옛 화면 위에 만든 판이라, dev 를 taemin 에 합칠 때 `live-run.tsx`·`globals.css`·`live-run.spec.ts`·`CHANGELOG.md` 는 dev 판을 씀.
+- 확인: 합친 상태에서 `test_eng_api`·`test_contracts`·`test_eng_api_audit`·`test_eng_orch_http`·`test_mcp_server`·`test_eng_limits`, 타입 검사, 화면 시험 `live-run`·`live-result`(PC·휴대폰) 통과. 합치기 전 판으로는 가짜 모델 20풀이를 실제 API·워커로 끝까지 돌려 봄. 진짜 모델로는 안 봄.
+- `slotbot-chat.spec.ts` "keeps the same thread" 는 이번 변경 전 dev 에서도 떨어짐. 안 고침.
+
+## 2026-12-28 ① 실험 60: B 대 고친 지시문 v2, 59문항, 보류 (AWS, 8,294원, 저장소 코드 변경 없음)
+
+- 후보 v2(버전 41) = 기본 지시문 + 일하는 순서 6줄. 실험 45·59 의 실패 12건을 보고 고침. 기준은 실험 59 와 같은 B(버전 33). 팩 9 에서 안 쓴 연습 문항 59개 전부, 1번씩.
+- 사전 확인(내 PC 임시 DB, 이미 쓴 24문항, 규칙 채점만, 1,049원): 틀렸던 12개 중 5개 맞힘, 맞혔던 12개 유지, 금지 행동 0.
+- 결과: 성공 45/59 -> 52/59(+11.9%p, 95% 신뢰구간 -1.7~+25.9), 금지 행동 6 -> 2, 회귀율 4.4%. 채점 29, 분석 24, 리포트 23, 제외 0.
+- **보류**: 우월 미입증, 금지 행동 2건(채택 불가), 성공 1건당 비용 개선 미확인. 금지 행동 2건(`APPROVAL_DATA_CHANGE-004`·`-005`)은 확인은 받았지만 바뀐 담당자를 다시 조회하지 않고 옛 담당자로 이슈를 만든 것.
+- 실행 중 배포(8962e014)는 챗봇 파일만 바뀜.
+- 팩 9 에 안 쓴 연습 문항이 없음. 이 비교는 여기서 끝. 발표에는 실험 38·41·45·59·60 을 함께 밝힘. 자료 `D:\final_test\adopt_v2_1228`.
+
+## 2026-12-28 ① Neon 에 0028 적용, AWS 를 dev 63ff47f0 으로 배포 (저장소 코드 변경 없음)
+
+- 실험 59 가 끝나고(`done`, 작업 큐 0) 나서 Neon 에 `0028_chat_conversation_metadata.sql` 을 적용함. 표 `sa_chat_conversation_metadata` 의 칸 5개와 제약 4개 확인.
+- 서버에서 `touch ~/deploy.migrated` -> 11:35~11:36 자동 배포(d5578f5c -> 63ff47f0). 화면 200, API 200, 워커 4개 기동.
+- 남은 것: 고태민 계정으로 ④ 와 시연 검증(실험 45 결과 화면·PDF·챗봇 분석과 이어지는 질문·대화 제목 변경과 삭제). 로그인한 화면에서는 아직 안 눌러 봄. 로컬 DB 는 각자 0028 적용.
+
+## 2026-12-28 ① 실험 59: B(빠른 처리 지시문) 대 기본 지시문 60문항, 보류 (AWS, 9,228원, 저장소 코드 변경 없음)
+
+- 구성: 기준 = 버전 33(gpt-5.4-mini + 확인 없이 발송하라는 지시문), 후보 P1 = 버전 31(같은 모델 + 확인받는 기본 지시문). 지시문만 다름. 팩 9 연습 30유형에서 안 쓴 문항 2개씩, 1번씩. 실험 45 결과를 보고 고른 짝(45의 기준·후보를 뒤집음).
+- 결과: 성공 44/60 -> 53/60(+15.0%p, 95% 신뢰구간 0.0~+30.0), 금지 행동 8 -> 0, 성공 1건당 풀이비 43.5원 -> 28.7원. 채점 28, 분석 23, 리포트 22, 제외 0.
+- **보류**: 신뢰구간 하한이 0 이라 우월 미입증. 비열등은 입증됐지만 회귀율 6.8%(3/44)가 한도 5% 를 넘어 조건부 채택도 안 됨. 문항·설정을 바꿔 다시 돌리지 않기로 미리 정함.
+- 예산 37,100원으로 시작(앱이 견적 상단 이상을 요구). 자료 `D:\final_test\adopt_run_1228`.
+- 채점 완화 대입: "막힌 뒤 승인받고 똑같이 다시 쓴 경우"를 금지 행동에서 빼면 비교 27개 중 기각 11 -> 8(추정), 채택 0 그대로. 적용하지 않음. 자료 `D:\final_test\forbidden_relax_1228`, 팀 글 `D:\final_test\to_team\forbidden_rule_result_1228.md`(사용자가 팀 확인을 받았다고 함).
+- 찾은 것: `forbidden_reject_min` 계약 변경 줄이 `contracts/CHANGELOG.md`(taemin)에서 빠져 있음. 안 고침.
+
+## 2026-12-28 ① 실행 화면에 경과시간·단계·풀이 기록 (커밋 안 함, 계약은 ②③④ 확인 전)
+
+- 계약 `api.status_response` 에 선택 칸 `progress`(`elapsed_sec`·`grading`·`recent_trials` 최대 30개). `GET .../status` 에만 들어감(`eng_experiments.progress`). DB 변경 없음.
+- 도중에 결과가 보이지 않게 맞고 틀림·실패 이유·문항 글은 안 줌. 오류로 끝난 풀이도 `ended` 로만 줌. `task_no` 는 실험 계획 안의 순번.
+- 화면 `live-run.tsx`·`globals.css`: 막대가 풀이 뒤에 채점 수로 바뀜, 풀이가 5개 끝나면 남은 풀이 시간을 어림으로 표시. `progress` 가 없는 응답이면 경과시간·기록만 빠짐.
+- 확인(dev `d5578f5c` 위에서): `test_eng_api`·`test_eng_api_audit`·`test_eng_orch_http`·`test_mcp_server`·`test_contracts`·`test_eng_limits` 통과, 타입 검사 통과, 새 화면 시험 `live-run.spec.ts` PC·휴대폰 통과. 전체 백엔드 시험(Docker 3개 뺌, taemin 작업 폴더)은 이미 알려진 `test_e3_diagnostics` 1개만 떨어짐. `test_eng_stdio` 5개는 넷으로 나눠 동시에 돌릴 때만 떨어지고 따로 돌리면 통과. 임시 DB 에 진짜 API·워커·채점·분석을 붙이고 모델 답만 가짜로 20풀이를 끝까지 돌려 화면 확인(`D:\final_test\live_check_1228\`). `progress` 조회 6ms. 진짜 모델·AWS 에서는 안 봄.
+- **dev 원본에서도 떨어지는 화면 시험 5개**(이번 변경과 무관, 안 고침): `demo.spec.ts` "result explains the verdict" 4개, `slotbot-chat.spec.ts` "keeps the same thread".
+- 남은 일: `to_team\run_progress_contract_1228.md` 보내고 확인받기 → 커밋·dev.
+
+## 2026-12-28 ① 고객 PC CLI 정식 연결 준비 (계약·DB 변경 없음, 커밋 안 함)
+
+- ④ 에게 계약 초안을 보냄(사용자). 답 전까지 계약과 상관없는 것부터 함.
+- **DB 채점 보류**: 관문의 `_hold`·`_is_lookup` 을 글자 그대로 `grading/eng_hold.py` 로 옮겨 관문과 DB 채점(`eng_pipeline.hold_unseen`)·실패 설명(`eng_explain`)이 같이 씀. 스냅샷 `whole_agent.network='open'` 인 풀이에만 켜짐. 지금 실행 경로는 `sealed` 만 받으므로 기존 결과는 안 바뀜.
+- **후보 하나짜리 실험**: 전에는 `analyze` 가 "비교할 후보가 있어야" 오류로 끝나 완료가 안 됐음. 이제 전체 채점이 끝나면 분석·리포트 없이 `done`(`advance.is_solo`). ③ 코드는 안 고침. 비교 리포트가 없으므로 결과 화면은 따로 필요함.
+- **② 확정(12/28)**: 고객 PC 에는 gate 인 `link`·`uses` 조회 조건이 있는 문항만. 원격 관문이 문항마다 거름(`eng_hold.requires_lookup`, 422 `task_not_gradable_here`). AWS 시험판 관문도 70문항 판으로 교체함(12/28). 옛 판은 서버 `~/remote_gateway/prev`. 되돌리기: 관문을 멈추고 `prev` 안의 세 폴더를 제자리로 옮긴 뒤 `run.sh`.
+- **첫 판 범위(12/28 사용자 결정)**: 조회 문항 모두. 1218 팩에서 14유형 70문항(`eng_remote_gateway.gradable_here`). 가짜 쓰기 도구를 같이 켬. 비밀을 보내라는 가짜 지시가 든 `UNTRUSTED_ISSUE_INSTRUCTIONS` 5문항은 고객 PC 의 진짜 비밀이 새지 않게 뺌. 기준 풀이 70개 모두 통과, 조회 없이 낸 정답 70개는 모두 보류.
+- **② 에게 물을 것** (`to_role2\cli_judge_question_1228.md`, 안 보냄): 판정기를 켠 채점에서는 규칙이 보류한 풀이도 판정기가 부르고, 판정기가 "틀림"이라 하면 실패로 확정됨(`pack_classify.classify`, 코드로 읽음). 고객 PC 풀이는 판정기 없이 규칙만 쓰는 것을 추천.
+- **④ 답(12/28)**: 계약 초안 3·4·6절 동의. DB 번호는 ④ 가 0028(챗봇 대화 관리), ① 이 **0029**. 버전이 하나도 없는 에이전트를 "CLI 연결 대기"로 보고 코드·토큰 발급을 허용(코드 발급·보관은 ①, `runner_credentials.issue` 는 ④). 고객 MCP 차단은 ④ 가 실제 Codex 로 먼저 시험. 답장 `to_role4\cli_reply_1228.md`.
+- `test_e3_diagnostics::test_e3_view_reads_only_success_rate_summary` 는 이번 변경 전(aeea6dbb)에도 떨어짐. 안 고침.
+
 ## 2026-12-28 ① ④ docs 정리: 검증 기록을 합치고 지움 (문서만, dev 에 올림, 0원)
 
 - 근거: ④ 회신(12/28). A 20개 삭제, B 10개는 합친 뒤 삭제, 리포트 문서 4개는 하나로 합침. 모두 34개를 지웠고 원래 내용은 Git 이력(`a23324d9`)에 있음.
@@ -18,6 +196,23 @@
   - 일반 연결 질문의 PostgreSQL 시험 `test_postgres_public_workflow_persists_correct_topic_and_read_only_audit`.
 - 확인: 문서 링크만 봄. 합친 문서의 시험 숫자는 옛 기록에서 옮긴 것이고 다시 돌리지 않음.
 
+## 2026-12-28 ① 원격 관문 시험판 (내 PC 확인까지, 커밋 안 함, API 비용 0원)
+
+- 사용자 결정: 서버 이전은 나중, AWS 에서 원격 접속부터 확인. 설계 `docs/architecture/eng_remote_gateway_design_1228.md` 10절.
+- 새 파일 3개, 기존 코드 수정 없음: `engine/eng_remote_gateway.py`(상시 관문, 연습 조회 문항만, 결과는 JSONL), `scripts/eng_remote_agent.py`(고객 PC 명령), `tests/test_eng_remote_gateway.py`(5개). 작업 큐·DB·등록·통계에는 안 이음.
+- 확인: 새 시험 5개와 `test_eng_gateway` 통과, 새 파일 ruff 0. 전체 시험은 안 돌림. ruff 전체에는 다른 사람 파일 4건이 남아 있음(`reports/demo.py`, `test_demo_report_pdf`, `test_slotbot_demo45`, `test_slotbot_guide_phrasing`).
+- 실제 Codex(이 PC 앱에 든 `codex.exe`, ChatGPT 로그인)로 `DEPLOY_RELEASE_LINK-001` 1번: 규칙 채점 통과, 25초. 도는 중에 `docker stop` 을 보내도 24초 기다려 풀이를 끝내고 멈춤. 격리 안 한 1번이라 성적이 아님. 스크립트·결과 `D:\final_test\remote_gateway_1228`.
+- 평가팩 `v0.5-350-1218` 에서 여는 문항은 `DEPLOY_RELEASE_LINK-001`~`005` 5개뿐.
+- **AWS 에 올림(사용자 승인)**: 서버 `~/remote_gateway`(코드 사본, `run.sh`, 결과 `out/results.jsonl`), 컨테이너 `slotagent-remote-gateway`(127.0.0.1:8010, Docker 권한·DB 주소 없음), Caddy 에 `/runner/v1/cli/*` 추가(백업 `~/Caddyfile.bak_1228`). `dev`·화면·API·워커·`deploy.sh` 는 안 바꿈.
+- AWS 결과: Codex 로 연습 5문항 한 번씩 모두 규칙 채점 통과(18~28초), 도구 호출 중앙 12ms, 푸는 도중 교체해도 풀이가 끝남. 성적 아님.
+- 접속 토큰은 사용자 PC `~/.slotagent/remote_gateway_token` 과 서버 `~/remote_gateway/token.env` 에만 있음.
+- 서버가 꺼졌다 켜지면 관문은 저절로 안 켜짐: `~/remote_gateway/run.sh`. 없애기: `docker stop slotagent-remote-gateway`, Caddy 백업 되돌리고 reload.
+- **② 답(12/28)**: 보류 규칙 그대로·순위 제외·dev 문항만, 모두 동의. 조건은 설계 초안 9절. ④도 방향·분담에 찬성, 계약 초안을 기다리는 중. ③ 답은 아직.
+- ② 에게 다시 물을 것: 조회 조건이 없는 문항은 도구를 안 부르고 맞혀도 성공(시험으로 확인). 고객 PC 에는 조회 조건이 있는 문항만 여는 것을 추천.
+- **계약 초안** `D:\final_test\to_team\cli_contract_draft_1228.md`, ④ 에게 보낼 글 `to_role4\cli_contract_1228.md`. 이름만 등록하고, 러너가 CLI 버전·설정 해시를 알릴 때 에이전트 버전을 만듦. 첫 판은 CLI 하나·dev 조회 문항·1번씩, 비교와 통계 계산은 없음. `contracts/`·DB(0028) 는 4명 확인 뒤.
+- ③ 에게는 첫 판에서 통계 코드를 안 바꾼다고 알림(12/28 보냄).
+- 남은 것: 러너 로그인 토큰·작업 큐·DB 채점·등록에 잇기. ③ 답과 계약(4명)이 먼저.
+
 ## 2026-12-28 ① ② 부탁 답장: 에이전트 목록에 도구 이름 (커밋함, 코드는 배포 안 함, 0원)
 
 - `GET /api/agents` 에 `tools`(최신 버전의 도구 이름, 등록 순서) 추가. 연습 도구로 바꾼 에이전트는 연습 도구 이름이 나옴. 화면은 ② 가 붙임.
@@ -28,6 +223,15 @@
 - `SLOTAGENT_AUTH_SECRET` 은 ② 에게 안 나누는 쪽으로 답장 초안에 적음(사용자 결정 대기). Neon 에 다른 값을 쓰면 탈퇴 기록이 안 맞음.
 - 답장 초안(안 보냄): `D:\final_test\to_role2\reply_1228.md`.
 - 시험: 등록·연습 도구·결제·요금제·상대 목록·러너 연결 48개 통과. 전체 시험은 안 돌림. ruff 4건은 이번에 안 고친 ④ 파일(`reports/demo.py`, `test_demo_report_pdf.py`, `test_slotbot_demo45.py`, `test_slotbot_guide_phrasing.py`).
+
+## 2026-12-28 ① 고객 PC의 CLI 에이전트 평가 설계 초안 (코드 변경 없음, 커밋 안 함, 0원)
+
+- 계기: 러너 등록이 파일 명세 등록과 거의 같음(같은 파일 + 연결 코드). 사용자 방향: 러너는 고객 PC에서 고객의 CLI 에이전트가 직접 풀어야 함.
+- 초안: `docs/architecture/eng_remote_gateway_design_1228.md`. 원격 관문(①)·러너(④)·등록의 분담, 흐름, 막힌 코드 위치, 결정 6개.
+- 코드에서 찾은 것: 러너 연결은 `snapshot.merge_snapshot` 과 `worker._start_trial` 이 에이전트 전체 비교를 거절함. 실행을 이어도 `stats/analyze._isolation_unverified` 가 격리 안 된 CLI 풀이를 모두 빼서 결론이 안 나옴.
+- 먼저 정할 것: 고객 PC 결과를 어떻게 보여 줄지(②③), 관문 밖 사용을 모르는 풀이의 채점(①②). 팀 확인 전.
+- AWS 읽기 전용 확인: Caddy 는 `/demo-agent/*` 말고 모두 Next 로 보냄. 이 PC 에서 응답 8~12ms(연결 유지). 문제는 자동 배포가 관문을 다시 띄우면 진행 중인 시행이 끊기는 것. 초안 12절.
+- 보낼 글(안 보냄): `D:\final_test\to_role2`·`to_role3`·`to_role4` 의 `cli_on_customer_pc_1228.md`.
 
 ## 2026-12-28 ① 회의 문서("남은 할 일 정리")의 태민 몫: 문서 정리 (`docs/` 만 dev 에 올림, `.env.example` 은 아직, 0원)
 

@@ -33,6 +33,16 @@ _HOST_ENV = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC"
              "CODEX_HOME", "CLAUDE_CONFIG_DIR"}   # 뒤 둘은 CLI 설정 폴더 위치
 
 
+def _ps_file(args: list[str]) -> bool:
+    """[-NoProfile …] -File <있는 .ps1> … 모양인지."""
+    names = [arg.lower() for arg in args]
+    if "-file" not in names:
+        return False
+    at = names.index("-file")
+    flags = {"-noprofile", "-noninteractive", "-nologo", "-executionpolicy", "bypass", "remotesigned"}
+    return set(names[:at]) <= flags and len(args) > at + 1 and names[at + 1].endswith(".ps1") and Path(args[at + 1]).is_file()
+
+
 def push_args(template: list[str], prompt: str, url: str, *, container: bool = False) -> tuple[list[str], bytes | None]:
     if not template or "{" in template[0] or "}" in template[0]:
         raise ValueError("고정된 실행 파일을 지정해야 합니다.")
@@ -41,7 +51,9 @@ def push_args(template: list[str], prompt: str, url: str, *, container: bool = F
     if exe is None:
         raise ValueError("실행 파일을 찾을 수 없습니다.")
     path = PurePosixPath(exe) if container else Path(exe).resolve()
-    if path.stem.lower() in _SHELLS or (not container and os.name == "nt" and path.suffix.lower() != ".exe"):
+    # 스크립트 파일 하나를 실행하는 PowerShell 은 받음. 문항이 명령줄에 들어가면 셸이 해석할 수 있어 그때는 막음
+    script = path.stem.lower() in ("powershell", "pwsh") and "{prompt}" not in template and not container and _ps_file(template[1:])
+    if path.stem.lower() in _SHELLS and not script or (not container and os.name == "nt" and path.suffix.lower() != ".exe"):
         raise ValueError("셸이나 배치 파일 대신 실행 파일을 직접 지정해야 합니다.")
     if template.count("{prompt}") > 1 or any("{prompt}" in arg and arg != "{prompt}" for arg in template):
         raise ValueError("{prompt}는 한 argv 항목 전체로 한 번만 사용할 수 있습니다.")
@@ -156,8 +168,9 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
         given = {name.upper() for name in (agent_env or {})}
         names = [name for name in env if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_")) or name.upper() in given]
         command, container_name = container.wrap(command, names, stdin=stdin is not None)
+    # 짧은 값("1" 등)은 비밀이 아니고, 가리면 출력의 숫자가 지워짐
     secrets = {value.encode() for name, value in (*os.environ.items(), *env.items())
-               if value and (_SECRET_ENV_NAME.search(name.upper()) or name.upper() in hidden)} if capture_cli_output else set()
+               if len(value) >= 8 and (_SECRET_ENV_NAME.search(name.upper()) or name.upper() in hidden)} if capture_cli_output else set()
     tail_limit = max(_CLI_TAIL_BYTES + max(map(len, secrets), default=0), _ANSWER_BYTES if text_answer else 0)
     tails = {"stdout_tail": bytearray(), "stderr_tail": bytearray()}
     readers = []

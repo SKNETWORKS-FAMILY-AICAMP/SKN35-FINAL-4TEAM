@@ -131,6 +131,45 @@ def test_status_follows_run_and_grading(client, experiment):
     assert ok(client.get(url(data["experiment"], "status")))["latest_grading_run_id"] == run_id
 
 
+def test_progress_shows_time_and_counts_but_no_result(client, draft, experiment):
+    assert ok(client.get(url(draft[1], "status")))["progress"] is None
+    conn, data, run_id = prepare(experiment)
+    exp = data["experiment"]
+    before = ok(client.get(url(exp, "status")))["progress"]
+    assert before["grading"] == {"graded": 0, "total": 2} and before["elapsed_sec"] >= 0
+    assert [t["status"] for t in before["recent_trials"]] == ["ended"] * 2
+    assert {t["trial_id"] for t in before["recent_trials"]} == set(data["trials"])
+    plan = conn.execute("SELECT plan->'tasks' FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0]
+    for trial in before["recent_trials"]:
+        # 성공·실패나 실패 이유가 새면 도중에 결과를 보고 멈출 수 있음
+        assert set(trial) == {"trial_id", "label", "task_no", "rep", "run_no", "status", "sec"}
+        task, rep = conn.execute("SELECT task_id, rep FROM sa_trials WHERE trial_id=%s", (trial["trial_id"],)).fetchone()
+        assert (plan[trial["task_no"] - 1]["task_id"], trial["rep"]) == (task, rep + 1)
+    grade(conn, run_id, classify=by_rules)
+    assert ok(client.get(url(exp, "status")))["progress"]["grading"] == {"graded": 2, "total": 2}
+
+
+def test_progress_lists_running_first_and_stops_the_clock(client, experiment):
+    conn, data = experiment
+    exp, (first, second) = data["experiment"], data["trials"][:2]
+    run_trial(conn, first, deps=dependencies())
+    conn.execute("SET session_replication_role = replica")
+    conn.execute("UPDATE sa_trials SET status='running', started_at=now()-interval '40 seconds' WHERE trial_id=%s", (second,))
+    conn.execute("UPDATE sa_experiments SET locked_at=now()-interval '1 hour' WHERE experiment_id=%s", (exp,))
+    conn.execute("UPDATE sa_trials SET finished_at=now()-interval '50 minutes', status='error', run_outcome='timeout', "
+                 "outcome_reason='timeout_wall_clock' WHERE trial_id=%s", (first,))   # 시간 초과도 ended 로만 보임
+    conn.execute("SET session_replication_role = DEFAULT")
+    now = ok(client.get(url(exp, "status")))["progress"]
+    assert [(t["trial_id"], t["status"]) for t in now["recent_trials"]] == [(second, "running"), (first, "ended")]
+    assert 40 <= now["recent_trials"][0]["sec"] < 60 and 3600 <= now["elapsed_sec"] < 3660 and now["grading"] is None
+    conn.execute("SET session_replication_role = replica")
+    conn.execute("UPDATE sa_trials SET status='cancelled' WHERE trial_id=%s", (second,))
+    conn.execute("UPDATE sa_experiments SET status='stopped', stop_reason='user' WHERE experiment_id=%s", (exp,))
+    conn.execute("SET session_replication_role = DEFAULT")
+    after = ok(client.get(url(exp, "status")))["progress"]
+    assert 600 <= after["elapsed_sec"] < 605 and [t["trial_id"] for t in after["recent_trials"]] == [first]
+
+
 def test_env_rerun_counts_last_run_only(client, experiment):
     from slotagent.engine.loop import ToolEnvironmentError
 

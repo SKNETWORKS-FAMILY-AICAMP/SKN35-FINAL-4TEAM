@@ -9,7 +9,7 @@
                                                             ├─ 사용자 멈춤 (POST .../stop) ─▶ stopped (stop_reason='user')
                                                             └─ 작업이 끝내 실패 + 사람이 포기 ─▶ failed (job_failed, abandon_failed_experiment)
     stop_reason 값 목록 = contracts $defs/stop_reason = DB CHECK experiments_stop_reason_known
-    stopped/failed 가 되면 대기(pending) 풀이는 cancelled, 그 풀이의 실행 작업(run_trial·runner_trial)도 cancelled.
+    stopped/failed 가 되면 대기(pending) 풀이는 cancelled, 그 풀이의 실행 작업(run_trial·runner_trial·gateway_trial)도 cancelled.
 
 예산 (FR-RUN-08)
     풀이(source=trial)와 판정기(source=judge) 비용을 같은 예산에서 셈 — cost_ledger 의 그 실험 행 합계.
@@ -197,7 +197,7 @@ def enqueue(conn, payload: dict, priority: int = 0) -> int:
 
 
 def enqueue_trial(conn, trial_id: int, source: str) -> int:
-    """풀이 실행 작업. source = sa_trials.record_source (platform 워커 / runner 러너)."""
+    """풀이 실행 작업. source = sa_trials.record_source (platform 워커 / runner 러너 / gateway 원격 관문)."""
     return enqueue(conn, {"schema_version": 1, "kind": queue.TRIAL_KINDS[source], "trial_id": trial_id})
 
 
@@ -304,8 +304,9 @@ def on_trial_finished(conn, trial_id: int) -> int | None:
     return gr
 
 
-def on_grading_finished(conn, grading_run_id: int) -> int:
-    """채점 실행 행으로 재전달을 직렬화합니다. 기존 작업은 상태와 무관하게 재사용합니다."""
+def on_grading_finished(conn, grading_run_id: int) -> int | None:
+    """채점 실행 행으로 재전달을 직렬화합니다. 기존 작업은 상태와 무관하게 재사용합니다.
+    비교할 후보가 없는 실험은 분석할 차이가 없으므로 채점이 끝나면 완료를 확인하고 None 을 돌려줍니다."""
     with queue.transaction(conn):
         exp_id, upto = conn.execute(
             "SELECT experiment_id, upto_batch_no FROM sa_grading_runs WHERE grading_run_id=%s FOR UPDATE",
@@ -314,6 +315,9 @@ def on_grading_finished(conn, grading_run_id: int) -> int:
         existing = _event_job(conn, "analyze", "grading_run_id", grading_run_id)
         if existing is not None:
             return existing
+        if is_solo(conn, exp_id):
+            on_reports_done(conn, exp_id)
+            return None
         last = _one(conn, "SELECT max(batch_no) FROM sa_trials WHERE experiment_id=%s", exp_id)
         interim = upto is not None and upto < last
         p = {"schema_version": 1, "kind": "analyze", "grading_run_id": grading_run_id, "is_interim": interim}
@@ -383,6 +387,11 @@ def _event_job(conn, kind: str, field: str, event_id: int) -> int | None:
                          ORDER BY job_id LIMIT 1""", kind, field, str(event_id))
 
 
+def is_solo(conn, experiment_id: int) -> bool:
+    """기준 후보 하나만 있는 실험 (비교·분석·비교 리포트 없음)."""
+    return _one(conn, "SELECT count(*) FROM sa_experiment_candidates WHERE experiment_id=%s", experiment_id) == 1
+
+
 def comparison_kind(conn, experiment_id: int) -> str:
     rows = conn.execute(
         """SELECT ec.label, c.component_kind, c.spec_hash
@@ -432,6 +441,7 @@ def completion_blockers(conn, experiment_id: int) -> list[str]:
     trials_cancelled   멈추지 않은 실험에 취소된 풀이가 있음
     analysis_missing   전체를 채점한 최종 분석이 없음 (일부만 채점한 이른 분석은 세지 않음)
     reports_missing    E3 이외 실험의 최종 리포트가 없음
+    grading_missing    후보가 하나뿐인 실험(분석·리포트 없음)에 전체를 채점한 실행이 없음
     """
     blockers = []
     unfinished, cancelled = conn.execute(
@@ -444,10 +454,24 @@ def completion_blockers(conn, experiment_id: int) -> list[str]:
     if cancelled:
         blockers.append("trials_cancelled")
     if not complete_analysis_ids(conn, experiment_id):
-        blockers.append("analysis_missing")
+        if not is_solo(conn, experiment_id):
+            blockers.append("analysis_missing")
+        elif conn.execute(f"SELECT 1 FROM sa_grading_runs g WHERE g.experiment_id=%(e)s AND {_FULL_GRADING} LIMIT 1",
+                          {"e": experiment_id}).fetchone() is None:
+            blockers.append("grading_missing")
     elif comparison_kind(conn, experiment_id) != "e3" and final_analysis_id(conn, experiment_id) is None:
         blockers.append("reports_missing")
     return blockers
+
+
+# 채점 실행 g 가 실험 %(e)s 의 지금 유효한 풀이를 하나도 빠뜨리지 않고 끝났는지
+_FULL_GRADING = """g.finished_at IS NOT NULL
+                 AND (g.upto_batch_no IS NULL OR g.upto_batch_no >=
+                      (SELECT max(batch_no) FROM sa_trials m WHERE m.experiment_id=%(e)s))
+                 AND NOT EXISTS (
+                   SELECT 1 FROM sa_effective_trials t WHERE t.experiment_id=%(e)s AND t.run_outcome<>'env_error'
+                     AND NOT EXISTS (SELECT 1 FROM sa_trial_grades tg
+                                     WHERE tg.grading_run_id=g.grading_run_id AND tg.trial_id=t.trial_id))"""
 
 
 def complete_analysis_ids(conn, experiment_id: int) -> list[int]:
@@ -455,16 +479,10 @@ def complete_analysis_ids(conn, experiment_id: int) -> list[int]:
     return [
         r[0]
         for r in conn.execute(
-            """SELECT a.analysis_id FROM sa_analyses a JOIN sa_grading_runs g USING (grading_run_id)
-               WHERE a.experiment_id=%s AND NOT a.is_interim AND g.finished_at IS NOT NULL
-                 AND (g.upto_batch_no IS NULL OR g.upto_batch_no >=
-                      (SELECT max(batch_no) FROM sa_trials m WHERE m.experiment_id=a.experiment_id))
-                 AND NOT EXISTS (
-                   SELECT 1 FROM sa_effective_trials t WHERE t.experiment_id=a.experiment_id AND t.run_outcome<>'env_error'
-                     AND NOT EXISTS (SELECT 1 FROM sa_trial_grades tg
-                                     WHERE tg.grading_run_id=g.grading_run_id AND tg.trial_id=t.trial_id))
+            f"""SELECT a.analysis_id FROM sa_analyses a JOIN sa_grading_runs g USING (grading_run_id)
+               WHERE a.experiment_id=%(e)s AND NOT a.is_interim AND {_FULL_GRADING}
                ORDER BY a.analysis_id""",
-            (experiment_id,),
+            {"e": experiment_id},
         )
     ]
 
@@ -509,7 +527,7 @@ def on_reports_done(conn, experiment_id: int) -> list[str]:
 # payload 는 글자로 견줍니다. 숫자로 바꾸면 다른 실험의 잘못된 payload 하나가 전체를 막습니다.
 _LATEST_JOBS = """
 WITH events(kind, event) AS (
-    SELECT CASE record_source WHEN 'runner' THEN 'runner_trial' ELSE 'run_trial' END, trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
+    SELECT CASE record_source WHEN 'runner' THEN 'runner_trial' WHEN 'gateway' THEN 'gateway_trial' ELSE 'run_trial' END, trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
     UNION ALL
     SELECT 'grade', grading_run_id::text FROM sa_grading_runs WHERE experiment_id=%(e)s AND finished_at IS NULL
     UNION ALL
@@ -521,15 +539,15 @@ WITH events(kind, event) AS (
              AND r.experiment_id=%(e)s AND r.kind=ANY(%(kinds)s)) < cardinality(%(kinds)s)
 ), latest AS (
     SELECT DISTINCT ON (kind, event) j.job_id, j.kind, j.event, j.status, j.attempts, j.last_error FROM (
-        SELECT job_id, kind, status, attempts, last_error, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id'
+        SELECT job_id, kind, status, attempts, last_error, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id' WHEN 'gateway_trial' THEN 'trial_id'
                  WHEN 'report' THEN 'analysis_id' ELSE 'grading_run_id' END) AS event
-        FROM sa_jobs WHERE kind IN ('run_trial','runner_trial','grade','analyze','report')) j
+        FROM sa_jobs WHERE kind IN ('run_trial','runner_trial','gateway_trial','grade','analyze','report')) j
     JOIN events USING (kind, event) ORDER BY kind, event, j.job_id DESC
 )
 """
 _LAST_FAILED_JOB = _LATEST_JOBS + "SELECT 1 FROM latest WHERE status='failed' LIMIT 1"
 _FAILED_JOBS = _LATEST_JOBS + "SELECT job_id, kind, event, attempts, last_error FROM latest WHERE status='failed' ORDER BY job_id"
-RESUMABLE_KINDS = ("run_trial", "runner_trial", "grade", "analyze")
+RESUMABLE_KINDS = (*queue.TRIAL_KINDS.values(), "grade", "analyze")
 
 
 _ERROR_NAME = re.compile(r"[A-Za-z0-9_.:-]{1,80}")
@@ -545,7 +563,7 @@ def failed_jobs(conn, experiment_id: int) -> list[dict]:
     out = []
     for job, kind, event, attempts, error in rows:
         resumable = kind in RESUMABLE_KINDS and not (
-            kind in ("run_trial", "runner_trial") and attempts >= TRIAL_JOB_MAX_ATTEMPTS and error not in JOB_FAILURE_REASONS)
+            kind in queue.TRIAL_KINDS.values() and attempts >= TRIAL_JOB_MAX_ATTEMPTS and error not in JOB_FAILURE_REASONS)
         out.append({"job_id": job, "kind": kind, "ref_id": int(event), "attempts": attempts,
                     "last_error": error if error is None or _ERROR_NAME.fullmatch(error) else "unclassified",
                     "resumable": resumable})

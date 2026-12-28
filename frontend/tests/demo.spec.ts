@@ -644,7 +644,7 @@ test("method screen explains test scope and the format guide converts JSON and Y
   await dialog.getByRole("button", { name: "JSON", exact: true }).click();
   await expect(dialog.getByLabel("설정 파일로 등록 JSON 예시")).toContainText('"connection_type": "spec_upload"');
   await dialog.getByRole("button", { name: "Runner로 연결" }).click();
-  await expect(dialog.getByLabel("내 PC에서 실행해 연결 (Runner) JSON 예시")).toContainText('"connection_type": "runner"');
+  await expect(dialog.getByLabel("러너로 설정 파일 실행 (Runner) JSON 예시")).toContainText('"connection_type": "runner"');
 
   // 형식이 틀린 내용은 어디가 다른지 알려 준다
   const input = dialog.getByLabel("바꿀 설정 (JSON 또는 YAML)");

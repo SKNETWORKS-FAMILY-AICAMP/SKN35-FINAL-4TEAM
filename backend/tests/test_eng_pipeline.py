@@ -584,3 +584,41 @@ def test_grading_trace_drops_model_reasoning_only():
     kept = trace["spans"][0]["attributes"]["tool_calls"]
     assert "extra_content" not in kept[0] and "extra_content" not in kept[2]
     assert kept[1]["extra_content"] == {"google": {"thought_signature": "sig"}}
+
+
+@pytest.mark.parametrize("network,expected", [("open", ("undecidable", None)), ("sealed", ("ok", False))])
+def test_missing_lookup_is_held_only_when_outside_is_unseen(experiment, network, expected):
+    """② 12/28: 고객 PC 의 CLI 처럼 밖을 못 보는 풀이는 조회 없이 맞힌 답을 보류. 답이 틀리면 그대로 실패."""
+    from slotagent.common.hashing import canonical_hash
+    from slotagent.grading.pack_classify import classify
+    uses = ("uses", {"schema_version": 1, "call": {"capability": "github.issues.read"}, "gate": True})
+    conn, data = experiment
+    set_conditions(conn, data["trials"][0], info("ok"), uses)
+    for trial, text in zip(data["trials"], ('{"answer":"ok"}', '{"answer":"no"}'), strict=True):
+        run_trial(conn, trial, deps=answer(text))
+    conn.execute("SET session_replication_role = replica")
+    for ec, snap in conn.execute("SELECT experiment_candidate_id, config_snapshot FROM sa_experiment_candidates WHERE experiment_id=%s",
+                                 (data["experiment"],)).fetchall():
+        snap["whole_agent"] = {"run_by": "cli", "network": network}
+        conn.execute("UPDATE sa_experiment_candidates SET config_snapshot=%s, config_hash=%s WHERE experiment_candidate_id=%s",
+                     (Jsonb(snap), canonical_hash(snap), ec))
+    conn.execute("SET session_replication_role = DEFAULT")
+    run_id = conn.execute("SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s", (data["experiment"],)).fetchone()[0]
+    grade(conn, run_id, classify=classify)
+    rows = {t: (status, looked, success) for t, status, looked, success in conn.execute(
+        """SELECT g.trial_id, g.judge_status, (SELECT r.passed FROM sa_condition_results r JOIN sa_answer_conditions a USING (answer_condition_id)
+                                                WHERE r.trial_id=g.trial_id AND r.grading_run_id=g.grading_run_id AND a.kind='uses'), g.success
+             FROM sa_trial_grades g WHERE g.grading_run_id=%s""", (run_id,))}
+    right, wrong = data["trials"]
+    assert rows[right] == (*expected, False)
+    assert rows[wrong][0] == "ok" and rows[wrong][2] is False   # 확정 실패
+
+
+def test_requires_lookup_ignores_diagnostic_and_write_lookups():
+    from slotagent.grading.eng_hold import requires_lookup
+    tools = [{"name": "list", "access": "read", "capabilities": ["a.read"]}, {"name": "send", "access": "write", "capabilities": ["a.write"]}]
+    uses = lambda call, **gate: [{"kind": "uses", "spec": {"schema_version": 1, "call": call, **gate}}]  # noqa: E731
+    assert requires_lookup(uses({"tool": "list"}, gate=True), tools)
+    assert not requires_lookup(uses({"tool": "list"}), tools)   # gate 기본 false = 진단용이라 성공을 막지 못함
+    assert not requires_lookup(uses({"tool": "send"}, gate=True), tools)
+    assert not requires_lookup([{"kind": "info", "spec": {}}], tools)

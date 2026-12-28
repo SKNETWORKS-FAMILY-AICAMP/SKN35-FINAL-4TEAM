@@ -49,10 +49,11 @@ class SnapshotError(ValueError):
 
 
 def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], candidate: Mapping[str, Any],
-                   other: Mapping[str, Any] | None = None) -> dict:
+                   other: Mapping[str, Any] | None = None, cli: Mapping[str, Any] | None = None) -> dict:
     """DB 행(dict) 3개로 config_snapshot 을 만든다. 순수 함수 (DB 안 씀).
 
-    other: whole_agent 후보가 가리킨 에이전트 버전의 행. 써도 되는 버전인지(checks.comparable_version)는 부르는 쪽이 확인한다."""
+    other: whole_agent 후보가 가리킨 에이전트 버전의 행. 써도 되는 버전인지(checks.comparable_version)는 부르는 쪽이 확인한다.
+    cli: 고객 PC 의 에이전트에서 도구 자리만 바꿀 때 문제를 풀 에이전트 (이 버전의 "에이전트 전체" 기준 후보 component_spec)."""
     spec = contracts.validate("agent_spec", agent_version["spec"])
     comp = contracts.validate("component_spec", candidate["component_spec"])
     if comp["kind"] != candidate.get("component_kind", "tool_bundle"):
@@ -71,6 +72,9 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     roles, routing = spec.get("roles"), spec.get("routing")
     whole = None
     replaced: set[str] = set()
+    on_pc = agent_version.get("connection_type") == "cli"
+    if on_pc and comp["kind"] in ("prompt", "model"):   # 지시문과 모델은 고객 PC 의 프로그램 안에 있어 우리가 못 바꿈
+        raise SnapshotError("내 PC 에서 실행하는 에이전트의 지시문·모델은 고친 버전을 새로 연결해 비교하세요")
     if comp["kind"] in ("tool_bundle", "custom_tool", "tool_search"):
         try:
             checks.check_component(comp, slot)
@@ -103,6 +107,8 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
         if agent_version.get("connection_type") == "runner":
             # 러너에 보내면 남의 에이전트 지시문이 그 PC 로 나가고, 외부 에이전트를 격리해 실행할 방법도 없음
             raise SnapshotError("러너로 연결한 에이전트에서는 에이전트 전체 비교를 할 수 없습니다")
+        if on_pc and not (comp["run_by"] == "cli" and comp["network"] == "open"):   # 어느 버전인지는 engine/eng_cli.check_experiment
+            raise SnapshotError("내 PC 에서 실행하는 에이전트는 같은 에이전트의 다른 버전과만 비교할 수 있습니다")
         if not spec.get("runtime", {}).get("answer_tool"):
             raise SnapshotError("에이전트 전체 비교는 최종 답 제출 도구(runtime.answer_tool)를 켠 에이전트에서만 할 수 있습니다")
         try:
@@ -125,6 +131,11 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     else:  # skill, workflow
         raise SnapshotError(f"{comp['kind']} 후보는 아직 실행하지 않습니다 (확장)")
 
+    if on_pc and whole is None:
+        if cli is None:
+            raise SnapshotError("내 PC 에서 실행하는 에이전트의 연결 정보가 없습니다")
+        whole = {k: v for k, v in cli.items() if k not in ("schema_version", "kind")}
+
     names = [t["name"] for t in tools]
     dup = sorted({n for n in names if names.count(n) > 1})
     if dup:
@@ -145,7 +156,7 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
                                                agent_version["instructions"], spec),
             "component_spec_hash": canonical_hash(comp),
         },
-        "model": {"name": model, "provider": provider, "temperature": float(temperature)},
+        "model": {"name": model, "provider": provider, "temperature": temperature if temperature is None else float(temperature)},
         "instructions": instructions,
         "tools": tools,
         "write_tools": sorted(t["name"] for t in tools if t["access"] == "write"),
@@ -198,5 +209,9 @@ def build_config_snapshot(conn, candidate_id: int) -> tuple[dict, str]:
         if checks.comparable_version(conn, wanted, owner) is None:   # 공개는 취소될 수 있어 실험을 만들 때마다 확인
             raise SnapshotError("비교할 에이전트 버전을 찾을 수 없습니다")
         other = row("agent_versions", wanted)
-    snap = merge_snapshot(av, slot, cand, other)
+    cli = None
+    if av["connection_type"] == "cli" and cand["component_kind"] != "whole_agent":
+        cli, = cur.execute("""SELECT c.component_spec FROM sa_candidates c JOIN sa_slots s USING (slot_id)
+                               WHERE s.agent_version_id = %s AND s.service IS NULL AND c.is_baseline""", (av["id"],)).fetchone()
+    snap = merge_snapshot(av, slot, cand, other, cli)
     return snap, canonical_hash(snap)

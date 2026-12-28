@@ -22,7 +22,7 @@ const examples: Record<SpecGuideKind, { label: string; path: string; connection:
     ],
   },
   runner: {
-    label: "내 PC에서 실행해 연결 (Runner)",
+    label: "러너로 설정 파일 실행 (Runner)",
     path: "/examples/runner-spec.yaml",
     connection: "runner",
     fields: [
