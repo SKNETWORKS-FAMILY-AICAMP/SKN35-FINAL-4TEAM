@@ -3,6 +3,7 @@ import spec from "../public/examples/agent-spec.json";
 import runnerSpec from "../public/examples/runner-spec.json";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { VERDICT_DESCRIPTION } from "../src/features/slotagent/result-presentation";
 
 // 로그인을 켜지 않은 서버의 체험 흐름을 봅니다. 로그인 전 홈에는 작업 메뉴가 없습니다 (login.spec.ts).
 test.beforeEach(async ({ page }) => {
@@ -349,6 +350,7 @@ for (const c of [
     await page.getByRole("button", { name: "기다리지 않고 결과 보기" }).click();
     await expect(page.getByRole("heading", { name: c.verdict, exact: true })).toBeVisible();
     const card = page.locator(".result-verdict");
+    await expect(card.locator(".result-reason")).toHaveText(VERDICT_DESCRIPTION[c.verdict === "판단 보류" ? "hold" : "conditional"]);
     await expect(card).toContainText(`고른 기준: ${c.criterion}`);
     // 신뢰구간 그림과 판정 근거 문장은 판정 카드 아래 "통계적 판정 근거" 칸에 있다 (16afc3a5)
     const analysis = page.locator(".single-result-analysis");
