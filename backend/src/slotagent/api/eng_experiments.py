@@ -37,6 +37,7 @@ router = APIRouter(prefix="/api/experiments")
 ExperimentId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 JobId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 STATES = ("pending", "running", "finished", "error", "cancelled")
+RECENT_TRIALS = 30  # 진행 화면이 2초마다 받는 최근 풀이 수
 
 
 def _check_owner(conn, experiment_id: int) -> int:
@@ -95,6 +96,45 @@ def status(conn, experiment_id: int) -> dict:
         },
         part="status_response",
     )
+
+
+def progress(conn, experiment_id: int) -> dict | None:
+    """진행 화면용 경과시간·채점 수·최근 풀이. 초안이면 None.
+
+    끝나기 전에 결과가 보이지 않게 성공·실패, 실패 이유, 문항 글·이름은 넣지 않습니다.
+    error 에는 후보가 못 푼 것과 시간 초과도 있어 finished 와 나누지 않고 ended 로만 줍니다.
+    """
+    row = conn.execute(
+        """SELECT greatest(0, extract(epoch FROM CASE WHEN e.status IN ('locked','running') THEN now() ELSE coalesce(greatest(
+                    (SELECT max(finished_at) FROM sa_trials t WHERE t.experiment_id=e.experiment_id),
+                    (SELECT max(finished_at) FROM sa_grading_runs r WHERE r.experiment_id=e.experiment_id),
+                    (SELECT max(created_at) FROM sa_analyses a WHERE a.experiment_id=e.experiment_id)), e.locked_at) END
+                  - e.locked_at))::int,
+                  (SELECT count(*) FROM sa_trial_grades tg WHERE tg.grading_run_id=g.grading_run_id),
+                  (SELECT count(*) FROM sa_effective_trials t WHERE t.experiment_id=e.experiment_id
+                     AND t.run_outcome<>'env_error' AND (g.upto_batch_no IS NULL OR t.batch_no<=g.upto_batch_no)),
+                  g.grading_run_id
+           FROM sa_experiments e
+           LEFT JOIN LATERAL (SELECT grading_run_id, upto_batch_no FROM sa_grading_runs
+                              WHERE experiment_id=e.experiment_id ORDER BY grading_run_id DESC LIMIT 1) g ON true
+           WHERE e.experiment_id=%s AND e.locked_at IS NOT NULL""", (experiment_id,)).fetchone()
+    if row is None:
+        return None
+    elapsed, graded, total, grading = row
+    trials = conn.execute(
+        """SELECT t.trial_id, c.label, p.no, t.rep + 1, t.run_no, CASE t.status WHEN 'running' THEN 'running' ELSE 'ended' END,
+                  greatest(0, extract(epoch FROM coalesce(t.finished_at, now()) - t.started_at))::int
+           FROM (SELECT * FROM sa_trials WHERE experiment_id=%(exp)s AND status IN ('running','finished','error')
+                 ORDER BY (status='running') DESC, finished_at DESC, trial_id DESC LIMIT %(limit)s) t
+           JOIN sa_experiment_candidates c USING (experiment_candidate_id)
+           JOIN (SELECT (x.task->>'task_id')::bigint AS task_id, x.no::int AS no FROM sa_experiments e,
+                   jsonb_array_elements(e.plan->'tasks') WITH ORDINALITY AS x(task, no)
+                 WHERE e.experiment_id=%(exp)s) p ON p.task_id=t.task_id
+           ORDER BY (t.status='running') DESC, t.finished_at DESC, t.trial_id DESC""",
+        {"exp": experiment_id, "limit": RECENT_TRIALS}).fetchall()
+    keys = ("trial_id", "label", "task_no", "rep", "run_no", "status", "sec")
+    return {"elapsed_sec": elapsed, "grading": None if grading is None else {"graded": graded, "total": total},
+            "recent_trials": [dict(zip(keys, trial, strict=True)) for trial in trials]}
 
 
 def comparisons_for_analysis(
@@ -433,7 +473,8 @@ def abandon_route(request: Request, experiment_id: ExperimentId):
 def status_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
         eng_limits.check_result_access(conn, _user(), experiment_id)
-        return status(conn, experiment_id)
+        body = status(conn, experiment_id) | {"progress": progress(conn, experiment_id)}
+        return contracts.validate("api", body, part="status_response")
 
 
 @router.get("/{experiment_id}/results")

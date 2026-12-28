@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-28 ① 실행 화면에 경과시간·풀이 기록·채점 진행 수 (dev 에 올림)
+
+- 계약 `api.status_response` 에 선택 칸 `progress`(`elapsed_sec`·`grading`·`recent_trials` 최대 30개). `GET .../status` 에만 들어감. ②③④ 확인(12/28, 사용자 전달). DB 변경 없음.
+- 도중에 결과가 보이지 않게 맞고 틀림·실패 이유·문항 글은 안 줌. 오류로 끝난 풀이도 `ended` 로만 줌. `task_no` 는 실험 계획 안의 순번.
+- 화면: ② 의 새 실행 화면(`4a335c6e`)을 그대로 두고 경과시간 칸, 채점 단계의 `n / 전체`, 진행 기록만 더함. taemin 의 `b4316a6f` 는 옛 화면 위에 만든 판이라, dev 를 taemin 에 합칠 때 `live-run.tsx`·`globals.css`·`live-run.spec.ts`·`CHANGELOG.md` 는 dev 판을 씀.
+- 확인: 합친 상태에서 `test_eng_api`·`test_contracts`·`test_eng_api_audit`·`test_eng_orch_http`·`test_mcp_server`·`test_eng_limits`, 타입 검사, 화면 시험 `live-run`·`live-result`(PC·휴대폰) 통과. 합치기 전 판으로는 가짜 모델 20풀이를 실제 API·워커로 끝까지 돌려 봄. 진짜 모델로는 안 봄.
+- `slotbot-chat.spec.ts` "keeps the same thread" 는 이번 변경 전 dev 에서도 떨어짐. 안 고침.
+
 ## 2026-12-28 ① ④ docs 정리: 검증 기록을 합치고 지움 (문서만, dev 에 올림, 0원)
 
 - 근거: ④ 회신(12/28). A 20개 삭제, B 10개는 합친 뒤 삭제, 리포트 문서 4개는 하나로 합침. 모두 34개를 지웠고 원래 내용은 Git 이력(`a23324d9`)에 있음.
