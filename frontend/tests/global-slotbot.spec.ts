@@ -577,6 +577,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await widget.getByRole("button", {name: "질문 보내기"}).click();
   await expect(widget).toContainText("실제 API 응답");
   await widget.getByRole("button", {name: "대화 목록"}).click();
+  await expect(widget.locator(".slotbot-history-item span")).toHaveText(/^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.\s*(?:\uc624\uc804|\uc624\ud6c4)\s*\d{1,2}:\d{2}$/);
   await widget.getByRole("button", {name: "Previous conversation 대화 관리"}).click();
   await widget.getByRole("button", {name: "제목 변경"}).click();
   await widget.getByRole("textbox", {name: "대화 제목"}).fill("발표용 대화");

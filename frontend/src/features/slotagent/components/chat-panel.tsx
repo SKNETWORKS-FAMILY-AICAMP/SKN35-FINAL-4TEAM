@@ -488,7 +488,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           <button type="button" className="slotbot-history-item" disabled={manageBusy}
             aria-current={item.conversation_id === threadId ? "true" : undefined}
             onClick={() => selectConversation(item)}>
-            <strong>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR")}</span>
+            <strong>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
           </button>
           <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy}
             aria-expanded={manageId === item.conversation_id}
