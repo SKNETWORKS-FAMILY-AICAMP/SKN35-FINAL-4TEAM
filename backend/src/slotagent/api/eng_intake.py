@@ -1,7 +1,7 @@
 """① 등록·실험 초안 HTTP. 저장은 ④ intake.service 함수가 하고 여기서는 계약 검사·사용자·응답 모양만.
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
-GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, 삭제한 것 제외, runner = 러너 연결, 최신 버전의 도구 이름과 비교할 수 있는 자리)
+GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, 삭제한 것 제외, runner = 러너를 연결하는 에이전트(이름만 등록해 버전이 아직 없는 것 포함), 최신 버전의 도구 이름과 비교할 수 있는 자리)
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
 DELETE /api/agents/{agent_id}         삭제. 목록에서 빠지고 되돌릴 수 없음. 지난 실험·리포트는 남고, 진행 중인 실험이 있으면 거절
@@ -36,6 +36,8 @@ from slotagent.common.checks import (
     shared_sql,
 )
 from slotagent.common.hashing import agent_spec_hash, canonical_hash
+from slotagent.common.snapshot import SnapshotError
+from slotagent.engine import eng_cli
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
 from slotagent.engine.eng_tool_check import pack_fit, practice_spec
 from slotagent.intake import github_spec, runner_credentials, service
@@ -98,19 +100,20 @@ def list_agents_route(request: Request):
     user = _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
-            """SELECT a.agent_id, a.name, a.archived_at IS NOT NULL, EXISTS (SELECT 1 FROM sa_agent_versions v
-                 WHERE v.agent_id=a.agent_id AND v.connection_type='runner'), latest.agent_version_id,
+            """SELECT a.agent_id, a.name, a.archived_at IS NOT NULL, coalesce(latest.connection_type, 'cli') IN ('runner', 'cli'),
+                 coalesce(latest.connection_type, 'cli')='cli', latest.agent_version_id,
                  COALESCE((SELECT jsonb_agg(jsonb_build_object('id', s.slot_id, 'name', s.name) ORDER BY s.slot_id)
                    FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]'),
                  (SELECT coalesce(jsonb_agg(t.tool->>'name' ORDER BY t.no), '[]')
                    FROM jsonb_array_elements(latest.spec->'tools') WITH ORDINALITY t(tool, no))
-               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id, spec FROM sa_agent_versions v
+               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id, connection_type, spec FROM sa_agent_versions v
                  WHERE v.agent_id=a.agent_id ORDER BY version_no DESC LIMIT 1) latest ON true
                WHERE a.owner_id=%s AND a.deleted_at IS NULL ORDER BY a.agent_id DESC""", (user,)
         ).fetchall()
-    return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner,
+    return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner, "cli": cli,
                         "agent_version_id": version, "slots": slots, "tools": tools}
-                       for i, name, archived, runner, version, slots, tools in rows]}
+                       for i, name, archived, runner, cli, version, slots, tools in rows],
+            "cli_open": eng_cli.opened()}
 
 
 @router.post("/agents/{agent_id}/{action}")
@@ -118,7 +121,7 @@ def archive_agent_route(request: Request, agent_id: Id, action: Literal["archive
     user, archive = _user(), action == "archive"
     with request.app.state.connect() as conn, conn.transaction():
         row = conn.execute(
-            """SELECT a.archived_at IS NOT NULL, v.connection_type FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
+            """SELECT a.archived_at IS NOT NULL, coalesce(v.connection_type, 'cli') FROM sa_agents a LEFT JOIN sa_agent_versions v USING (agent_id)
                 WHERE a.agent_id=%s AND a.owner_id=%s AND a.deleted_at IS NULL ORDER BY v.version_no DESC LIMIT 1""", (agent_id, user)).fetchone()
         if row is None:
             raise CheckError("not_found", ["에이전트가 없습니다."])
@@ -309,7 +312,7 @@ def practice_version_route(request: Request, slot_id: Id, pack_version_id: Annot
         digest = agent_spec_hash(model, float(temperature), instructions, new)
         found = conn.execute("SELECT agent_version_id FROM sa_agent_versions WHERE agent_id = %s AND spec_hash = %s "
                              "ORDER BY version_no DESC LIMIT 1", (agent, digest)).fetchone()
-        version = found[0] if found else _add_version(conn, agent, digest, new, (connection, control, provider, model, temperature, instructions))
+        version = found[0] if found else add_version(conn, agent, digest, new, (connection, control, provider, model, temperature, instructions))
         slots = conn.execute(
             """SELECT s.slot_id, s.name, s.service, s.access, s.comparable, s.not_comparable_reason, c.candidate_id
                  FROM sa_slots s JOIN sa_candidates c ON c.slot_id = s.slot_id AND c.is_baseline
@@ -319,19 +322,20 @@ def practice_version_route(request: Request, slot_id: Id, pack_version_id: Annot
                                       "slots": [dict(zip(keys, row, strict=True)) for row in slots]}, part="register_agent_response")
 
 
-def _add_version(conn, agent: int, digest: str, spec: dict, same: tuple) -> int:
-    """service.register_agent 의 버전·자리·기준 후보 저장과 같은 모양. 그 함수는 새 에이전트의 첫 버전만 만듦."""
+def add_version(conn, agent: int, digest: str, spec: dict, same: tuple, whole: dict | None = None) -> int:
+    """service.register_agent 의 버전·자리·기준 후보 저장과 같은 모양. 그 함수는 새 에이전트의 첫 버전만 만듦.
+    whole: 고객 PC 의 에이전트(cli)의 기준 후보. 명세에서 만들 수 없어 받음."""
     version, = conn.execute(
         """INSERT INTO sa_agent_versions (agent_id, version_no, connection_type, control_level, model_provider, model, temperature,
                                           instructions, spec, spec_schema_version, spec_hash)
-           SELECT %s, max(version_no) + 1, %s, %s, %s, %s, %s, %s, %s, %s, %s FROM sa_agent_versions WHERE agent_id = %s
+           SELECT %s, coalesce(max(version_no), 0) + 1, %s, %s, %s, %s, %s, %s, %s, %s, %s FROM sa_agent_versions WHERE agent_id = %s
            RETURNING agent_version_id""", (agent, *same, Jsonb(spec), spec["schema_version"], digest, agent)).fetchone()
     for slot in build_slots(same[0], same[1], spec):
         slot_id, = conn.execute(
             """INSERT INTO sa_slots (agent_version_id, name, service, access, comparable, not_comparable_reason)
                VALUES (%s, %s, %s, %s, %s, %s) RETURNING slot_id""",
             (version, slot["name"], slot["service"], slot["access"], slot["comparable"], slot["not_comparable_reason"])).fetchone()
-        comp = baseline_component(spec, slot)
+        comp = whole if whole and slot["service"] is None else baseline_component(spec, slot)
         conn.execute(
             """INSERT INTO sa_candidates (slot_id, label, name, component_kind, component_spec, spec_schema_version, spec_hash, is_baseline)
                VALUES (%s, 'A', %s, %s, %s, %s, %s, TRUE)""",
@@ -355,7 +359,7 @@ def list_opponents_route(request: Request, slot_id: Id):
         rows = conn.execute(
             f"""SELECT v.agent_version_id, a.name, a.owner_id=%(user)s, v.spec
                   FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
-                 WHERE a.archived_at IS NULL AND v.agent_version_id<>%(mine)s AND v.connection_type<>'api'
+                 WHERE a.archived_at IS NULL AND v.agent_version_id<>%(mine)s AND v.connection_type NOT IN ('api', 'cli')
                    AND NOT EXISTS (SELECT 1 FROM sa_agent_versions n WHERE n.agent_id=v.agent_id AND n.version_no>v.version_no)
                    AND (a.owner_id=%(user)s OR {shared_sql()})
                  ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine}).fetchall()
@@ -393,10 +397,15 @@ def create_experiment_route(request: Request, body: Annotated[dict, Body()]):
         eng_limits.check_candidate_selection(conn, user, req["slot_id"], req["candidates"])
         selection = req["proposal"]["request"]
         eng_limits.check_candidate_selection(conn, user, selection["slot_id"], selection["candidate_ids"])
-        if key is None:
-            experiment_id, status = service.create_experiment_draft(conn, req, user), "draft"
-        else:
-            experiment_id, status = _create_once(conn, req, key, user)
+        try:
+            if key is None:
+                experiment_id, status = service.create_experiment_draft(conn, req, user), "draft"
+            else:
+                experiment_id, status = _create_once(conn, req, key, user)
+        except SnapshotError as exc:   # 실행할 수 없는 후보 구성. 이유를 화면에 보임
+            raise CheckError("invalid_spec", [str(exc)]) from None
+        if eng_cli.opened():
+            eng_cli.check_experiment(conn, experiment_id)   # 시작할 때는 늘 다시 봄(engine/lock)
     return contracts.validate("api", {"experiment_id": experiment_id, "status": status},
                               part="create_experiment_response")
 

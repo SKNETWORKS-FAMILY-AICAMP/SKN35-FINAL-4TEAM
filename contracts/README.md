@@ -25,7 +25,7 @@
 | `settings` | settings.value (key 마다) | 박민하·조현주(+고태민) → 고태민·plan-proposal | 마진·α·회귀율 한도·env_error_reasons·판정기 설정·가격표 … `validate('settings', v, part=key)` |
 | `chat` | chat_messages.function_args | 고은하 chatbot | 함수 5개 인자. create_experiment·calc_sample_size 는 api 요청 모양 그대로 |
 | `trace` | spans·write_intents 행, golden_trajectories.trace | 고태민 → 고태민·박민하·조현주 | 단계(llm/tool/plan), **LLM 이 낸 글·계획(output)**, 도구 인자·결과 전문, 가짜 쓰기, 사용량, 실패 원인(값 목록) |
-| `job_payload` | jobs.payload | 고태민(engine/advance.py)만 넣음 → 워커 | 번호만: run_trial / runner_trial(러너 실행) / grade / analyze / report / validation. kind = jobs.kind (DB CHECK) |
+| `job_payload` | jobs.payload | 고태민(engine/advance.py)만 넣음 → 워커 | 번호만: run_trial / runner_trial(러너 실행) / gateway_trial(고객 PC 에이전트, 원격 관문) / grade / analyze / report / validation. kind = jobs.kind (DB CHECK) |
 | `grading` | grading_runs.judge_settings, condition_results.evidence, trial_grades.metrics | 고태민·박민하 → 조현주 | 판정기 설정(← settings judge.settings), 근거 span seq, 진단 지표. `{}` = 해당 없음 |
 | `analysis` | analyses.method, comparisons.exclusions·extra_needed | 조현주 → 공동·고은하 | 신뢰구간·Holm·seed, 중간 분석 stop 판정, 뺀 단위 사유별 수 |
 | `report_content` | reports.content | 공동(1차 조현주) → 화면·고은하 | 판정, 한 줄 이유, 근거(comparison_id 또는 trial_id), detail(유형별·실패 유형·도구 시간 상위 10) |

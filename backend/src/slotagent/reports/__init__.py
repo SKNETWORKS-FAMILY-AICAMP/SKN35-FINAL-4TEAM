@@ -103,11 +103,14 @@ def _record_source_premises(conn, grading_run_id):
             GROUP BY ec.label, t.record_source ORDER BY ec.label, t.record_source""",
         (grading_run_id,),
     ).fetchall()
-    labels = {"platform": "플랫폼 기록", "runner": "러너 기록", "customer": "고객 기록"}
+    labels = {"platform": "플랫폼 기록", "runner": "러너 기록", "customer": "고객 기록", "gateway": "평가 관문 기록"}
     premises = [f"실행 기록 출처 (채점 완료 시행): {label} · {labels[source]} {count}건"
                 for label, source, count in rows]
     if any(source == "runner" for _, source, _ in rows):
         premises.append("러너 기록: 고객 실행기가 제출한 토큰 수·시간·도구 결과입니다. 서명 검증은 제출자와 무결성을 확인하며 측정 정확성을 보증하지 않습니다.")
+    if any(source == "gateway" for _, source, _ in rows):
+        premises.append("고객 PC 실행 · 격리 확인 안 됨: 평가 관문이 관측한 기록에 한정한 참고 결과입니다. "
+                        "토큰 사용량은 에이전트 자체 보고이며, 미수집은 0이 아닙니다. CLI 비용은 계산하지 않습니다.")
     return premises
 
 

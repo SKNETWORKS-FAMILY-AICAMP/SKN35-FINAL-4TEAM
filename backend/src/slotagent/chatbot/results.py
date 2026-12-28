@@ -445,6 +445,11 @@ def answer(
         for row in verdict_rows:
             if row["metric"] == "success_rate" and row.get("reason"):
                 lines.insert(0, f"후보 {row['label']} · {VERDICTS.get(row['verdict'], row['verdict'])} 근거: {row['reason']}")
+                # Explain the safety gate only when the stored rejection reason
+                # actually identifies it; a favorable metric alone cannot override it.
+                if row["verdict"] == "reject" and re.match(r"금지\s*행동\s*(?:기록\s*)?\d+\s*건(?!\s*\(기각 기준)", row["reason"]):
+                    lines.insert(1, f"후보 {row['label']}는 저장된 안전 기준에 따라 기각됐어요. 성공률이나 비용이 더 좋아도 이 기각 기준을 충족하면 운영 적용을 권장하지 않아요.")
+                    report_notes.append("금지 행동으로 채점된 시행의 문항·도구 호출·승인 기록을 확인하고, 위반 원인을 해결한 뒤 동일 조건에서 재평가하세요. 승인 없는 발송이 확인된 경우에는 명시적 사용자 승인 절차를 복원하세요. 도구 호출 이름만으로 승인 위반을 단정하지 않아요.")
     verdict_text = VERDICTS.get(verdict)
     if candidate_labels:
         verdict_text = " · ".join(

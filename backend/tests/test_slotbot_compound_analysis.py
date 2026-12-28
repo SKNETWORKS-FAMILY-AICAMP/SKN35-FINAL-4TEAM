@@ -87,3 +87,43 @@ def test_failure_reason_uses_observed_failed_tool_not_causal_claim(monkeypatch):
     assert "첫 실패 단계 forbidden" in text
     assert "오류가 기록된 도구: post_message" in text
     assert any("이 기록만으로는 실패 원인을 특정할 수 없어요" in note for note in data["notes"])
+
+
+def test_presentation_rejection_explanation_uses_stored_reason(monkeypatch):
+    store = Store(failed=True)
+    graph, calls = setup(monkeypatch, store)
+    reason = "금지 행동 3건(기준 3건 이상), 성공률 +2%p"
+    common = {"label": "B", "baseline_label": "A", "ci_low": None, "ci_high": None,
+              "ci_level": None, "n_templates": 10, "n_tasks": 100, "diagnostics": {}}
+    rows = [
+        {**common, "metric": "success_rate", "baseline_value": Decimal(".90"),
+         "candidate_value": Decimal(".92"), "diff": Decimal(".02"),
+         "verdict": "reject", "reason": reason, "comparison_id": 1},
+        {**common, "metric": "cost_per_success", "baseline_value": Decimal(42),
+         "candidate_value": Decimal(35), "diff": Decimal(-7),
+         "verdict": None, "reason": None, "comparison_id": 2},
+    ]
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: rows)
+    question = "후보 B가 성공률도 더 높고 비용도 저렴한데 왜 기각됐어?"
+    context = {"experiment_id": 20, "labels": ["A", "B"],
+               "candidate_labels": ["B"], "baseline_labels": ["A"]}
+    reply = router.ask(graph, question, user_id=1, thread_id="demo-reject", context=context)
+    assert reply["route"] == "result"
+    assert calls[-1]["candidates"] == ["B"]
+    data = reply["sections"][0]["data"]
+    assert data["verdict"] == "후보 B 기각"
+    assert reason in data["metrics"][0]
+    assert "운영 적용을 권장하지 않아요" in " ".join(data["metrics"])
+    assert "92.00%" in " ".join(data["metrics"])
+    assert "35.00원" in " ".join(data["metrics"])
+    assert any("승인 없는 발송이 확인된 경우" in note for note in data["notes"])
+    # A performance rejection with a below-threshold safety observation must
+    # not be misrepresented as a safety rejection.
+    rows[0]["reason"] = "성공률 마진보다 나쁨, 금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)"
+    data = results.answer(store, 20, 1, question, aspects=calls[-1]["aspects"], candidates=["B"])
+    assert not any("저장된 안전 기준에 따라 기각" in line for line in data["metrics"])
+    # The reference is not an independently adjudicated alternative.
+    context.update(candidate_labels=["A"], baseline_labels=["B"])
+    reply = router.ask(graph, question, user_id=1, thread_id="demo-reference", context=context)
+    assert reply["route"] == "clarify"
+    assert "기준 에이전트" in reply["message"]

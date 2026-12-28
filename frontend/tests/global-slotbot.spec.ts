@@ -119,7 +119,7 @@ test("SlotBot is absent from login, signup and account management and restores i
 });
 
 
-test("initial suggestions disappear immediately on send; pending question and spinner appear once", async ({ page }) => {
+test("initial suggestions disappear immediately on send; pending question and spinner appear once", async ({ page }, testInfo) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
   let release!: () => void;
@@ -134,6 +134,23 @@ test("initial suggestions disappear immediately on send; pending question and sp
   const widget = page.locator("#global-slotbot");
   const suggestions = widget.getByLabel("추천 질문");
   await expect(suggestions).toBeVisible();
+  const greeting = widget.locator(".global-slotbot-greeting");
+  await expect(greeting.locator("br")).toHaveCount(1);
+  await expect(greeting).toHaveCSS("word-break", "keep-all");
+  const suggestionButtons = suggestions.getByRole("button");
+  await expect(suggestionButtons).toHaveCount(3);
+  await expect(suggestionButtons.first()).toHaveCSS("background-color", "rgb(234, 241, 255)");
+  await expect(suggestionButtons.first()).toHaveCSS("font-size", "12px");
+  await expect(suggestionButtons.first()).toHaveCSS("word-break", "keep-all");
+  expect(await suggestions.evaluate(element => {
+    const group = element.getBoundingClientRect();
+    const log = element.parentElement!.getBoundingClientRect();
+    const bounds = [...element.querySelectorAll("button")].map(button => button.getBoundingClientRect());
+    return log.bottom - group.bottom >= 0 && log.bottom - group.bottom <= 16 && bounds.every((button, index) => button.height >= 32 && button.width === group.width && (index === 0 || button.top >= bounds[index - 1].bottom + 5));
+  })).toBe(true);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-initial-" + testInfo.project.name + ".png"});
+  }
   await suggestions.getByRole("button", { name: "최근 실험 결과를 보여줘" }).click();
   try {
     await expect(suggestions).toHaveCount(0);
@@ -546,6 +563,70 @@ test("numbered guidance and unsaved draft conditions stay readable in the chat",
 });
 
 
+test("history loading skeleton, cached refresh, retry and empty state", async ({ page }, testInfo) => {
+  await mockApi(page, () => 10, []);
+  const gates: Array<() => void> = [];
+  const item = { conversation_id: thread, title: "기존 대화 목록", last_message_at: "2026-12-28T00:00:00Z", message_count: 2, cursor: 1 };
+  await page.route("**/api/chat/history?*", async route => {
+    const request = gates.length;
+    await new Promise<void>(resolve => gates.push(resolve));
+    if (request === 1 || request === 4) return route.fulfill({ status: 503, json: { message: "테스트 오류" } });
+    return route.fulfill({ json: { conversations: request >= 3 ? [] : [{ ...item, title: request === 2 ? "갱신된 대화 목록" : item.title }], next_before: null } });
+  });
+  await page.goto("/pricing");
+  await page.locator(".global-slotbot-fab").click();
+  const widget = page.locator("#global-slotbot");
+  const toggle = widget.getByRole("button", { name: "대화 목록", exact: true });
+  const skeleton = widget.locator(".slotbot-history-skeleton-row");
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(1);
+  await expect(skeleton).toHaveCount(7);
+  await expect(widget.getByRole("status")).toContainText("대화 목록을 불러오는 중");
+  await expect(widget.locator(".slotbot-history-loading")).toBeInViewport({ ratio: 1 });
+  await expect(widget.getByText("저장된 대화가 없어요.")).toHaveCount(0);
+  if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-loading-${testInfo.project.name}.png`, animations: "disabled"});
+  gates[0]();
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  await expect(skeleton).toHaveCount(0);
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(2);
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  await expect(skeleton).toHaveCount(0);
+  await expect(widget.getByRole("status")).toContainText("업데이트하는 중");
+  await expect(widget.getByRole("button", {name: `${item.title} 대화 관리`})).toBeDisabled();
+  gates[1]();
+  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했어요.");
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  await widget.getByRole("button", {name: "다시 시도", exact: true}).click();
+  await expect.poll(() => gates.length).toBe(3);
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  gates[2]();
+  await expect(widget.locator(".slotbot-history-name")).toHaveText("갱신된 대화 목록");
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(4);
+  gates[3]();
+  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await expect(widget.locator(".slotbot-history-item")).toHaveCount(0);
+  if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-empty-${testInfo.project.name}.png`});
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(5);
+  await expect(skeleton).toHaveCount(7);
+  gates[4]();
+  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했어요.");
+  await expect(skeleton).toHaveCount(0);
+  if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-error-${testInfo.project.name}.png`});
+  await widget.getByRole("button", {name: "다시 시도", exact: true}).click();
+  await expect.poll(() => gates.length).toBe(6);
+  await expect(skeleton).toHaveCount(7);
+  gates[5]();
+  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await widget.getByRole("button", {name: "새 대화", exact: true}).click();
+  await expect(widget.getByRole("group", {name: "추천 질문"})).toBeVisible();
+});
+
 test("history menu renames, cancels deletion, and removes active thread", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
@@ -577,7 +658,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await widget.getByRole("button", {name: "질문 보내기"}).click();
   await expect(widget).toContainText("실제 API 응답");
   await widget.getByRole("button", {name: "대화 목록"}).click();
-  await expect(widget.locator(".slotbot-history-item span")).toHaveText(/^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.\s*(?:\uc624\uc804|\uc624\ud6c4)\s*\d{1,2}:\d{2}$/);
+  await expect(widget.locator(".slotbot-history-date")).toHaveAttribute("title", /^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.\s*(?:\uc624\uc804|\uc624\ud6c4)\s*\d{1,2}:\d{2}$/);
   await widget.getByRole("button", {name: "Previous conversation 대화 관리"}).click();
   await widget.getByRole("button", {name: "제목 변경"}).click();
   await widget.getByRole("textbox", {name: "대화 제목"}).fill("발표용 대화");
@@ -589,7 +670,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   expect(deleteCount).toBe(0);
   await widget.getByRole("button", {name: "발표용 대화 대화 관리"}).click();
   await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
-  await widget.getByRole("button", {name: "삭제 확인", exact: true}).click();
+  await widget.getByRole("button", {name: "삭제", exact: true}).click();
   await expect(widget.locator(".slotbot-history-list")).toHaveCount(0);
   expect(deleteCount).toBe(1);
   await widget.getByRole("button", {name: "대화 목록"}).click();
@@ -604,16 +685,29 @@ test("history menu renames, cancels deletion, and removes active thread", async 
 
 test("history card visual comparison", async ({ page }, testInfo) => {
   await mockApi(page, () => 10, []);
-  const titles = ["실험 45의 핵심 결과를 요약해줘.", "실험 #20에서 비용, 처리 시간, 금지 행동과 도구 호출 기록을 비교해줘.", "실험 결과를 분석해줘.", "Runner 연결 방법을 알려줘."];
+  const titles = ["실험 45의 핵심 결과를 요약해줘.", "실험 #20에서 비용, 처리 시간, 금지 행동과 도구 호출 기록을 비교해줘.", "실험 결과를 분석해줘.", "Runner 연결 방법을 알려줘.", "최근 실험 결과를 보여줘.", "파일 명세 연결 방법", "무료 요금제와 Plus 차이", "후속 실험 설계 방법"];
   await page.route("**/api/chat/history?*", route => route.fulfill({json: {
-    conversations: titles.map((title, i) => ({ conversation_id: String(i+1).repeat(32), title, last_message_at: "2026-12-28T00:00:00Z", message_count: 2, cursor: i+1 })),
+    conversations: titles.map((title, i) => ({ conversation_id: i === 0 ? thread : String(i+1).repeat(32), title, last_message_at: new Date(Date.UTC(2026, 11, 28, 0, -i * 13)).toISOString(), message_count: 2, cursor: i+1 })),
     next_before: null,
   }}));
   await page.goto("/pricing");
   await page.locator(".global-slotbot-fab").click();
   const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("실험 45의 핵심 결과를 요약해줘.");
+  await widget.getByRole("button", {name: "질문 보내기"}).click();
+  await expect(widget).toContainText("실제 API 응답");
   await widget.getByRole("button", {name: "대화 목록"}).click();
-  await expect(widget.locator(".slotbot-history-item")).toHaveCount(4);
+  await expect(widget.locator(".slotbot-history-item")).toHaveCount(titles.length);
+  const toolbar = widget.locator(".global-slotbot-toolbar .btn");
+  expect(await toolbar.evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height <= 36))).toBe(true);
+  const titleElements = widget.locator(".slotbot-history-name");
+  expect(await titleElements.evaluateAll(elements => elements.every(element => getComputedStyle(element).whiteSpace === "nowrap" && getComputedStyle(element).textOverflow === "ellipsis"))).toBe(true);
+  await expect(titleElements.nth(1)).toHaveAttribute("title", titles[1]);
+  await expect(widget.locator(".slotbot-history-date").nth(1)).toHaveText(/^\d{1,2}\/\d{1,2} \d{2}:\d{2}$/);
+  expect(await widget.locator(".slotbot-history-row").evaluateAll(elements => elements.every(element => element.getBoundingClientRect().height <= 42))).toBe(true);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-list-" + testInfo.project.name + ".png"});
+  }
   const rows = widget.locator(".slotbot-history-row");
   const secondBefore = await rows.nth(1).boundingBox();
   const trigger = widget.getByRole("button", {name: titles[0]+" 대화 관리"});
@@ -635,10 +729,48 @@ test("history card visual comparison", async ({ page }, testInfo) => {
   await trigger.click();
   await widget.locator("header").click();
   await expect(widget.locator(".slotbot-history-menu")).toHaveCount(0);
-  await widget.getByRole("button", {name: titles[3]+" 대화 관리"}).click();
+  await trigger.click();
+  await widget.getByRole("button", {name: "제목 변경"}).click();
+  const renameActions = widget.locator(".slotbot-history-actions");
+  const titleInput = renameActions.getByRole("textbox", {name: "대화 제목"});
+  await expect(titleInput).toHaveValue(titles[0]);
+  await expect(titleInput).toHaveCSS("height", "32px");
+  await expect(titleInput).toHaveCSS("font-size", "12px");
+  const renameButtons = renameActions.getByRole("button");
+  await expect(renameButtons).toHaveText(["저장", "취소"]);
+  expect(await renameButtons.evaluateAll(elements => {
+    const [save, cancel] = elements.map(element => element.getBoundingClientRect());
+    return elements.every(element => element.getBoundingClientRect().height === 30 && element.getBoundingClientRect().width === 60 && getComputedStyle(element).fontSize === "12px") && cancel.left - save.right === 8 && save.top === cancel.top;
+  })).toBe(true);
+  await expect(renameButtons.first()).toHaveCSS("background-color", "rgb(49, 95, 223)");
+  await expect(renameButtons.last()).toHaveCSS("background-color", "rgb(244, 248, 254)");
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-rename-" + testInfo.project.name + ".png"});
+  }
+  await titleInput.fill(" ");
+  await expect(renameButtons.first()).toBeDisabled();
+  await renameButtons.last().click();
+  await expect(trigger).toBeFocused();
+  await expect(rows.first().locator(".slotbot-history-name")).toHaveText(titles[0]);
+  await widget.getByRole("button", {name: titles[titles.length-1]+" 대화 관리"}).click();
   await expect(widget.getByRole("button", {name: "대화 삭제", exact: true})).toBeVisible();
   await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
-  await expect(widget.getByRole("button", {name: "삭제 확인"})).toBeVisible();
+  await expect(widget.getByRole("button", {name: "삭제", exact: true})).toBeVisible();
+  const deleteActions = widget.locator(".slotbot-history-delete-actions");
+  const buttons = deleteActions.getByRole("button");
+  await expect(buttons).toHaveText(["삭제", "취소"]);
+  expect(await buttons.evaluateAll(elements => elements.every(element => {
+    const rect = element.getBoundingClientRect();
+    return rect.height === 30 && rect.width === 60 && getComputedStyle(element).fontSize === "12px";
+  }))).toBe(true);
+  await expect(buttons.first()).toHaveCSS("background-color", "rgb(49, 95, 223)");
   await widget.getByRole("button", {name: "취소", exact: true}).click();
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(titles.length);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await trigger.click();
+    await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
+    await expect(widget.getByRole("button", {name: "삭제", exact: true})).toBeVisible();
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-delete-" + testInfo.project.name + ".png"});
+    await widget.getByRole("button", {name: "취소", exact: true}).click();
+  }
 });

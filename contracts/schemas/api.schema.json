@@ -696,6 +696,44 @@
             "min_add_krw": {"type": "integer", "minimum": 1}
           }
         },
+        "progress": {
+          "description": "① 12/28. 진행 화면용. GET .../status 응답에만 들어감. 초안이면 null, 칸이 없으면 모름(옛 응답·stop 등 다른 응답). 끝나기 전에 결과가 보이지 않게 성공·실패, 실패 이유, 문항 글·이름은 넣지 않음",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["elapsed_sec", "grading", "recent_trials"],
+          "properties": {
+            "elapsed_sec": {"description": "잠근 때부터 지금까지의 초. 끝났거나 멈췄으면 마지막 풀이·채점·분석까지", "type": "integer", "minimum": 0},
+            "grading": {
+              "description": "가장 최근 채점의 진행 수. 채점 전이면 null. total 에서 환경 오류 풀이는 빠짐",
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["graded", "total"],
+              "properties": {
+                "graded": {"type": "integer", "minimum": 0},
+                "total": {"type": "integer", "minimum": 0}
+              }
+            },
+            "recent_trials": {
+              "description": "푸는 중인 풀이 먼저, 다음은 최근에 끝난 순서. 최대 30개",
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["trial_id", "label", "task_no", "rep", "run_no", "status", "sec"],
+                "properties": {
+                  "trial_id": {"$ref": "common.schema.json#/$defs/id"},
+                  "label": {"description": "후보 이름표 (A, B …)", "type": "string"},
+                  "task_no": {"description": "이 실험 계획 안의 문항 순번(1부터). 평가팩의 문항 번호가 아님", "type": "integer", "minimum": 1},
+                  "rep": {"description": "몇 번째 반복인지 (1부터)", "type": "integer", "minimum": 1},
+                  "run_no": {"description": "2 이상이면 환경 오류 뒤 다시 푼 것", "type": "integer", "minimum": 1},
+                  "status": {"description": "ended = 끝남. 정답이라는 뜻이 아니고, 후보가 못 풀었거나 시간 초과·환경 오류로 끝난 것도 같은 값(후보별 실패가 도중에 보이지 않게)", "enum": ["running", "ended"]},
+                  "sec": {"description": "푼 시간(초). 푸는 중이면 지금까지. 시작 시각이 없으면 null", "type": ["integer", "null"], "minimum": 0}
+                }
+              }
+            }
+          }
+        },
         "failed_jobs": {
           "description": "① 12/18. 끝내 실패해 사람이 재개하거나 포기해야 하는 작업. 안 끝난 일(풀이·채점·분석·리포트)마다 가장 최근 작업이 failed 인 것만. 칸이 없으면 옛 응답(없음과 같음)",
           "type": "array",
@@ -2012,6 +2050,307 @@
               }
             }
           }
+        }
+      }
+    },
+    "register_cli_agent_request": {
+      "description": "① 12/28 POST /api/agents/cli. 이름만 등록. 에이전트 버전은 러너가 cli_agent_request 를 보낼 때 생김",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "register_cli_agent_response": {
+      "description": "connection_code 는 한 번만 쓰는 연결 코드. 만료되면 POST /api/agents/{id}/runner/link-code 로 다시 받음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "connection_code",
+        "expires_at"
+      ],
+      "properties": {
+        "agent_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "connection_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "cli_agent_request": {
+      "description": "① 12/28 POST /runner/v1/cli/agent (러너 토큰). 고객 PC 에서 돌릴 에이전트 알리기. 실행 명령과 환경 변수 이름은 보내지 않고 setup_hash 만 보냄",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "agent",
+        "setup_hash",
+        "models"
+      ],
+      "properties": {
+        "protocol": {
+          "description": "요청 모양의 버전. 서버와 다르면 409 protocol_mismatch 라 값은 여기서 안 막음",
+          "type": "integer",
+          "minimum": 1
+        },
+        "agent": {
+          "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent"
+        },
+        "setup_hash": {
+          "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/setup_hash"
+        },
+        "models": {
+          "description": "모르면 빈 목록",
+          "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/models"
+        }
+      }
+    },
+    "cli_agent_response": {
+      "description": "가장 최근 버전과 내용이 같으면 그 버전을 그대로 돌려줌",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_version_id",
+        "slot_id",
+        "version_no"
+      ],
+      "properties": {
+        "agent_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "slot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "version_no": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "cli_start_request": {
+      "description": "① 12/28 POST /runner/v1/cli/start. 다음 풀이 받기. 줄 것이 없으면 204",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "setup_hash"
+      ],
+      "properties": {
+        "protocol": {
+          "description": "요청 모양의 버전. 서버와 다르면 409 protocol_mismatch 라 값은 여기서 안 막음",
+          "type": "integer",
+          "minimum": 1
+        },
+        "setup_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    },
+    "cli_start_response": {
+      "description": "mcp_token 은 이 풀이에만 쓰고 저장하지 않음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial_id",
+        "attempt",
+        "prompt",
+        "mcp_url",
+        "mcp_token",
+        "timeout_sec",
+        "heartbeat_sec"
+      ],
+      "properties": {
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mcp_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mcp_token": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heartbeat_sec": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "cli_heartbeat_request": {
+      "description": "① 12/28 POST /runner/v1/cli/heartbeat. 60초 동안 안 오면 관문이 풀이를 닫음. 404 면 이미 끝난 풀이",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial_id",
+        "attempt"
+      ],
+      "properties": {
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "cli_heartbeat_response": {
+      "description": "남은 시간(초)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "remaining_sec"
+      ],
+      "properties": {
+        "remaining_sec": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "cli_finish_request": {
+      "description": "① 12/28 POST /runner/v1/cli/finish. 같은 요청을 다시 보내면 같은 응답",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial_id",
+        "attempt",
+        "exit_code",
+        "reason",
+        "usage"
+      ],
+      "properties": {
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "null = 정상 종료",
+          "enum": [
+            null,
+            "agent_crash",
+            "timeout_wall_clock"
+          ]
+        },
+        "usage": {
+          "description": "에이전트가 알려 준 토큰 수. 모르면 null. 비용은 계산하지 않음",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "in_tokens",
+                "out_tokens"
+              ],
+              "properties": {
+                "in_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "out_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "cli_finish_response": {
+      "description": "정답 여부는 알려 주지 않음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submitted",
+        "run_outcome",
+        "outcome_reason"
+      ],
+      "properties": {
+        "submitted": {
+          "type": "boolean"
+        },
+        "run_outcome": {
+          "$ref": "trace.schema.json#/properties/run_outcome"
+        },
+        "outcome_reason": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "cli_error": {
+      "description": "① 12/28 /runner/v1/cli/* 오류. 화면용 error 와 다르게 분류명만",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "unauthorized",
+            "not_found",
+            "method_not_allowed",
+            "body_too_large",
+            "invalid_request",
+            "protocol_mismatch",
+            "setup_changed",
+            "too_many_trials",
+            "gateway_draining",
+            "trial_not_found",
+            "internal"
+          ]
         }
       }
     }

@@ -16,6 +16,7 @@ from slotagent.common import session
 from slotagent.common.checks import CheckError, comparable_version
 
 FREE_AGENTS = 3
+LINKED = ("runner", "cli")   # 고객 PC 의 러너가 붙는 연결 방식
 PLAN = "CASE WHEN u.plan_expires_at > now() THEN u.plan ELSE 'free' END"   # u = sa_users
 # 서버 문제로 실패한 실험은 세지 않음. 사용자 멈춤·예산 도달은 셈
 STARTED = "SELECT count(*) FROM sa_experiments WHERE created_by=%s AND status NOT IN ('draft', 'failed')"
@@ -90,11 +91,11 @@ def comparisons_left(conn, user: int) -> int:
 def check_register(conn, user: int, connection_type: str) -> None:
     if not session.public_url() or not _is_free(conn, user):
         return
-    if connection_type == "runner":
+    if connection_type in LINKED:
         _refuse("러너 연결은 구독에서 쓸 수 있습니다.")
     agents = conn.execute("SELECT count(*) FROM sa_agents WHERE owner_id=%s AND archived_at IS NULL", (user,)).fetchone()[0]
     if agents >= FREE_AGENTS:
-        _refuse(f"무료 요금제는 에이전트를 {FREE_AGENTS}개까지 쓸 수 있습니다. 쓰지 않는 에이전트를 보관하면 자리가 납니다.")
+        _refuse(f"무료 요금제는 에이전트를 {FREE_AGENTS}개까지 쓸 수 있습니다. 쓰지 않는 에이전트를 삭제하면 자리가 납니다.")
 
 
 def check_runner_link(conn, user: int) -> None:
@@ -112,7 +113,7 @@ def check_run(conn, user: int, experiment_id: int) -> None:
     check_external_execution(conn, user, experiment_id)
     if status != "draft":   # 이미 시작한 실험에 같은 요청을 반복한 경우
         return
-    if connection == "runner":
+    if connection in LINKED:
         _refuse("러너 연결은 구독에서 쓸 수 있습니다.")
     if not comparisons_left(conn, user):
         _refuse("무료 비교 횟수를 모두 썼습니다. 다른 로그인을 연결하면 1회씩 늘어납니다.")

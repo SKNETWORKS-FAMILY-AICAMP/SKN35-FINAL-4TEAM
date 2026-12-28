@@ -16,7 +16,8 @@ from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
-SCHEMA_DIR = pathlib.Path(__file__).resolve().parents[4] / "contracts" / "schemas"
+_PACKAGED = pathlib.Path(__file__).resolve().parents[1] / "_contracts"   # 설치용 러너 안에서만 있음 (api/eng_runner_package.py)
+SCHEMA_DIR = _PACKAGED if _PACKAGED.is_dir() else pathlib.Path(__file__).resolve().parents[4] / "contracts" / "schemas"
 BASE = "https://slotagent.local/schemas/"
 
 

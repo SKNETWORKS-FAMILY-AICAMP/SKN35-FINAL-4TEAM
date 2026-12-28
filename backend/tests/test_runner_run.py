@@ -186,7 +186,7 @@ def test_unified_cli_dispatch_and_help(monkeypatch, capsys):
     with pytest.raises(SystemExit) as err:
         runner.main(["--help"])
     assert err.value.code == 0
-    assert "{login,doctor,run}" in capsys.readouterr().out
+    assert "{login,doctor,run,cli}" in capsys.readouterr().out
 
 
 def test_run_cli_uses_default_profile_and_saved_token(tmp_path, monkeypatch, capsys):

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Ellipsis, History, LoaderCircle, Pencil, Plus, Send, Trash2 } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronRight, Ellipsis, History, ListChecks, LoaderCircle, Pencil, Plug, Plus, Send, Trash2, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
 import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
@@ -10,7 +10,17 @@ import { ImproveDrafts } from "./improve-drafts";
 import { clearSlotBotDraft, saveSlotBotDraft, validateSlotBotDraft } from "../slotbot-draft";
 
 type Turn = { question: string; answer: SlotBotAnswer; restored?: boolean };
+// Keep the full localized timestamp available while showing a compact one-line label.
+function conversationDate(value: string) {
+  const date = new Date(value);
+  const full = date.toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const compact = `${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return { full, compact };
+}
 const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 실험 결과를 보여줘", "무료 요금제에서 결과를 며칠 동안 볼 수 있어?"];
+const GENERAL_QUESTION_ICONS = [Plug, BarChart3, CalendarDays];
+const RESULT_QUESTION_ICONS = [BarChart3, ListChecks, BarChart3, TrendingUp];
 const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
@@ -178,6 +188,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const [draftError, setDraftError] = useState("");
   const [historyAttempt, setHistoryAttempt] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [listScope, setListScope] = useState(storageKey);
   const [conversations, setConversations] = useState<SlotBotConversation[]>([]);
   const [listBefore, setListBefore] = useState<number | null>(null);
   const [listBusy, setListBusy] = useState(false);
@@ -216,12 +227,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape, true);
-    list?.addEventListener("scroll", close);
+    // Ignore a queued scroll event from bringing the clicked row into view.
+    const openedScrollTop = list?.scrollTop;
+    const onScroll = () => { if (list?.scrollTop !== openedScrollTop) close(); };
+    list?.addEventListener("scroll", onScroll);
     window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape, true);
-      list?.removeEventListener("scroll", close);
+      list?.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", close);
       if (menu.isConnected && menu.matches(":popover-open")) menu.hidePopover();
     };
@@ -303,17 +317,23 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     }
   }, [turns, busy, error, pending, ready, historyError]);
 
-  useEffect(() => { setHistoryOpen(false); }, [storageKey]);
+  useEffect(() => {
+    // Keep the last page only within this account/context, never across identities.
+    setHistoryOpen(false);
+    setListScope(storageKey);
+    setConversations([]);
+    setListBefore(null);
+    setListError("");
+    setListBusy(false);
+  }, [storageKey]);
 
   useEffect(() => {
     setManageId(null);
     setManageError("");
-    if (!historyOpen) return;
+    if (!historyOpen || listScope !== storageKey) return;
     const current = ++listGeneration.current;
     setListBusy(true);
     setListError("");
-    setConversations([]);
-    setListBefore(null);
     void listSlotBotConversations().then((page) => {
       if (current !== listGeneration.current) return;
       setConversations(page.conversations);
@@ -324,7 +344,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       if (current === listGeneration.current) setListBusy(false);
     });
     return () => { ++listGeneration.current; };
-  }, [historyOpen, listAttempt, storageKey]);
+  }, [historyOpen, listAttempt, storageKey, listScope]);
 
   async function moreConversations() {
     if (listBusy || !listBefore) return;
@@ -516,21 +536,41 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
     <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
     <div className="global-slotbot-toolbar">
-      <Button type="button" variant="outline" aria-expanded={historyOpen} disabled={busy || olderBusy || manageBusy}
-        onClick={() => setHistoryOpen(open => !open)}><History size={15} />대화 목록</Button>
-      <Button type="button" variant="outline" disabled={busy || manageBusy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
+      <Button type="button" variant="outline" size="sm" aria-expanded={historyOpen} disabled={busy || olderBusy || manageBusy}
+        onClick={() => {
+          if (!historyOpen) { setListBusy(true); setListError(""); }
+          setHistoryOpen(!historyOpen);
+        }}><History size={14} aria-hidden="true" />대화 목록</Button>
+      <Button type="button" variant="outline" size="sm" disabled={busy || manageBusy || (!historyOpen && !threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={14} aria-hidden="true" />새 대화</Button>
     </div>
-    {historyOpen && <div className="slotbot-history-list" aria-label="이전 대화 목록">
-      {listError && <p role="alert">{listError} <Button type="button" variant="outline" onClick={() => setListAttempt(n => n + 1)}>다시 시도</Button></p>}
-      {!listBusy && !listError && conversations.length === 0 && <p>저장된 대화가 없습니다.</p>}
-      {conversations.map(item => <div className={"slotbot-history-row" + (item.conversation_id === threadId ? " is-current" : "")} key={item.conversation_id}>
+    {historyOpen && listScope === storageKey && <div className="slotbot-history-list" aria-label="이전 대화 목록">
+      {listBusy && conversations.length === 0 && <div className="slotbot-history-skeleton" aria-hidden="true">
+        {[72, 92, 65, 84, 53, 78, 61].map((width, index) => <div className="slotbot-history-skeleton-row" key={index}>
+          <span className="slotbot-history-skeleton-name"><i style={{ width: `${width}%` }} /></span>
+          <i className="slotbot-history-skeleton-date" />
+          <span className="slotbot-history-skeleton-more"><i /><i /><i /></span>
+        </div>)}
+      </div>}
+      {listError && <div className="slotbot-history-state slotbot-history-error">
+        <span className="slotbot-history-state-icon"><History size={20} aria-hidden="true" /></span>
+        <p role="alert">{listError}</p>
+        <Button type="button" variant="outline" onClick={() => { setListBusy(true); setListError(""); setListAttempt(n => n + 1); }}>다시 시도</Button>
+      </div>}
+      {!listBusy && !listError && conversations.length === 0 && <div className="slotbot-history-state">
+        <span className="slotbot-history-state-icon"><History size={20} aria-hidden="true" /></span>
+        <p>저장된 대화가 없습니다.</p>
+        <small>새 대화를 시작하면 여기에 표시됩니다.</small>
+      </div>}
+      {conversations.map(item => {
+        const date = conversationDate(item.last_message_at);
+        return <div className={"slotbot-history-row" + (item.conversation_id === threadId ? " is-current" : "")} key={item.conversation_id}>
         <div className="slotbot-history-row-main">
           <button type="button" className="slotbot-history-item" disabled={manageBusy}
             aria-current={item.conversation_id === threadId ? "true" : undefined}
             onClick={() => selectConversation(item)}>
-            <strong title={item.title}>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
+            <strong className="slotbot-history-name" title={item.title}>{item.title}</strong><time className="slotbot-history-date" dateTime={item.last_message_at} title={date.full} aria-label={date.full}>{date.compact}</time>
           </button>
-          <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy}
+          <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy || listBusy}
             aria-expanded={manageId === item.conversation_id}
             onClick={event => {
               manageTrigger.current = event.currentTarget;
@@ -542,22 +582,22 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           <button type="button" onClick={() => { setManageTitle(item.title); setManageMode("rename"); }}><Pencil size={15} aria-hidden="true" />제목 변경</button>
           <button type="button" className="slotbot-history-danger" onClick={() => setManageMode("delete")}><Trash2 size={15} aria-hidden="true" />대화 삭제</button>
         </div>}
-        {manageId === item.conversation_id && manageMode !== "menu" && <div className="slotbot-history-actions">
+        {manageId === item.conversation_id && manageMode !== "menu" && <div className={"slotbot-history-actions" + (manageMode === "delete" ? " slotbot-history-delete-actions" : "")}>
           {manageMode === "rename" && <>
             <input className="slotbot-history-title" aria-label="대화 제목" autoFocus value={manageTitle} maxLength={70}
               disabled={manageBusy} onChange={event => setManageTitle(event.target.value)}
               onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void saveConversation(item, false); } }} />
-            <Button type="button" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
+            <Button type="button" className="slotbot-history-action-primary" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
           </>}
           {manageMode === "delete" && <>
-            <p>이 대화를 삭제하시겠습니까? 삭제 후 대화 목록에서 다시 열 수 없습니다.</p>
-            <Button type="button" className="slotbot-history-delete-confirm" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제 확인</Button>
+            <p className="slotbot-history-delete-message">이 대화를 삭제하시겠습니까?<span>삭제한 대화는 다시 열 수 없습니다.</span></p>
+            <Button type="button" className="slotbot-history-action-primary" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제</Button>
           </>}
           <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); manageTrigger.current?.focus({ preventScroll: true }); }}>취소</Button>
           {manageError && <p role="alert">{manageError}</p>}
         </div>}
-      </div>)}
-      {listBusy && <p role="status">대화 목록을 불러오고 있습니다…</p>}
+      </div>; })}
+      {listBusy && <p role="status" className="slotbot-history-loading"><LoaderCircle size={13} aria-hidden="true" />{conversations.length ? "대화 목록을 업데이트하는 중…" : "대화 목록을 불러오는 중…"}</p>}
       {listBefore && <Button type="button" variant="outline" disabled={listBusy || manageBusy} onClick={() => void moreConversations()}>이전 대화 더 보기</Button>}
     </div>}
     <div ref={log} className={floating ? "log" : undefined} hidden={historyOpen} role="log" aria-label="SlotBot 대화" aria-live="polite">
@@ -568,13 +608,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있습니다…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
       {active && !resumed && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
-      {showSuggestions && <>
-        <p className="m b">반갑습니다, SlotBot입니다. 이용 방법이나 실험 결과에 대해 물어보십시오.</p>
-        <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
-          {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question) =>
-            <button type="button" key={question} onClick={() => void sendQuestion(question)}>{question}</button>)}
-        </div>
-      </>}
+      {showSuggestions && <p className="m b global-slotbot-greeting">반갑습니다, SlotBot입니다.<br />이용 방법이나 실험 결과에 대해 물어보십시오.</p>}
       {turns.map(({ question, answer, restored }, index) => <article key={index} className="mt-4">
         {question && <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>}
         <div className={floating ? "m b global-slotbot-answer" : undefined}>
@@ -703,6 +737,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
         </div>
       </article>}
       {!pending && error && <p role="alert" className="err">{error}</p>}
+      {showSuggestions && <div className="global-slotbot-suggestions" role="group" aria-label="추천 질문">
+        <p className="global-slotbot-suggestions-label" aria-hidden="true">추천 질문</p>
+        {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question, index) => {
+          const QuestionIcon = (experimentId ? RESULT_QUESTION_ICONS : GENERAL_QUESTION_ICONS)[index];
+          return <button type="button" key={question} onClick={() => void sendQuestion(question)}>
+            <QuestionIcon size={14} aria-hidden="true" /><span>{question}</span><ChevronRight size={13} aria-hidden="true" />
+          </button>;
+        })}
+      </div>}
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
       <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
