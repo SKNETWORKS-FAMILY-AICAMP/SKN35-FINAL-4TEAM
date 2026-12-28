@@ -163,9 +163,17 @@ def ask(request: Request, body: Question):
         def read_result(query):
             if not allowed(query["experiment_id"]):
                 return None
-            if set(query["aspects"]) & {"problem_analysis", "improve_candidate"}:
-                result = insight_answer.answer(conn, query["experiment_id"], user_id,
-                                               candidates=query["candidates"], offer="improve_candidate" in query["aspects"])
+            insight_aspects = {"problem_analysis", "improve_candidate"}
+            regular_aspects = [aspect for aspect in query["aspects"] if aspect not in insight_aspects]
+            if set(query["aspects"]) & insight_aspects:
+                observation = insight_answer.answer(conn, query["experiment_id"], user_id,
+                                                    candidates=query["candidates"], offer="improve_candidate" in query["aspects"])
+                if regular_aspects:
+                    result = results.answer(conn, query["experiment_id"], user_id, query["text"],
+                                            aspects=regular_aspects, candidates=query["candidates"])
+                    result = insight_answer.combine(result, observation)
+                else:
+                    result = observation
             else:
                 result = results.answer(
                     conn, query["experiment_id"], user_id, query["text"],
