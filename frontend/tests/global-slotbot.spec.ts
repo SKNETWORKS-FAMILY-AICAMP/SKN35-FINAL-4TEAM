@@ -576,7 +576,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await widget.getByRole("textbox").fill("Runner doctor");
   await widget.getByRole("button", {name: "질문 보내기"}).click();
   await expect(widget).toContainText("실제 API 응답");
-  await widget.getByRole("button", {name: "대화 기록"}).click();
+  await widget.getByRole("button", {name: "대화 목록"}).click();
   await widget.getByRole("button", {name: "Previous conversation 대화 관리"}).click();
   await widget.getByRole("button", {name: "제목 변경"}).click();
   await widget.getByRole("textbox", {name: "대화 제목"}).fill("발표용 대화");
@@ -591,9 +591,10 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await widget.getByRole("button", {name: "삭제 확인", exact: true}).click();
   await expect(widget.locator(".slotbot-history-list")).toHaveCount(0);
   expect(deleteCount).toBe(1);
-  await widget.getByRole("button", {name: "대화 기록"}).click();
+  await widget.getByRole("button", {name: "대화 목록"}).click();
+  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
   await expect(widget.locator(".slotbot-history-item")).toHaveCount(0);
-  await widget.getByRole("button", {name: "대화 기록"}).click();
+  await widget.getByRole("button", {name: "대화 목록"}).click();
   await widget.getByRole("textbox").fill("new question");
   await widget.getByRole("button", {name: "질문 보내기"}).click();
   await expect.poll(() => requests.length).toBe(2);
