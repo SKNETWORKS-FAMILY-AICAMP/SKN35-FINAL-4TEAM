@@ -36,6 +36,12 @@ PACK = ROOT / "packs/it_ops/v0.5-350-1218"
 HASH, CHANGED = "sha256:" + "a" * 64, "sha256:" + "b" * 64
 
 
+@pytest.fixture(autouse=True)
+def own_profiles(tmp_path, monkeypatch):
+    """러너가 저장하는 연결이 이 PC 의 진짜 저장 자리에 안 들어가게."""
+    monkeypatch.setattr("slotagent.runner_profiles.profile_root", lambda: tmp_path / "profiles" / "runner")
+
+
 def about(setup=HASH, **more):
     return {"protocol": 1, "agent": {"name": "my-agent", "version": "0.1.0"}, "setup_hash": setup, "models": [], **more}
 
@@ -369,6 +375,20 @@ def test_runner_script_solves_with_a_command_on_this_pc(web, golden, tmp_path, m
                 assert not running.done(), await running
                 exp = await asyncio.to_thread(start, web, *row, tasks=lambda tasks: tasks[:1])
                 results = await running
+                # 한 번 연결한 뒤에는 코드 없이. 점검은 풀이도 버전도 만들지 않음
+                again = ["--url", url, "--gateway-url", at.gateway.url.rsplit("/runner/", 1)[0], "--name", "my-agent", "--agent-version", "0.1.0",
+                         "--wait", "0"]
+                command = ["--", sys.executable, "my_agent.py", "{mcp_url}", "x"]
+                assert await cli_runner.main([*again, "--check", *command]) == []
+                assert web.conn.execute("SELECT count(*) FROM sa_agent_versions WHERE agent_id=%s", (made["agent_id"],)).fetchone() == (1,)
+                assert await cli_runner.main([*again, *command]) == []
+                assert web.conn.execute("SELECT count(*) FROM sa_agent_versions WHERE agent_id=%s", (made["agent_id"],)).fetchone() == (2,)
+                with pytest.raises(SystemExit, match="저장한 연결이 없습니다"):
+                    await cli_runner.main([*again, "--profile", "other", *command])
+                web.conn.execute("UPDATE sa_agents SET runner_token_revoked_at=now() WHERE agent_id=%s", (made["agent_id"],))
+                for extra in (["--check"], []):
+                    with pytest.raises(SystemExit, match="연결이 끊겼습니다"):
+                        await cli_runner.main([*again, *extra, *command])
             server.should_exit = True
             await api
             return exp, results
@@ -384,6 +404,40 @@ def test_runner_script_solves_with_a_command_on_this_pc(web, golden, tmp_path, m
     assert command[1] == str(file.resolve())   # 빈 폴더에서 실행해도 찾음
     file.write_text(FAKE_CLI + "\n", encoding="utf-8")
     assert cli_runner.prepare([sys.executable, "my_agent.py", "{mcp_url}"], [])[1] != before
+
+
+def test_connection_code_may_start_with_a_dash(monkeypatch):
+    seen = []
+
+    def connect(url, profile, code):
+        seen.append(code)
+        raise SystemExit("여기까지")
+    monkeypatch.setattr(cli_runner, "connect", connect)
+    for command in (["--code", "-abc"], ["--code=-abc"], []):
+        with pytest.raises(SystemExit, match="여기까지"):
+            asyncio.run(cli_runner.main(["--url", "http://127.0.0.1:9", *command, "--agent-version", "1", "--", sys.executable, "--code", "x"]))
+    assert seen == ["-abc", "-abc", None]
+
+
+def test_runner_sends_again_while_the_server_is_replaced(monkeypatch):
+    monkeypatch.setattr(cli_runner, "POLL_SEC", 0)
+    answers = [httpx.ConnectError("x"), httpx.Response(502), httpx.Response(504), httpx.Response(503)]
+
+    def reply(request):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    async def send():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(reply), base_url="http://x") as http:
+            return (await cli_runner._post(http, "finish", {})).status_code
+
+    assert asyncio.run(send()) == 503 and not answers   # 503 은 관문이 답한 것이라 부르는 쪽이 정함
+    monkeypatch.setattr(cli_runner, "OUTAGE_SEC", -1)
+    answers.append(httpx.ConnectError("x"))
+    with pytest.raises(SystemExit, match="연결하지 못했습니다"):
+        asyncio.run(send())
 
 
 def test_stopped_experiment_and_dead_gateway_leave_nothing_running(web, golden):

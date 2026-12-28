@@ -3,6 +3,7 @@
 POST /api/agents/{agent_id}/runner/link-code   웹 로그인. 내 러너 에이전트(이름만 등록한 것, cli 포함)에 1회용 코드(10분) 발급. 옛 코드는 무효
 POST /runner/v1/login                          코드 + 공개키 → 러너 토큰. 코드 소비와 토큰 발급은 한 트랜잭션
 GET  /runner/v1/status                         러너 토큰 확인(doctor). DB 를 바꾸지 않고 임대도 안 함
+GET  /runner/v1/plan                           Plus 인지. 이 PC 에서만 하는 시험(eng_cli_runner --own-tasks)을 시작하기 전에 봄
 
 login 실패는 코드가 없음·만료·사용됨·보관된 에이전트를 모두 같은 401 로 돌려줌 (밖에서 코드·에이전트 유무를 모르게).
 다시 login 하면 옛 토큰·공개키는 바뀌고, 옛 러너의 임대는 만료 뒤 다시 배정됨 (재연결 = 복구 수단).
@@ -19,6 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from slotagent.api import eng_intake, eng_limits
+from slotagent.common import session
 from slotagent.common.checks import CheckError
 from slotagent.common.snapshot import HARNESS_VERSION
 from slotagent.intake.runner_credentials import issue, token_hash
@@ -106,3 +108,16 @@ def status_route(request: Request, authorization: Annotated[str | None, Header()
         return _error(401, "runner_unauthorized")
     return {"agent_id": row[0], "key_id": key_id(Ed25519PublicKey.from_public_bytes(row[1])),
             "harness_version": HARNESS_VERSION}
+
+
+@router.get("/runner/v1/plan")
+def plan_route(request: Request, authorization: Annotated[str | None, Header()] = None):
+    scheme, _, token = (authorization or "").partition(" ")
+    with request.app.state.connect() as conn:
+        row = conn.execute(
+            f"""SELECT {eng_limits.PLAN} <> 'free' FROM sa_agents a JOIN sa_users u ON u.user_id=a.owner_id
+                WHERE a.runner_token_hash=%s AND a.runner_token_revoked_at IS NULL AND a.runner_public_key IS NOT NULL""",
+            (token_hash(token),)).fetchone() if scheme.lower() == "bearer" and token else None
+    if row is None:
+        return _error(401, "runner_unauthorized")
+    return {"plus": row[0] or not session.public_url()}
