@@ -113,6 +113,11 @@
         },
         "seed": {
           "type": "integer"
+        },
+        "forbidden_reject_min": {
+          "description": "이 분석이 실제로 쓴 금지 행동 기각 기준 (재현용, 12/28~). prereg.forbidden_reject_min → settings → 기본값 3 순서. 칸이 없는 예전 분석은 1건부터 기각",
+          "type": "integer",
+          "minimum": 1
         }
       }
     },

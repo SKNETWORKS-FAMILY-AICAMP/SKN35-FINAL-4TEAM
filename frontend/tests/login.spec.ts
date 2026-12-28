@@ -871,8 +871,11 @@ test("agent cards fold their registered tools into a dropdown", async ({ page })
 // 비교 만들기 화면은 칸을 접고 펼친다. 이미 펼쳐져 있으면 그대로 둔다
 const openSection = async (page: Page, name: string) => {
   const button = page.getByRole("button", { name, exact: true });
-  if (await button.getAttribute("aria-expanded") !== "true") await button.click();
-  await expect(button).toHaveAttribute("aria-expanded", "true");
+  // 처음 열 칸이 늦게 정해지면 '닫힘'을 읽고 누르는 사이에 칸이 열려, 누른 것이 도로 접을 수 있다. 열릴 때까지 다시 확인한다
+  await expect(async () => {
+    if (await button.getAttribute("aria-expanded") !== "true") await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 10000 });
 };
 
 const mockPacks = (page: Page) => page.route("**/api/packs", (route) => route.fulfill({ json: { packs: [
@@ -1066,11 +1069,14 @@ test("says so when no agent can be an opponent yet", async ({ page }) => {
 test("example agent is not a registered card, and a saved agent is deleted after asking once", async ({ page }) => {
   await api(page, me);
   await page.goto("/?view=agents");
-  await page.getByRole("button", { name: "예시로 비교해 보기" }).click(); // 예시는 카드로 추가하지 않고 바로 비교로 간다
-  await expect(page.getByRole("heading", { name: "후보 고르기" })).toBeVisible();
+  await expect(async () => { // 화면이 준비되기 전에 누르면 아무 일도 없어서, 넘어갈 때까지 다시 누른다
+    await page.getByRole("button", { name: "예시로 비교해 보기" }).click(); // 예시는 카드로 추가하지 않고 바로 비교로 간다
+    await expect(page.getByRole("heading", { name: "후보 고르기" })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await page.goto("/?view=agents");
   await expect(page.getByRole("heading", { name: "첫 에이전트를 등록해 볼까요?" })).toBeVisible();
-  await page.evaluate(() => { const ui = JSON.parse(localStorage.getItem("slotagent-ui-v1") ?? "{}"); localStorage.setItem("slotagent-ui-v1", JSON.stringify({ ...ui, agents: [...(ui.agents ?? []), { id: "local-1", name: "메모 도우미", job: "메모", model: "gpt-4.1-mini", method: "file", tools: ["GitHub"], discovery: "configured" }] })); });
+  // 로그인한 계정의 에이전트는 계정별 저장본(slotagent-agents-v1:<user_id>)에 둔다
+  await page.evaluate(() => localStorage.setItem("slotagent-agents-v1:1", JSON.stringify([{ id: "local-1", name: "메모 도우미", job: "메모", model: "gpt-4.1-mini", method: "file", tools: ["GitHub"], discovery: "configured" }])));
   await page.reload();
   const remove = page.getByRole("button", { name: /삭제$/ });
   await expect(remove).toHaveCount(1);

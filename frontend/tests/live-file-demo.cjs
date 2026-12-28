@@ -37,11 +37,11 @@ async function main() {
     await page.getByText("직접 만든 후보가 있다면 JSON으로 넣기").click();
     await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
     await page.getByRole("button", { name: "후보 추가" }).click();
-    const save = page.getByRole("button", { name: "저장하고 실행 화면으로" });
+    const save =page.getByRole("button", { name: "저장하고 실행 화면으로" });
     await save.waitFor({ state: "visible" });
     await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent === "저장하고 실행 화면으로" && !b.disabled));
     await save.click();
-    const pdf = page.getByRole("link", { name: "리포트 PDF 다운로드" });
+    const pdf = page.locator(".result-header-download").getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
     await pdf.waitFor({ state: "visible", timeout: 90000 });
     const experimentId = new URL(page.url()).searchParams.get("experiment");
     const status = await page.request.get(`/api/experiments/${experimentId}/status`);

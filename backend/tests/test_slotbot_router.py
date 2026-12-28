@@ -200,6 +200,10 @@ def test_multiturn_llm_receives_structured_context_and_new_priority():
     assert payload == {"text": "그럼 어떨까?", "conversation_context": {
         "previous_intent": "result", "candidates": ["B"], "aspects": ["success_rate"],
         "priority": "success_rate",
+        "recent_turns": [
+            {"intent": "result", "aspects": ["cost_per_success"]},
+            {"intent": "result", "aspects": ["success_rate"]},
+        ],
     }}
     assert answer["candidates"] == ["B"]
     assert calls[-1]["aspects"] == ["verdict"]
@@ -280,3 +284,159 @@ def test_impossible_minimum_difference_is_not_displayed_as_a_target():
     assert "280.2" not in projected["evidence"][0]["text"]
     assert projected["evidence"][1] == content["evidence"][1]
     assert content["evidence"][0] == evidence and "280.2" in evidence["text"]
+
+
+def test_unsaved_draft_follows_user_preferences_and_recommends_pack(monkeypatch):
+    from slotagent.chatbot import guide, guide_hybrid
+
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C2")
+    def unavailable():
+        raise ValueError("no external embeddings in regression")
+    # C2 constructs its scorer before the exact FAQ lookup, but must not query it.
+    class NoExternalScorer:
+        threshold = 0.35
+
+        def scores(self, question):
+            return unavailable()
+
+    monkeypatch.setattr(guide_hybrid, "runtime_scorer", NoExternalScorer)
+    # The public FAQ and structured preferences must work without embeddings or an LLM.
+    calls = []
+    def reader(query):
+        calls.append(query["text"])
+        return guide.retrieve(query)
+    graph = router.build(readers=router.Readers(guide=reader)).compile(checkpointer=InMemorySaver())
+    def ask(text):
+        return router.ask(graph, text, user_id=1, context={}, thread_id="manual-draft-test")
+    first = ask("비교 목적 설정 등록한 IT 운영 도우미의 기존 도구 구성과 도구 검색 방식을 비교하고 싶어.")
+    assert first["route"] == "prep"
+    assert first["sections"][0]["draft"]["goal"].startswith("등록한 IT 운영 도우미")
+    assert first["next_action"] is None and not first["sections"][0]["handed_off"]
+    assert first["message"].endswith("비교하도록 설정했어요.")
+    second = ask("성공률은 최대한 유지하면서 비용을 줄이는 게 목표야.")
+    assert second["route"] == "prep"
+    assert "비용을 줄이는" in second["sections"][0]["draft"]["goal"]
+    assert second["next_action"] is None and "IT 운영 도우미" not in second["message"]
+    third = ask("기준 1개와 도구 검색 후보 1개만 비교해줘.")
+    assert third["route"] == "prep"
+    assert third["sections"][0]["draft"]["candidate_count"] == 1
+    assert third["next_action"] is None and third["message"] == "기준 1개와 후보 1개를 비교하도록 설정했어요."
+    fourth = ask("성공률, 성공 1건당 비용, 응답 지연시간을 비교하고 싶어.")
+    assert fourth["route"] == "prep"
+    assert set(fourth["sections"][0]["draft"]["metrics"]) == {"success_rate", "cost_per_success", "latency_p50"}
+    assert fourth["next_action"] is None and fourth["message"] == "평가 지표에 응답 지연시간도 추가했어요."
+    repeat = ask("성공률, 성공 1건당 비용, 응답 지연시간을 비교하고 싶어.")
+    assert repeat["next_action"] is None and "이미 반영된 조건" in repeat["message"]
+    fifth = ask("어떤 시험 문제 세트를 고르면 될까?")
+    assert fifth["route"] == "guide"
+    assert "IT 운영 도우미" in calls[-1]
+    data = fifth["sections"][0]["data"]
+    assert data["found"] and "IT 운영(it_ops)" in data["lines"][0]
+    assert "연습 문항" in data["lines"][0] and "최종 평가 문항" in data["lines"][0]
+    sixth = ask("지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마.")
+    draft = sixth["sections"][0]["draft"]
+    assert draft["candidate_count"] == 1 and "비용을 줄이는" in draft["goal"]
+    assert set(draft["metrics"]) == {"success_rate", "cost_per_success", "latency_p50"}
+    assert "아직 저장하거나 실행하지 않았습니다" in sixth["message"]
+    assert sixth["next_action"] == {"label": "실험 준비 화면", "href": "/live"}
+    assert sixth["sections"][0]["handed_off"]
+    assert "비교 목표:" in sixth["message"] and "비교 구성:" in sixth["message"] and "평가 지표:" in sixth["message"]
+    assert "handoff" not in sixth["sections"][0]
+    assert len(calls) == 1
+    changed = ask("후보 2개만 비교해줘.")
+    assert changed["next_action"] is None
+    assert changed["message"] == "기준 1개와 후보 2개를 비교하도록 설정했어요."
+    assert changed["sections"][0]["draft"]["candidate_count"] == 2
+    final_changed = ask("지금까지 전체 조건을 정리해줘.")
+    assert final_changed["next_action"]["href"] == "/live"
+    assert "기준 1개 + 후보 2개" in final_changed["message"]
+
+def test_hybrid_conflict_refines_weak_rule_but_keeps_explicit_reads():
+    classifier = FakeClassifier({"intents": ["result"], "aspects": ["overview"]})
+    graph = router.build(classifier=classifier, readers=_readers([])).compile()
+    assert router.ask(graph, "성공률 알려줘", user_id=1, context=BASE)["route"] == "result"
+    assert not classifier.seen
+    answer = router.ask(graph, "결과 어떻게 해석해?", user_id=1, context=BASE)
+    assert answer["route"] == "result" and answer["source"] == "llm"
+    assert classifier.seen == ["결과 어떻게 해석해?"]
+
+
+def test_hybrid_conflict_failure_preserves_rule():
+    graph = router.build(classifier=FakeClassifier(error=ModelError("bad_reply"))).compile()
+    answer = router.ask(graph, "결과 어떻게 해석해?", user_id=1, context=BASE)
+    assert answer["route"] == "guide" and answer["source"] == "rules"
+
+
+def test_long_thread_recent_context_is_bounded_and_does_not_copy_raw_text():
+    model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+    graph = router.build(classifier=router.LLMRouter(model, "openai", "fake"),
+                         readers=_readers([])).compile(checkpointer=InMemorySaver())
+    for i in range(75):
+        router.ask(graph, f"후보 B 비용 알려줘 개인메모{i}", user_id=1, context=BASE, thread_id="long")
+    router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE, thread_id="long")
+    payload = json.loads(model.requests[0]["messages"][-1]["content"])
+    recent = payload["conversation_context"]["recent_turns"]
+    assert len(recent) == 5
+    assert all(t == {"intent": "result", "aspects": ["cost_per_success"]} for t in recent)
+    assert "개인메모" not in json.dumps(payload, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(("initial", "topic", "followup"), [
+    ("Runner 연결 순서를 알려줘", "Runner", "그 단계에서 실패하면 무엇을 확인해야 해?"),
+    ("Runner doctor는 어떻게 사용해?", "Runner", "이 명령이 오류 나면 어떻게 해결해?"),
+    ("파일 명세 등록 방법 알려줘", "파일 명세", "그 과정에서 문제가 생기면 뭘 확인해?"),
+    ("외부 API 연결 방법을 알려줘", "외부 API", "그럼 실패하면 어디부터 점검해?"),
+    ("파일 명세 등록 방법 알려줘", "파일 명세", "오류가 발생하면 어떻게 해결해야 해?"),
+])
+def test_contextual_operational_followup_does_not_read_stale_result(monkeypatch, initial, topic, followup):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    calls, guide_queries = [], []
+
+    def guide(query):
+        guide_queries.append(query["text"])
+        return {"found": True, "lines": ["안내"], "citations": []}
+
+    classifier = FakeClassifier({"intents": ["result"], "aspects": ["overview"]})
+    graph = router.build(classifier=classifier, readers=router.Readers(
+        result=_readers(calls).result, guide=guide)).compile(checkpointer=InMemorySaver())
+
+    def ask(text):
+        return router.ask(graph, text, user_id=1, context=BASE, thread_id="mixed")
+
+    assert ask("후보 B 비용 알려줘")["route"] == "result"
+    assert ask(initial)["route"] == "guide"
+    answer = ask(followup)
+    assert answer["route"] == "guide" and not answer["aspects"] and not answer["candidates"]
+    assert len(calls) == 1 and guide_queries[-1].startswith(topic)
+    assert followup in guide_queries[-1]
+    # Explicit new result target must override the guide, despite reference words.
+    comparison = ask("그럼 후보별 성공률 차이는 얼마야?")
+    assert comparison["route"] == "result" and not comparison["candidates"]
+    assert calls[-1]["experiment_id"] == 7 and "success_rate" in calls[-1]["aspects"]
+    assert ask("그럼 판단 보류인 이유가 뭐야?")["route"] == "result"
+    assert "hold_reason" in calls[-1]["aspects"]
+    assert ask("외부 API 등록 실패 원인을 어떻게 확인해?")["route"] == "guide"
+    assert ask("이 단계가 실패하면 뭘 점검해?")["route"] == "guide"
+    assert guide_queries[-1].startswith("외부 API") and len(calls) == 3
+    assert not classifier.seen
+
+
+def test_llm_implicit_guide_query_is_grounded_in_immediate_topic(monkeypatch):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    calls, queries = [], []
+
+    def guide(query):
+        queries.append(query["text"])
+        return {"found": True, "lines": ["안내"], "citations": []}
+
+    classifier = FakeClassifier({"intents": ["guide"]})
+    graph = router.build(classifier=classifier, readers=router.Readers(
+        result=_readers(calls).result, guide=guide)).compile(checkpointer=InMemorySaver())
+    def ask(text):
+        return router.ask(graph, text, user_id=1, context=BASE, thread_id="llm-mixed")
+
+    assert ask("후보 B 비용 알려줘")["route"] == "result"
+    assert ask("파일 명세 등록 방법 알려줘")["route"] == "guide"
+    answer = ask("그럼 더 자세히?")
+    assert answer["route"] == "guide" and answer["source"] == "llm"
+    assert queries[-1] == "파일 명세: 그럼 더 자세히?" and len(calls) == 1

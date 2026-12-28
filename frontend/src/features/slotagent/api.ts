@@ -31,10 +31,14 @@ async function call<T>(path: string, method = "GET", body?: unknown, cache?: Req
 }
 
 const base = (id: number) => `/api/experiments/${id}`;
-export type RunQuote = { trials: number; estimated_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
+export type SlotBotSummary = { status: "ready" | "not_ready"; analysis_id?: number; message: string; lines: string[]; notes: string[] };
+export const getSlotBotSummary = (id: number) => call<SlotBotSummary>(`/api/chat/experiments/${id}/summary`, "GET", undefined, "no-store");
+export type RunQuote = { trials: number; estimated_krw: [number, number] | null; judge_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
 export const getRunQuote = (id: number) => call<RunQuote>(`${base(id)}/run-quote`, "GET", undefined, "no-store");
 export const runExperiment = (id: number, quoteId: string, budget: number) =>
   call<RunResponse>(`${base(id)}/run-approved`, "POST", { quote_id: quoteId, budget_krw: budget, confirmed: true });
+export const continueGrading = (id: number, requestId: string, addKrw: number) =>
+  call<StatusResponse>(`${base(id)}/grading/continue`, "POST", { request_id: requestId, add_krw: addKrw, confirmed: true });
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
 export const getComparisonSummary = (id: number) => call<{
   kind: "standard" | "tool" | "prompt" | "e3";
@@ -97,7 +101,8 @@ export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);
 
-export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number; split?: "dev" | "held" };
+export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number; split?: "dev" | "held";
+  selected_candidate_ids?: number[]; focus?: ("accuracy" | "cost" | "latency")[]; initial_goal?: string };
 type ChatPending =
   | { kind: "goal"; goal: { focus?: string[]; text?: string; priority?: string | null; reference_candidates?: string[] } }
   | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string; split?: "dev" | "held" } }
@@ -105,7 +110,7 @@ type ChatPending =
   | { kind: "blocked"; error: { code: string } };
 export type ChatTurn = { thread_id: string; pending: ChatPending | null };
 
-export const startChat = (context: ChatContext, text: string, request_id?: string) =>
+export const startChat = ({ initial_goal: _initialGoal, ...context }: ChatContext, text: string, request_id?: string) =>
   call<ChatTurn>("/api/chat/threads", "POST", { ...context, text, request_id });
 export const startChatFromResult = (threadId: string, handoffId: string) =>
   call<ChatTurn>("/api/chat/threads/from-result", "POST", { thread_id: threadId, handoff_id: handoffId });
@@ -117,6 +122,10 @@ export type ResultAnswer = { message: string } | {
   analysis_id: number;
   report_ids: number[];
   report_only?: boolean;
+  diagnostic_only?: boolean;
+  improvement_offer?: boolean;
+  practice_insight?: boolean;
+  focused?: boolean;
   summary?: boolean;
   verdict: string | null;
   metrics: string[];
@@ -136,12 +145,18 @@ export type ResultPrepHandoff = {
   priority: string | null; candidates: string[]; aspects: string[];
 };
 
+export type SlotBotDraftPreferences = {
+  goal?: string;
+  candidate_count?: 1 | 2;
+  metrics?: ("success_rate" | "cost_per_success" | "latency_p50")[];
+};
+
 type SlotBotSection =
   | { kind: "experiments"; available: boolean; data?: { experiments: { experiment_id: number; status: string; created_at: string }[]; limit: number; locked_count?: number } }
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
-  | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }
-  | { kind: "guide"; available: boolean; data?: { found: boolean; answer?: string; generation_status?: "generated" | "extractive" | "insufficient"; answer_citations?: { heading: string; path: string; document_version: string; content_sha256: string; quote: string }[]; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
+  | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff; draft?: SlotBotDraftPreferences }
+  | { kind: "guide"; available: boolean; data?: { found: boolean; answer?: string; table?: { headers: string[]; rows: string[][]; note?: string }; generation_status?: "generated" | "extractive" | "insufficient"; answer_citations?: { heading: string; path: string; document_version: string; content_sha256: string; quote: string }[]; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
 
 export type SlotBotAnswer = {
   thread_id: string;
@@ -161,7 +176,14 @@ export type SlotBotHistoryMessage = {
   content: string | null;
   redacted?: boolean;
 };
-export const getSlotBotHistory = (threadId: string) =>
+export type SlotBotConversation = {
+  conversation_id: string; last_message_at: string; message_count: number; title: string; cursor: number;
+};
+export const listSlotBotConversations = (before?: number) =>
+  call<{ conversations: SlotBotConversation[]; next_before: number | null }>(
+    `/api/chat/history?slotbot_only=true&limit=20${before ? `&before=${before}` : ""}`, "GET", undefined, "no-store"
+  );
+export const getSlotBotHistory = (threadId: string, before?: number) =>
   call<{ conversation_id: string; messages: SlotBotHistoryMessage[] }>(
-    `/api/chat/history/${encodeURIComponent(threadId)}?limit=200`, "GET", undefined, "no-store"
+    `/api/chat/history/${encodeURIComponent(threadId)}?limit=200${before ? `&before=${before}` : ""}`, "GET", undefined, "no-store"
   );

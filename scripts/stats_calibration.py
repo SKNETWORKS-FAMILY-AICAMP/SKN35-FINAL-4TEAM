@@ -19,7 +19,7 @@
   false_superior  실제 차이가 0 인데 우월이라고 한 비율
   coverage        95% 구간이 실제 차이를 담은 비율 (구간을 낸 경우만)
   ni_power        실제 차이가 0 일 때 비열등을 입증한 비율, ni_power_planned = sample_size 가 미리 말한 확률
-확증 최소 유형 수를 1 로 낮춘 값(raw)도 같이 적어, 최소 유형 수를 두기 전에 어땠는지 볼 수 있게 합니다.
+12/28부터 판정에 유형 수 하한(10개)을 두지 않으므로 하한 없이 센 값만 적습니다. 12/22 결과 파일의 raw_ 칸이 이 값과 같은 뜻입니다.
 """
 
 from __future__ import annotations
@@ -65,25 +65,22 @@ def one_cell(args) -> dict:
     out = {"templates": templates, "tasks_per_template": tasks, "p_base": p_base}
     for diff in (-MARGIN / 100, 0.0):   # 마진만큼 나쁠 때, 같을 때
         rng = np.random.default_rng([SEED, index, int(diff != 0)])
-        count = dict.fromkeys(("ni", "sup", "raw_ni", "raw_sup", "covered", "computed"), 0)
+        count = dict.fromkeys(("ni", "sup", "covered", "computed"), 0)
         inputs = []
         for sim in range(sims):
             boot = analyze.bootstrap_pair(make_pair(rng, templates, tasks, p_base, p_base + diff),
                                           seed=[SEED, index, sim], n_boot=n_boot)
             inputs.append(analyze.design_inputs(boot))
-            for prefix, floor in (("", analyze.MIN_CONFIRMATORY_TEMPLATES), ("raw_", 1)):
-                saved, analyze.MIN_CONFIRMATORY_TEMPLATES = analyze.MIN_CONFIRMATORY_TEMPLATES, floor
-                code = analyze.success_conclusion(boot, prereg=PREREG, ci_level=0.95)["code"]
-                analyze.MIN_CONFIRMATORY_TEMPLATES = saved
-                count[prefix + "sup"] += code == "superior"
-                count[prefix + "ni"] += code in ("superior", "noninferior", "noninferior_but_lower")
+            code = analyze.success_conclusion(boot, prereg=PREREG, ci_level=0.95)["code"]
+            count["sup"] += code == "superior"
+            count["ni"] += code in ("superior", "noninferior", "noninferior_but_lower")
             if analyze.not_computable(boot) is None:
                 ci = analyze._success_interval(boot, 0.95)
                 count["computed"] += 1
                 count["covered"] += ci.low <= diff + 1e-9 and ci.high >= diff - 1e-9
         coverage = round(count["covered"] / count["computed"], 3) if count["computed"] else None
         if diff:
-            out |= {"false_ni": count["ni"] / sims, "raw_false_ni": count["raw_ni"] / sims, "coverage_worse": coverage}
+            out |= {"false_ni": count["ni"] / sims, "coverage_worse": coverage}
         else:
             # 미리 말한 확률: 이 조건에서 잰 엇갈림·상관의 평균을 sample_size 에 넘긴 값
             mean = {k: float(np.mean([i[k] for i in inputs if k in i])) for k in ("discordance", "template_corr", "rep_corr")
@@ -92,7 +89,7 @@ def one_cell(args) -> dict:
                 mean["rep_corr"] = max(mean["rep_corr"], mean["template_corr"])
             plan = sample_size(MARGIN, 0.05, 0.8, p_base, tasks_per_template=tasks, reps=REPS,
                                available_templates=templates, **mean)
-            out |= {"false_superior": count["sup"] / sims, "raw_false_superior": count["raw_sup"] / sims,
+            out |= {"false_superior": count["sup"] / sims,
                     "coverage_equal": coverage, "ni_power": count["ni"] / sims,
                     "ni_power_planned": plan["power_if_equal"]}
     return out
@@ -154,10 +151,10 @@ def main() -> None:
     jobs = [(i, cell, args.sims, args.n_boot) for i, cell in enumerate(GRID)]
     with ProcessPoolExecutor(args.workers) as pool:
         rows = list(pool.map(one_cell, jobs))
-    print(f"{'유형':>3} {'문항':>3} {'성공률':>5} | {'잘못된 비열등':>8} (하한 전) | {'잘못된 우월':>7} (하한 전) | 구간 포함률 | 비열등 확률 실제/예상")
+    print(f"{'유형':>3} {'문항':>3} {'성공률':>5} | {'잘못된 비열등':>8} | {'잘못된 우월':>7} | 구간 포함률 | 비열등 확률 실제/예상")
     for r in rows:
-        print(f"{r['templates']:>4} {r['tasks_per_template']:>4} {r['p_base']:>7} | {r['false_ni']:>10.3f} ({r['raw_false_ni']:.3f}) | "
-              f"{r['false_superior']:>9.3f} ({r['raw_false_superior']:.3f}) | {r['coverage_worse']} {r['coverage_equal']} | "
+        print(f"{r['templates']:>4} {r['tasks_per_template']:>4} {r['p_base']:>7} | {r['false_ni']:>10.3f} | "
+              f"{r['false_superior']:>9.3f} | {r['coverage_worse']} {r['coverage_equal']} | "
               f"{r['ni_power']:.2f} / {r['ni_power_planned']}")
     save(args, rows, 0.95)
 

@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from openai import OpenAI
 
-from slotagent.chatbot import guide, guide_hybrid
+from slotagent.chatbot import guide
 from slotagent.chatbot.guide_security import sensitive_text
 
 MODEL = "text-embedding-3-small"
@@ -37,13 +37,20 @@ def document_signature(sections, *, legacy_brand=False):
 
 def load_documents(path, sections):
     obj = json.loads(path.read_text(encoding="utf-8"))
-    valid_signatures = {document_signature(sections), document_signature(sections, legacy_brand=True)}
-    if obj.get("signature") not in valid_signatures or obj.get("model") != MODEL or obj.get("dimensions") != DIMENSIONS:
+    if obj.get("model") != MODEL or obj.get("dimensions") != DIMENSIONS:
         raise ValueError("stale document embedding artifact")
     matrix = np.asarray(obj["vectors"], dtype=float)
-    if matrix.shape != (len(sections), DIMENSIONS) or not np.isfinite(matrix).all() or np.any(np.linalg.norm(matrix, axis=1) == 0):
+    if matrix.ndim != 2 or matrix.shape[1] != DIMENSIONS or not 0 < len(matrix) <= len(sections):
         raise ValueError("invalid document embedding artifact")
-    return matrix
+    # Appending public FAQs does not invalidate embeddings of the unchanged prefix.
+    # Verify the exact original signature; new sections remain lexical-only until rebuilt.
+    prefix = sections[:len(matrix)]
+    valid_signatures = {document_signature(prefix), document_signature(prefix, legacy_brand=True)}
+    if obj.get("signature") not in valid_signatures:
+        raise ValueError("stale document embedding artifact")
+    if not np.isfinite(matrix).all() or np.any(np.linalg.norm(matrix, axis=1) == 0):
+        raise ValueError("invalid document embedding artifact")
+    return np.pad(matrix, ((0, len(sections) - len(matrix)), (0, 0)))
 
 
 def embed_query(text):
@@ -82,7 +89,9 @@ class RuntimeScorer:
                     raise ValueError("embedding unavailable")
                 try:
                     matrix = load_documents(self.path, guide.get_guide_index().sections)
-                    self.documents = guide_hybrid.SemanticVectorScorer(matrix, lambda _: None).matrix
+                    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+                    # Zero rows represent new, unembedded FAQs, not semantic matches.
+                    self.documents = np.divide(matrix, norms, out=np.zeros_like(matrix), where=norms != 0)
                     log.info("guide embedding artifact ready; sections=%d", len(matrix))
                 except Exception:
                     self.retry_at = now + COOLDOWN

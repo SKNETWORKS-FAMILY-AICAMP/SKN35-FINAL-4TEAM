@@ -13,7 +13,7 @@
 
 - 예외 하나: `sa_domains` 의 PK 는 자연 키 `domain_code`(it_ops 등). FK 도 `domain_code`
 - PK 단수 이름은 `common/db_names.py` 의 `PK` 표 (`answer_conditions` → `answer_condition_id`, `experiment_candidates` → `experiment_candidate_id`, `golden_trajectories` → `golden_trajectory_id`, `cost_ledger` → `cost_ledger_id`)
-- 역할 이름 FK 9개: `sa_agents.owner_id`, `sa_experiments.derived_from`·`created_by`, `sa_labels.labeler_id`, `sa_env_checks.checked_by`, `sa_task_exposures.seen_by`,
+- 역할 이름 FK 10개: `sa_budget_topups.created_by`, `sa_agents.owner_id`, `sa_experiments.derived_from`·`created_by`, `sa_labels.labeler_id`, `sa_env_checks.checked_by`, `sa_task_exposures.seen_by`,
   `sa_comparisons.exp_candidate_id`·`baseline_id`, `sa_cost_ledger.price_setting_id`
 - FK 를 PK 이름과 같게 둔 덕에 `JOIN sa_experiments e USING (experiment_id)` 가 됨.
   `trg_pack_child_locked` 처럼 여러 테이블에 붙는 트리거도 `r.pack_version_id` 하나로 씀

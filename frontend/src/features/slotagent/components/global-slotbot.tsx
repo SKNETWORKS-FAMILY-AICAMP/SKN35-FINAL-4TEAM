@@ -97,7 +97,7 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
         </div>}
         <div className="slotbot-mode-panel" hidden={showSetup}>
           <ChatPanel key={`${account}:${experimentId ?? "general"}`} experimentId={experimentId}
-            storageOwner={account} floating authorize={async () => owner(await refresh()) === account} />
+            storageOwner={account} floating active={open} authorize={async () => owner(await refresh()) === account} />
         </div>
         {setup && <div className="slotbot-mode-panel slotbot-setup-panel" hidden={!showSetup}>
           <PilotChat key={`${account}:${setupKey}`} context={setup} />

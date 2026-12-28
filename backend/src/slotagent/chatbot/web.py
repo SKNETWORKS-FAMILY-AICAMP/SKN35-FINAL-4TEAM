@@ -15,7 +15,8 @@ def _view(graph, thread_id: str) -> dict:
 
 
 def start(graph, *, user_id: int, text: str, agent_version_id: int, slot_id: int, pack_version_id: int,
-          comparison_context: dict | None = None, thread_id: str | None = None, split: str | None = None) -> dict:
+          comparison_context: dict | None = None, thread_id: str | None = None, split: str | None = None,
+          selected_candidate_ids: list[int] | None = None, focus: list[str] | None = None) -> dict:
     if thread_id is not None:
         existing = graph.get_state(runtime.config(thread_id)).values
         if existing:
@@ -28,6 +29,8 @@ def start(graph, *, user_id: int, text: str, agent_version_id: int, slot_id: int
         "slot_id": slot_id, "pack_version_id": pack_version_id,
         **({"split": split} if split is not None else {}),
         **({"comparison_context": comparison_context} if comparison_context else {}),
+        **({"selected_candidate_ids": selected_candidate_ids} if selected_candidate_ids is not None else {}),
+        **({"selected_focus": focus} if focus is not None else {}),
     }, thread_id)
     return _view(graph, thread_id)
 

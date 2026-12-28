@@ -3,8 +3,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
-import { ApiError, autoCandidates, createExperiment, listCandidates, listOpponents, listPacks, registerAgent, registerCandidate, proposePlan, type Opponent, type Pack } from "../api";
+import { ApiError, autoCandidates, createExperiment, listAgents, listCandidates, listOpponents, listPacks, proposePlan, registerAgent, registerCandidate, type Agent, type Opponent, type Pack, type SlotBotDraftPreferences } from "../api";
 import { getAccount } from "../auth";
+import { clearSlotBotDraft, draftMetricLabels, readSlotBotDraft } from "../slotbot-draft";
 import { usePublishSlotBotSetup } from "./slotbot-setup-context";
 
 // 실제 API 로 등록 → 후보 → 계획 제안 → 초안. 입력은 계약 모양 JSON 그대로 (검사는 백엔드가 함).
@@ -69,21 +70,60 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   // 다른 사용자의 에이전트·외부 CLI 에이전트와의 정식 비교는 Plus 전용(dev 464eb629). 로그인 없는 로컬 모드는 막지 않는다
   const [externalAllowed, setExternalAllowed] = useState(false);
   const [subscriptionRequired, setSubscriptionRequired] = useState(false);
+  const [draft, setDraft] = useState<SlotBotDraftPreferences | null>(null);
+  const [draftOwner, setDraftOwner] = useState<string | null>(null);
+  const [draftNotice, setDraftNotice] = useState("");
+  const [draftAgents, setDraftAgents] = useState<Agent[] | null>(null);
+  const [draftAgentError, setDraftAgentError] = useState("");
   const candidateCount = extra.length;
+  const candidateLimit = draft?.candidate_count ?? 2;
+  const countMatches = !draft?.candidate_count || candidateCount === draft.candidate_count;
   const smoke = size > 0;
   const locked = busy || experimentId !== null; // 저장한 뒤 실행 화면으로 넘어가는 동안은 바꾸지 않는다
 
   useEffect(() => {
     let current = true;
-    const refresh = () => getAccount().then(({ options, me }) => {
-      if (current) setExternalAllowed(!options.providers.length || me?.plan === "subscription");
-    }).catch(() => { if (current) setExternalAllowed(false); });
+    let generation = 0;
+    let initialOwner: string | null | undefined;
+    const fromDraft = new URLSearchParams(window.location.search).get("slotbot-draft") === "1";
+    if (fromDraft) setDraftNotice("초안 조건을 불러오고 있어요.");
+    const refresh = () => {
+      const seq = ++generation;
+      return getAccount().then(({ options, me }) => {
+        if (!current || seq !== generation) return;
+        setExternalAllowed(!options.providers.length || me?.plan === "subscription");
+        if (!fromDraft) return;
+        const owner = me ? String(me.user_id) : !options.providers.length ? "local" : null;
+        if (initialOwner === undefined) {
+          initialOwner = owner;
+          const imported = owner ? readSlotBotDraft(owner) : null;
+          setDraft(imported); setDraftOwner(imported ? owner : null);
+          setDraftNotice(imported ? "" : "전달된 초안 조건이 없거나 만료됐어요. SlotBot에서 다시 전달해 주세요.");
+        } else if (owner !== initialOwner) {
+          if (initialOwner) clearSlotBotDraft(initialOwner);
+          setDraft(null); setDraftOwner(null); setDraftAgents(null); setRegistered(null); setAgent(null); setSlotId(null);
+          setExtra([]); setCandidateList(null); setOpponent(null); setPlanned(null); setExperimentId(null); setOpen(undefined);
+          setDraftNotice("로그인 계정이 변경되었어요. SlotBot에서 다시 전달해 주세요.");
+        }
+      }).catch(() => { if (current && seq === generation) {
+        setExternalAllowed(false);
+        if (fromDraft) { setDraft(null); setDraftOwner(null); setDraftAgents(null); setDraftNotice("로그인 상태를 확인하지 못했어요. SlotBot에서 다시 전달해 주세요."); }
+      } });
+    };
     void refresh();
     window.addEventListener("focus", refresh);
     return () => { current = false; window.removeEventListener("focus", refresh); };
   }, []);
 
   const targetVersion = target?.version, targetSlot = target?.slot;
+  useEffect(() => {
+    if (!draftOwner) return;
+    let current = true;
+    listAgents().then(found => { if (current) setDraftAgents(found.filter(a => !a.archived && a.agent_version_id && a.slots?.length)); },
+      (err: Error) => { if (current) setDraftAgentError(err.message); });
+    return () => { current = false; };
+  }, [draftOwner]);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const version = targetVersion ?? Number(params.get("version")), slot = targetSlot ?? Number(params.get("slot"));
@@ -122,8 +162,11 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   const wholeAgent = agentSlot ? agentSlot.service === null : carriedBaseline?.component_kind === "whole_agent";
   // "에이전트 전체" 비교에는 목적 칸이 없어 최종 평가 문항으로 푼다. 그 밖에는 목적을 직접 골라야 계획을 받아 온다
   const purposeChosen = wholeAgent || practice !== null;
-  usePublishSlotBotSetup(purposeChosen && !smoke && versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
-    ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held" } : null);
+  // SlotBot 초안으로 왔으면 고른 후보·중점 지표·목표도 SlotBot 에 함께 넘긴다
+  const focusAxes = {success_rate: "accuracy", cost_per_success: "cost", latency_p50: "latency"} as const;
+  usePublishSlotBotSetup(purposeChosen && !smoke && versionId && slot && extra.length > 0 && countMatches && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
+    ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held",
+      ...(draft ? {selected_candidate_ids: extra, focus: draft.metrics?.map(m => focusAxes[m]), initial_goal: draft.goal} : {}) } : null);
   const opponentList = opponents && opponents.slot === slotId ? opponents.list : null;
   // 에이전트끼리 비교는 내 다른 에이전트와도 Plus 전용(①, 12/27). Free 는 서버가 빈 목록을 주므로 '아직 없어요' 대신 Plus 안내를 띄운다
   const shownOpponents = externalAllowed ? opponentList ?? [] : [];
@@ -148,7 +191,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
 
   // 고른 것이 다 갖춰지면 시험 규모를 바로 받아 온다. 고른 것이 바뀌면 열쇠가 달라져 이전 계획은 쓰지 않는다
   const packNumber = Number(packId);
-  const planKey = versionId && slot && Number.isSafeInteger(packNumber) && packNumber > 0 && extra.length > 0 && !restrictedSelection && purposeChosen
+  const planKey = versionId && slot && Number.isSafeInteger(packNumber) && packNumber > 0 && extra.length > 0 && !restrictedSelection && purposeChosen && countMatches
     ? JSON.stringify({ size, req: { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: packNumber,
       candidate_ids: [slot.baseline_candidate_id, ...extra], ...(practice && { split: "dev", ...(smoke && { reps: 1 }) }) } })
     : "";
@@ -195,7 +238,9 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
     if (!slot) throw new Error("바꿔 볼 부분을 먼저 골라 주세요.");
     if (!pack) throw new Error("평가팩을 골라 주세요.");
     const made = await autoCandidates(slot.slot_id, pack.pack_version_id);
-    setExtra(made.candidates.map((candidate) => candidate.candidate_id)); setSkipped(made.skipped); setOpen("pick");
+    // 초안이 요청한 후보 수보다 많이 만들어지면 어느 것을 쓸지 짐작하지 않고 직접 고르게 둔다
+    setExtra(made.candidates.length > candidateLimit ? [] : made.candidates.map((candidate) => candidate.candidate_id)); setSkipped(made.skipped); setOpen("pick");
+    setExperimentId(null);
     setCandidateList(await listCandidates(slot.slot_id));
   });
   // 상대를 후보로 등록. 같은 상대를 다시 고르면 요청과 키가 같아 서버가 전에 만든 후보 번호를 그대로 준다
@@ -221,12 +266,13 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
     });
   };
   function toggleCandidate(id: number) {
-    setExtra((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
+    setExtra((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : prev.length < candidateLimit ? [...prev, id] : prev);
     setOpen("pick");
   }
   // 저장하고 바로 실행 화면으로 넘어간다
   const create = () => act(async () => {
     if (!proposal || !request) return;
+    if (!countMatches || (draft?.candidate_count && request.candidate_ids.length !== candidateLimit + 1)) throw new Error("초안의 후보 수를 확인해 주세요.");
     const { experiment_id } = await createExperiment({
       agent_version_id: request.agent_version_id, slot_id: request.slot_id, pack_version_id: request.pack_version_id,
       candidates: request.candidate_ids, reps: proposal.reps, prereg: proposal.prereg, plan: proposal.plan,
@@ -241,7 +287,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   const jsonField = <details className="live-json"><summary>직접 만든 후보가 있다면 JSON으로 넣기</summary>
     <div className="field"><label htmlFor="candidate-json">후보 등록 요청 (register_candidate_request)</label><textarea id="candidate-json" rows={6} value={candidateJson} onChange={(e) => setCandidateJson(e.target.value)} placeholder='{"label": "B", "name": "...", "component_spec": {...}}' /></div>
     {rawExternal && !externalAllowed && plusOnly("외부 CLI 에이전트 평가는 Plus 전용이에요.")}
-    <Button onClick={addCandidate} disabled={locked || !candidateJson.trim() || extra.length >= 2 || (rawExternal && !externalAllowed)}>후보 추가</Button>
+    <Button onClick={addCandidate} disabled={locked || !candidateJson.trim() || extra.length >= candidateLimit || (rawExternal && !externalAllowed)}>후보 추가</Button>
   </details>;
   const baselineName = carriedBaseline?.name ?? baseline?.name;
   const pickedNames = slotCandidates.filter((c) => extra.includes(c.candidate_id)).map((c) => c.name);
@@ -322,15 +368,15 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
         })}</div>}
       {opponent && extra.length > 0 && <p role="status" className="small muted mt-2">상대: {opponent.name} (후보 #{extra[0]})</p>}
       {externalAllowed && jsonField}
-    </> } : { id: "pick", title: "무엇과 비교할까요?", short: "비교할 후보", value: pickedNames.join(" · "), done: extra.length > 0, body: () => <>
-      <p className="small muted lv-lead">지금 쓰는 구성을 기준으로, 고른 후보가 더 나은지 봐요. 최대 2개까지 고를 수 있어요.</p>
+    </> } : { id: "pick", title: "무엇과 비교할까요?", short: "비교할 후보", value: pickedNames.join(" · "), done: extra.length > 0 && countMatches, body: () => <>
+      <p className="small muted lv-lead">지금 쓰는 구성을 기준으로, 고른 후보가 더 나은지 봐요. {draft?.candidate_count ? `SlotBot 초안대로 후보 ${candidateLimit}개를 골라 주세요.` : "최대 2개까지 고를 수 있어요."}</p>
       {baseline && <div className="lv-base"><span className="lv-tag">기준</span><b>{baseline.name}</b> <span className="small muted">{baseline.label}</span>{facts(baseline)}</div>}
       {saved.length > 0 && <fieldset className="lv-choices lv-two" disabled={locked}>
         <legend className="sr-only">비교할 후보 고르기</legend>
         {saved.map((candidate) => {
           const on = extra.includes(candidate.candidate_id);
           return <label key={candidate.candidate_id} className="lv-choice lv-check">
-            <input type="checkbox" checked={on} disabled={!on && (extra.length >= 2 || (!!candidate.requires_subscription && !externalAllowed))} onChange={() => toggleCandidate(candidate.candidate_id)} />
+            <input type="checkbox" checked={on} disabled={!on && (extra.length >= candidateLimit || (!!candidate.requires_subscription && !externalAllowed))} onChange={() => toggleCandidate(candidate.candidate_id)} />
             <span><b>{candidate.name}</b> <span className="small muted">{candidate.label}</span>{candidate.requires_subscription && <span className="small muted"> · Plus 전용</span>}{facts(candidate)}</span>
           </label>;
         })}
@@ -359,8 +405,31 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
     </ol>}
     {error && <p role="alert" className="err">{error}</p>}
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
+    {draftNotice && <p role="status" className="banner">{draftNotice}</p>}
+    {draft && <section className="card live-draft-preferences" aria-label="SlotBot에서 전달한 실험 초안">
+      <h2>SlotBot에서 전달한 실험 초안</h2>
+      <dl className="friendly-facts">
+        {draft.goal && <><dt>비교 목표</dt><dd>{draft.goal}</dd></>}
+        {draft.candidate_count && <><dt>비교 구성</dt><dd>기준 1개 + 후보 {draft.candidate_count}개</dd></>}
+        {!!draft.metrics?.length && <><dt>중점 평가 지표</dt><dd>{draft.metrics.map(m => draftMetricLabels[m]).join(", ")}</dd></>}
+      </dl>
+      <p className="small muted">요청한 지표는 비교의 중점 사항이며 기존 평가 지표와 통계 판정 방식은 그대로 유지해요. 에이전트와 후보를 직접 고른 뒤 시험 규모를 확인하고 저장해 주세요. 아직 저장하거나 실행하지 않았어요.</p>
+      <div className="field"><label htmlFor="slotbot-draft-agent">등록된 기준 에이전트와 비교 부분</label>
+        <select id="slotbot-draft-agent" disabled={locked || !draftAgents?.length} value={registered ? `${registered.version}:${registered.slot}` : ""} onChange={e => {
+          const [version, id] = e.target.value.split(":").map(Number);
+          if (!draftAgents?.some(a => a.agent_version_id === version && a.slots?.some(s => s.id === id))) return;
+          setRegistered({version, slot: id}); setAgent(null); setSlotId(id); setExtra([]); setOpponent(null); setCandidateList(null); setPlanned(null); setExperimentId(null); setSkipped([]); setOpen(undefined);
+        }}>
+          <option value="">직접 골라 주세요</option>
+          {draftAgents?.flatMap(a => (a.slots ?? []).map(s => <option key={`${a.agent_version_id}:${s.id}`} value={`${a.agent_version_id}:${s.id}`}>{a.name} · {s.name}</option>))}
+        </select>
+        {draftAgentError && <p role="alert">등록된 에이전트를 불러오지 못했어요. {draftAgentError}</p>}
+        {draftAgents?.length === 0 && <p>등록된 비교 가능 에이전트가 없어요. <a href="/?view=agents">내 에이전트</a>에서 등록해 주세요.</p>}
+      </div>
+      <Button variant="outline" type="button" disabled={locked} onClick={() => { if (draftOwner) clearSlotBotDraft(draftOwner); setDraft(null); setDraftOwner(null); setPlanned(null); setExperimentId(null); }}>전달된 조건 해제</Button>
+    </section>}
     <div className="live-layout"><div className="lv-main">
-    {!registered && <section className="lv-sec is-open">
+    {!registered && !draft && <section className="lv-sec is-open">
       <div className="lv-head"><h2><span className="lv-n" aria-hidden="true">1</span>에이전트 등록</h2></div>
       <div className="lv-body">
         <div className="field"><label htmlFor="agent-json">등록 요청 (register_agent_request)</label><textarea id="agent-json" rows={8} value={agentJson} onChange={(e) => setAgentJson(e.target.value)} placeholder='{"name": "...", "version": {...}}' /></div>
@@ -403,10 +472,11 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
           <p className="small">예상 비용 {totalCost ?? "실행 화면에서 확인해요"}{totalCost && <span className="muted"> (지난 실행 기준)</span>}</p>
         </> : planning ? <p role="status" className="small muted">시험 규모를 계산하고 있어요.</p>
           : plan?.error ? <p role="alert" className="err">{plan.error}</p>
+          : !countMatches && extra.length > 0 ? <p className="small muted">요청한 후보 {candidateLimit}개를 골라 주세요. 지금 {candidateCount}개 골랐어요.</p>
           : <p className="small muted">다 고르면 바로 계산해 드려요.</p>}
       </div>
       {proposal?.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}
-      <Button onClick={create} disabled={locked || !proposal || restrictedSelection}>{experimentId ? "실행 화면으로 가는 중" : "저장하고 실행 화면으로"}</Button>
+      <Button onClick={create} disabled={locked || !proposal || restrictedSelection || !countMatches}>{experimentId ? "실행 화면으로 가는 중" : "저장하고 실행 화면으로"}</Button>
       <p role="status" className="small muted">{experimentId ? "저장했어요. 실행 화면으로 이동해요." : "여기서는 저장만 하고, 실행은 다음 화면에서 시작해요."}</p>
       <details className="live-tech"><summary>기술 정보</summary><p>에이전트 버전 #{versionId ?? "-"} · 슬롯 #{slot.slot_id} · 기준 후보 #{slot.baseline_candidate_id}{extra.map((id) => ` · 후보 #${id}`).join("")}{packId && ` · 문제 세트 #${packId}`}{experimentId && ` · 비교 #${experimentId}`}</p></details>
     </aside>}

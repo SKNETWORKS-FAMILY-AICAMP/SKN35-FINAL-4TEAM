@@ -108,7 +108,7 @@ def _bar(value, maximum, width, color):
     return drawing
 
 
-def render_report_pdf(report: dict) -> bytes:
+def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     content = report["content"]
     candidates = content.get("candidates", [])
     by_label = {c["label"]: c for c in candidates}
@@ -130,7 +130,7 @@ def render_report_pdf(report: dict) -> bytes:
         notes.append("원인 특정 불가")
 
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title=f"SlotAgent 실험 #{report['experiment_id']} 결과",
+    doc = SimpleDocTemplate(buffer, pagesize=A4, title="SlotAgent 예시 결과" if demo else f"SlotAgent 실험 #{report['experiment_id']} 결과",
                             author="SlotAgent", invariant=1, leftMargin=36, rightMargin=36,
                             topMargin=60, bottomMargin=47)
     width = doc.width - 12
@@ -246,18 +246,38 @@ def render_report_pdf(report: dict) -> bytes:
     assumption = next((v for v in premises if v.startswith(("예상 월 비용", "월 비용", "월 호출 수 미입력"))), None)
 
     add("에이전트 구성 비교 분석", title)
-    add("종합 결과 요약" + (f" | 기준 {_short(base, 20)} vs 후보 {_short(challenger, 20)}" if pair else ""), small)
-    if len(pairs) > 1:
-        add(f"첫 번째 저장 비교 요약 (전체 {len(pairs)}건은 상세 페이지 참조). 종합 판정은 전체 실험 기준입니다.", small)
+    multi_pair = len(pairs) > 1
+    add("종합 결과 요약" + (f" | 기준 {_short(base, 20)} vs 후보 {_short(challenger, 20)}"
+                              if pair and not multi_pair else ""), small)
     story.append(Spacer(1, 10))
     status_color, status_fill = map(colors.HexColor, _STATUS[content["verdict"]])
     status_style = ParagraphStyle("Verdict", parent=big, textColor=status_color, fontSize=23, leading=31)
     status_label = ParagraphStyle("VerdictLabel", parent=label_style, textColor=status_color)
-    story.append(panel([p("종합 판정 · " + " · ".join(notes), status_label),
+    story.append(panel([p(("실험 전체 종합 판정" if multi_pair else "종합 판정") + " · " + " · ".join(notes), status_label),
                         p(_VERDICT[content["verdict"]], status_style), p(_short(content["headline"], 150))],
                        width, fill=status_fill, border_color=colors.HexColor("#EAD39B") if content["verdict"] == "hold" else status_color,
                        height=94, accent=colors.HexColor("#D79C26") if content["verdict"] == "hold" else status_color))
-    story.append(Spacer(1, 12))
+    story.append(Spacer(1, 8 if multi_pair else 12))
+    if multi_pair:
+        section("후보별 판정")
+        # Display each saved comparison verdict, never infer it from the experiment verdict.
+        for start in range(0, len(pairs), 2):
+            items = pairs[start:start + 2]
+            cells = []
+            for item in items:
+                color = colors.HexColor(_STATUS[item["verdict"]][0])
+                style = ParagraphStyle("PairVerdict", parent=label_style, textColor=color)
+                row = metric_row(item, "성공률")
+                delta = "표시 제한" if sensitive else row["change"] if row else _MISSING
+                cells.append([p(f"{item['baseline_label']} vs {item['candidate_label']} · {_VERDICT[item['verdict']]}", style),
+                              p(f"전체 성공률 차이: {delta}", small)])
+            summary = table([cells], [1 / len(items)] * len(items), padding=5)
+            summary.setStyle(TableStyle([("BACKGROUND", (i, 0), (i, 0),
+                                          colors.HexColor(_STATUS[item["verdict"]][1]))
+                                         for i, item in enumerate(items)]))
+            story.append(summary)
+        add(f"아래 지표는 첫 비교 쌍: 기준 {_short(base, 20)} vs 후보 {_short(challenger, 20)} · "
+            f"{_VERDICT[pair['verdict']]} (전체 {len(pairs)}건 상세는 다음 페이지)", label_style)
     success_value = ("표시 제한" if hidden else success["change"] if success else _MISSING)
     cost_label = "예상 월 비용 절감" if change is not None and change < 0 else "예상 월 비용 증가" if change is not None and change > 0 else "예상 월 비용 변화"
     cost_value = _percent(cost_pct) if cost_pct is not None else (_MISSING if change is None else _money(abs(change)))
@@ -296,7 +316,7 @@ def render_report_pdf(report: dict) -> bytes:
     else:
         add("저장된 후보별 비교 비용 없음", small)
     add(_short(assumption, 150) if assumption else "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", small)
-    section("위험 요인")
+    section("실험 전체 위험 요인" if multi_pair else "위험 요인")
     prioritized = sorted(risks, key=lambda v: 0 if "금지 행동 기록" in v else 1)
     story.append(panel([p(f"{i:02d}  {_short(risk, 100)}", body)
                         for i, risk in enumerate(prioritized[:3], 1)], width, padding=9))
@@ -472,8 +492,8 @@ def render_report_pdf(report: dict) -> bytes:
         canvas.drawString(42, A4[1] - 40, "SlotAgent")
         canvas.setFillColor(_MUTED)
         canvas.setFont(_FONT, 9)
-        canvas.drawRightString(A4[0] - 42, A4[1] - 39, f"실험 #{report['experiment_id']} · 평가 리포트")
-        canvas.drawString(42, 26, f"SlotAgent | 리포트 #{report['report_id']}")
+        canvas.drawRightString(A4[0] - 42, A4[1] - 39, "예시 데이터 · 실제 실험 아님" if demo else f"실험 #{report['experiment_id']} · 평가 리포트")
+        canvas.drawString(42, 26, "SlotAgent | 예시 리포트" if demo else f"SlotAgent | 리포트 #{report['report_id']}")
 
 
     class PageCountCanvas(Canvas):

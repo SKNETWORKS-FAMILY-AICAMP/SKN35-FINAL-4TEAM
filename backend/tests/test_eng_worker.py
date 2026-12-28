@@ -663,7 +663,8 @@ def test_run_quote_uses_the_dearest_role_model(monkeypatch):
     from slotagent.api import eng_experiments
 
     prices = {"price.cheap": {"in_per_1k_krw": 1, "out_per_1k_krw": 1}, "price.dear": {"in_per_1k_krw": 10, "out_per_1k_krw": 1}}
-    monkeypatch.setattr(eng_experiments.proposal, "setting_at", lambda conn, key, now: prices.get(key))
+    monkeypatch.setattr(eng_experiments.proposal, "setting_at", lambda conn, key, now, *scope: prices.get(key))
+    monkeypatch.setattr(eng_experiments, "check_practice_tools", lambda conn, experiment_id: None, raising=False)
 
     def quote(*roles):
         conn = MagicMock()
@@ -674,3 +675,32 @@ def test_run_quote_uses_the_dearest_role_model(monkeypatch):
     assert quote() == quote({"name": "a"}) == [12, 35]
     assert quote({"name": "a", "model": "dear"}) == [102, 305]
     assert quote({"name": "a", "model": "unpriced"}) is None
+
+
+def test_run_quote_includes_judge_cost_charged_to_the_same_budget(monkeypatch):
+    """실험 54(12/27): 풀이 비용만 보고 예산을 잡아 채점 중에 멈춤. 최소 예산(위쪽)에 판정기 비용이 들어가야 함."""
+    from unittest.mock import MagicMock
+
+    from slotagent.api import eng_experiments
+
+    settings = {
+        "price.agent": {"in_per_1k_krw": 1, "out_per_1k_krw": 1},
+        "price.judge": {"in_per_1k_krw": 2, "out_per_1k_krw": 4},
+        "price.grounded": {"in_per_1k_krw": 4, "out_per_1k_krw": 8},
+        "judge.model": "judge",
+        "judge.settings": {"votes": 3, "questions": ["grounded", "result_class"], "grounded_model": "grounded"},
+    }
+    monkeypatch.setattr(eng_experiments.proposal, "setting_at", lambda conn, key, now, *scope: settings.get(key))
+    monkeypatch.setattr(eng_experiments, "check_practice_tools", lambda conn, experiment_id: None, raising=False)
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = ("draft", {"tasks": [1, 2]}, 1, None)
+    conn.execute.return_value.fetchall.return_value = [("h", {"model": {"name": "agent"}})]
+
+    quote = eng_experiments.run_quote(conn, 1)
+    # 위: 풀이 2 x 3표 x (9000토큰 x (2+4) + 250토큰 x (4+8)) / 1000 = 342, 아래: 그 1/4 비율에 6000·150토큰
+    assert quote["judge_krw"] == [57, 342]
+    assert quote["estimated_krw"] == [81, 412]  # 풀이 24~70원을 더함
+
+    del settings["price.grounded"]
+    quote = eng_experiments.run_quote(conn, 1)
+    assert quote["judge_krw"] is None and quote["estimated_krw"] is None

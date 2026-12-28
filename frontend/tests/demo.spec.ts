@@ -44,9 +44,20 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
   await expect(page.getByRole("heading", { name: "조건부 채택", exact: true })).toBeVisible();
   await page.screenshot({ path: `test-results/results-${test.info().project.name}.png`, fullPage: true });
   await expect(page.getByRole("navigation", { name: "비교 단계" }).getByRole("button")).toHaveCount(5);
-  await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = "true"; }; });
-  await page.getByRole("button", { name: "웹 예시 인쇄" }).click();
-  await expect(page.locator("body")).toHaveAttribute("data-print-requested", "true");
+  await page.route("**/api/demo-report/pdf?*", async route => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get("selection")).toBe("C");
+    expect(params.get("preference")).toBe("cost");
+    expect(params.get("daily_calls")).toBe("300");
+    await route.fulfill({ contentType: "application/pdf", body: "%PDF-1.4 mock" });
+  });
+  const pdfLinks = page.getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
+  await expect(pdfLinks).toHaveCount(2);
+  for (const link of await pdfLinks.all()) {
+    const pdfReady = page.waitForEvent("download");
+    await link.click();
+    expect((await pdfReady).suggestedFilename()).toBe("slotagent-demo-report.pdf");
+  }
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(2);
   await expect(page.getByRole("cell", { name: /까지\s*7일 남음/ })).toBeVisible(); // Free 는 완료일부터 7일 조회, Plus 는 구독 중 기한 없음
@@ -133,7 +144,6 @@ test("budget blocks start, saved plan stays distinct from example results", asyn
   await page.getByRole("button", { name: "이 설정으로 예시 비교 시작" }).click();
   await page.getByRole("button", { name: "기다리지 않고 결과 보기" }).click();
   await expect(page.getByText("저장한 비교 계획은", { exact: false })).toContainText("3문제 × 3번");
-  await page.getByRole("button", { name: "근거 자세히 보기", exact: true }).click();
   await expect(page.getByRole("heading", { name: "처음 어디에서 막혔나요?" })).toBeVisible();
   await page.getByRole("button", { name: "실패 설명 예시 열기" }).click();
   await expect(page.getByRole("heading", { name: "이슈 #142를 고친 PR이 처음 포함된 배포 버전은?" })).toBeVisible();
@@ -414,14 +424,13 @@ test("settings survive reload, explain blocked start and keep the review screen 
   await expect(page.getByLabel("풀어 볼 문제 수")).toBeVisible();
 });
 
-test("result separates held from conditional, opens details where they appear and points to a next step", async ({ page }) => {
+test("result separates held from conditional, shows details directly and points to a next step", async ({ page }) => {
   await page.goto("/?view=result&example=1");
   await expect(page).toHaveTitle("비교 결과 · SlotAgent");
   await expect(page.locator("h1.verdict-cond")).toHaveText("조건부 채택");
   await expect(page.locator(".result-label.hold")).toHaveText("판단 보류");
   await expect(page.getByText("지금보다 정답률 −23.3 ~ +12.5%p 사이로 달라질 수 있어요")).toBeVisible();
-  await page.getByRole("button", { name: "근거 자세히 보기", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "숫자를 조금 더 자세히 볼까요?" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "숫자를 조금 더 자세히 볼까요?" })).toBeVisible();
   await expect(page.getByText("한도 5% 넘음", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "내 에이전트 등록하기" })).toBeVisible();
   await page.getByRole("button", { name: "SlotBot에게 묻기" }).click();
@@ -431,7 +440,7 @@ test("result separates held from conditional, opens details where they appear an
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
 
-test("criterion is a radio group, detail view lives in the address and equal counts stay neutral", async ({ page }) => {
+test("criterion is a radio group and legacy result address shows the single page", async ({ page }) => {
   await page.goto("/?view=test&step=3&pick=CA");
   const cost = page.getByRole("radio", { name: /비용/ });
   await expect(page.getByRole("radiogroup", { name: "가장 중요한 기준" })).toBeVisible();
@@ -441,9 +450,10 @@ test("criterion is a radio group, detail view lives in the address and equal cou
   await expect(page.getByRole("radio", { name: /속도/ })).toHaveAttribute("aria-checked", "true");
   await page.goto("/?view=result&example=1&detail=1");
   await expect(page.getByRole("heading", { name: "숫자를 조금 더 자세히 볼까요?" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "근거 접기", exact: true })).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("button", { name: "근거 접기", exact: true }).click();
-  await expect(page).not.toHaveURL(/detail=1/);
+  await expect(page.getByRole("button", { name: "근거 접기", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "근거 자세히 보기", exact: true })).toHaveCount(0);
+  await page.goto("/?view=result&example=1");
+  await expect(page.getByRole("heading", { name: "숫자를 조금 더 자세히 볼까요?" })).toBeVisible();
   await expect(page.locator(".result-limits .pill")).toHaveText("예시 데이터");
 });
 

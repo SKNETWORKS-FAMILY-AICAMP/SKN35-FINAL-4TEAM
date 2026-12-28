@@ -6,7 +6,7 @@ from statistics import NormalDist
 import pytest
 
 from slotagent.stats import analyze
-from slotagent.stats.sample_size import MIN_CONFIRMATORY_TEMPLATES, sample_size, template_variance
+from slotagent.stats.sample_size import MIN_COMPUTABLE_TEMPLATES, sample_size, template_variance
 
 Z = NormalDist().inv_cdf(0.975) + NormalDist().inv_cdf(0.8)   # 1.96 + 0.84 ≈ 2.80
 CORR = {"template_corr": 0.2, "rep_corr": 0.5}
@@ -109,8 +109,9 @@ def test_no_upper_cap():
 
 
 def test_minimum_templates():
-    """계산상 몇 개면 된다고 나와도 결론을 낼 수 있는 최소 유형 수 아래로는 제안하지 않음."""
-    assert sample_size(50, 0.2, 0.5, 0.99, discordance=0.001)["n_templates"] == MIN_CONFIRMATORY_TEMPLATES == analyze.MIN_CONFIRMATORY_TEMPLATES
+    """계산상 몇 개면 된다고 나와도 구간을 계산할 수 있는 최소 유형 수 아래로는 제안하지 않음 (12/28: 10개 하한 없음)."""
+    assert sample_size(50, 0.2, 0.5, 0.99, discordance=0.001)["n_templates"] == MIN_COMPUTABLE_TEMPLATES
+    assert not hasattr(analyze, "MIN_CONFIRMATORY_TEMPLATES")
 
 
 @pytest.mark.parametrize("args,kwargs", [

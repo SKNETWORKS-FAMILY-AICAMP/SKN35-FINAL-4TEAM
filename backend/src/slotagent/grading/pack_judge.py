@@ -354,7 +354,7 @@ def vote(conn, item, question, number, model, adapter):
             "SELECT experiment_id FROM sa_grading_runs WHERE grading_run_id=%s", (item.grading_run_id,)
         ).fetchone()[0]
         budget, spent = conn.execute(
-            "SELECT budget_krw,(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=%s) "
+            "SELECT experiment_budget_krw(experiment_id),(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=%s) "
             "FROM sa_experiments WHERE experiment_id=%s",
             (experiment_id, experiment_id),
         ).fetchone()

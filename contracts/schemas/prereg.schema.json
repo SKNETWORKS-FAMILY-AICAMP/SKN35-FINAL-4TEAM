@@ -111,6 +111,11 @@
       "minimum": 0,
       "maximum": 1
     },
+    "forbidden_reject_min": {
+      "description": "이 건수 이상이면 기각. 없으면 settings 기본값 (settings forbidden_reject_min, 실험을 잠근 시점 값). 1 이상 이 값 미만이면 기각하지 않고 채택·조건부 채택만 막음 (12/28, stats.analyze.decide_with_codes)",
+      "type": "integer",
+      "minimum": 1
+    },
     "sequential": {
       "type": "object",
       "additionalProperties": false,

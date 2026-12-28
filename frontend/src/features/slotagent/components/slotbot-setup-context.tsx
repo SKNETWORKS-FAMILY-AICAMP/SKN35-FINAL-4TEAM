@@ -16,10 +16,10 @@ export function useSlotBotSetupContext() { return useContext(SetupContext); }
 // The setup screen owns its current selections, not the global chat widget.
 export function usePublishSlotBotSetup(context: ChatContext | null) {
   const setContext = useContext(SetSetupContext);
-  const version = context?.agent_version_id, slot = context?.slot_id, pack = context?.pack_version_id, split = context?.split;
+  const serialized = context ? JSON.stringify(context) : null;
   useEffect(() => {
     if (!setContext) return;
-    setContext(version && slot && pack ? { agent_version_id: version, slot_id: slot, pack_version_id: pack, split } : null);
+    setContext(serialized ? JSON.parse(serialized) as ChatContext : null);
     return () => setContext(null);
-  }, [setContext, version, slot, pack, split]);
+  }, [setContext, serialized]);
 }

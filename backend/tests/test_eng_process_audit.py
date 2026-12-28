@@ -278,7 +278,7 @@ def test_15_upgrade_existing_database_and_old_metrics(pg):
             with psycopg.connect(make_conninfo(**{**params, "dbname": name}), autocommit=True) as conn:
                 migrations = sorted((ROOT / "backend/db/migrations").glob("*.sql"))
                 for path in migrations:
-                    if path.name < "0006":
+                    if path.name < "0006" or path.name.startswith("0027"):  # 지금 실행 코드가 예산을 0027 함수로 읽음
                         conn.execute(path.read_text(encoding="utf-8"))
                 old = trial_metrics(trace(span()))
                 old["schema_version"] = 1

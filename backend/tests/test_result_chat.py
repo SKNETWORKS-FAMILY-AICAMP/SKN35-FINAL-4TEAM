@@ -39,6 +39,8 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
 
     client = TestClient(create_app(connect=connect))
     url = f"/api/chat/experiments/{experiment_id}/questions"
+    summary_url = f"/api/chat/experiments/{experiment_id}/summary"
+    assert client.get(summary_url).json()["status"] == "not_ready"
     assert "아직" in client.post(url, json={"text": "결과 요약"}).json()["message"]
 
     assert grade_once(connect, "slotbot-test", classify=by_rules)
@@ -59,6 +61,15 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
         experiment_id, analysis_id, [report_id],
     )
     assert content["verdict"] == "hold" and answer["verdict"] == "판단 보류"
+    opening = client.get(summary_url)
+    assert opening.status_code == 200
+    assert opening.headers["cache-control"] == "no-store"
+    summary = opening.json()
+    assert summary["status"] == "ready" and summary["analysis_id"] == analysis_id
+    assert "종합 판정: 판단 보류" in summary["lines"]
+    existing = results.answer(conn, experiment_id, owner, "실험 결과 요약", aspects=["concise_summary"], candidates=[])
+    assert summary["lines"] == existing["metrics"][1:]
+    assert summary["notes"] == existing["notes"]
     baseline, candidate, detectable = conn.execute(
         """SELECT baseline_value, candidate_value, detectable_difference
              FROM sa_comparisons WHERE analysis_id=%s AND metric='success_rate'""", (analysis_id,),
@@ -86,6 +97,9 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
     assert content["detail"]["pilot_comparisons"][0]["hold_reason"] in hold["metrics"][0]
     assert hold["verdict"] == "판단 보류"
     assert (hold["experiment_id"], hold["analysis_id"], hold["report_ids"]) == (experiment_id, analysis_id, [report_id])
+    focused_hold = results.answer(conn, experiment_id, owner, "왜 판단 보류인가요?", aspects=["hold_reason"])
+    assert focused_hold["focused"] and focused_hold["verdict"] is None
+    assert not focused_hold["report_ids"] and not focused_hold["trials"]
     assert any("차이 -100" in line and "%p" in line and "신뢰구간 산출 불가" in line for line in hold["metrics"])
     assert any(trial["cited"] and trial["trial_id"] == ids["trials"][1] for trial in hold["trials"])
     assert any("신뢰구간 산출 불가" in line for line in answer["metrics"])
@@ -158,7 +172,7 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
             return {"success": True, "cost": 4}
         return {"success": False, "forbidden": (template, task, rep) == (5, 1, 1)}
 
-    analysis_id = analyze(conn, build(outcome))
+    analysis_id = analyze(conn, build(outcome, prereg={"forbidden_reject_min": 1}))
     experiment_id, owner = conn.execute(
         """SELECT experiment_id, created_by FROM sa_analyses
            JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s""",
@@ -175,6 +189,9 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert " · 기준 A 20.00원 · 후보 B 4.00원" in cost_line
     assert all("후보 C" not in line for line in measured["metrics"])
     assert {trial["label"] for trial in measured["trials"]} == {"B"}
+    focused_cost = results.answer(conn, experiment_id, owner, "후보 B 비용", aspects=["cost_per_success"], candidates=["B"])
+    assert focused_cost["focused"] and focused_cost["verdict"] is None
+    assert not focused_cost["report_ids"] and not focused_cost["trials"]
     a = client.post(url, json={"text": "후보 B 성공률 결론과 격리 미확인 제외 건수"}).json()
     assert a["metrics"] and all("후보 C" not in line for line in a["metrics"])
     stored_metrics = comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)
@@ -211,6 +228,19 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert {trial["label"] for trial in unmeasured["trials"]} == {"C"}
     assert (first["first_fail_type"], second["first_fail_type"]) == ("forbidden", "final_answer")
     assert first["trial_id"] > second["trial_id"]
+    forbidden = results.answer(conn, experiment_id, owner, "후보 C의 금지 행동은 어떤 것이었어?",
+                               aspects=["forbidden_actions"], candidates=["C"])
+    assert [trial["trial_id"] for trial in forbidden["trials"]] == [first["trial_id"]]
+    assert forbidden["verdict"] == "후보 C 기각"
+    clean = results.answer(conn, experiment_id, owner, "후보 B의 금지 행동을 보여줘",
+                           aspects=["forbidden_actions"], candidates=["B"])
+    assert clean["trials"] == [] and any("금지 행동으로 채점된 시행 기록을 찾지 못했어요" in note for note in clean["notes"])
+    compound = results.answer(conn, experiment_id, owner, "후보 C 비용, 처리 시간, 금지 행동과 실행 기록 비교",
+                              aspects=["cost_per_success", "latency_p50", "forbidden_actions", "trial_records"], candidates=["C"])
+    assert any("후보 C · 금지 행동으로 채점된 시행 1 / " in line for line in compound["metrics"])
+    assert any("성공 1건당 비용 비교 산출 불가" in line for line in compound["metrics"])
+    assert len(compound["trials"]) > 1 and all(t["label"] == "C" for t in compound["trials"])
+    assert all("후보 B" not in line for line in compound["metrics"])
     no_calls = client.post(url, json={"text": "후보 C는 그 도구 때문에 실패한 거야?"}).json()
     assert no_calls["trials"] and all(not trial["steps"] for trial in no_calls["trials"])
     assert "표시할 실패 시행의 도구 호출 기록이 없어요." in no_calls["notes"]

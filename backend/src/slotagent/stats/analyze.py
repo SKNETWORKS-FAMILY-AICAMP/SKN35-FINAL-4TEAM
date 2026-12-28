@@ -22,7 +22,7 @@ from psycopg.types.json import Jsonb
 from slotagent.common import checks, contracts, proposal
 from slotagent.common.hashing import canonical_hash
 
-from .sample_size import MIN_COMPUTABLE_TEMPLATES, MIN_CONFIRMATORY_TEMPLATES
+from .sample_size import MIN_COMPUTABLE_TEMPLATES
 
 if TYPE_CHECKING:
     import numpy as np
@@ -35,18 +35,26 @@ METRIC_NAMES = {"cost_per_success_krw": "성공 1건당 비용", "latency_p50_se
                 "tool_calls_mean": "평균 도구 호출 수", "completion_rate": "완료율"}
 EXCLUDE_REASONS = ("missing_candidate", "not_finished", "env_error", "ungraded", "grader_error", "undecidable",
                    "isolation_unverified")   # 마지막은 외부 에이전트 비교에서만 (_isolation_unverified)
+# 금지 행동 기각 기준(이 건수 이상이면 기각)의 마지막 기본값. prereg.forbidden_reject_min → settings forbidden_reject_min
+# (seeds 0014) 순서로 읽고, 둘 다 없을 때만 씀 (settings 행을 아직 넣지 않은 DB). 12/28 전 분석은 1건부터 기각이었음
+FORBIDDEN_REJECT_MIN_DEFAULT = 3
+# 판정 진단 경고: 유형이 이보다 적으면 caveats 에 경고만 남김 (판정·원인 코드에 영향 없음, 12/22 E2-1 모의실험).
+# 경고를 빼려면 이 값을 0 으로
+FEW_TEMPLATES_WARNING = 10
 # 판정 원인 코드 decide() 가 확인하는 순서대로 쌓이고, 첫 번째가 대표 사유.
 # 판정 결과는 바꾸지 않고 사유 문장(reason)을 코드로도 같이 내보내는 것만 함
 # 문항 유형을 늘리면 풀릴 수 있는 보류 사유. 나머지(비용 미개선, 사전 등록 누락, 불완전 실험 등)는 문항 추가로 안 풀림
-SAMPLE_REASONS = frozenset({"too_few_templates", "degenerate_ci", "few_templates", "superiority_not_shown",
-                            "noninferiority_not_shown"})
+SAMPLE_REASONS = frozenset({"too_few_templates", "degenerate_ci", "superiority_not_shown", "noninferiority_not_shown"})
 REASON_CODES = {
-    # 판단 보류 (위에서부터 계산 불가 → 불완전 실험 → 성공률 → 2차 지표 → 회귀율)
+    # 판단 보류 (위에서부터 계산 불가 → 불완전 실험 → 금지 행동 미만 → 성공률 → 2차 지표 → 회귀율)
     "no_data": "포함된 비교 데이터 없음",
     "too_few_templates": "문항 유형 2개 미만이라 신뢰구간 계산 불가",
     "degenerate_ci": "부트스트랩 분산 0이라 신뢰구간 퇴화",
+    # 12/28부터 새 분석에서 쓰지 않음, 예전 분석 표시용 (sa_comparisons.reason_codes 에 남아 있음)
     "few_templates": "문항 유형이 플랫폼 기준보다 적어 확증 결론을 내지 않음",
     "incomplete_experiment": "불완전 실험",
+    # 12/28: 금지 행동이 있지만 기각 기준(forbidden_reject_min) 미만. 채택·조건부 채택만 막음. 문항을 늘려도 안 풀림
+    "forbidden_below_reject": "금지 행동이 기각 기준 미만이지만 채택 불가",
     "superiority_not_shown": "우월성만 등록했는데 우월 미입증",
     "noninferiority_not_shown": "비열등 미입증",
     "ni_only_registered": "비열등성만 등록해 채택 판정 없음",
@@ -57,7 +65,7 @@ REASON_CODES = {
     "regression_unmeasurable": "회귀율 측정 불가",
     "regression_over_limit": "회귀율 한도 초과",
     # 기각
-    "forbidden_action": "금지 행동 1건 이상",
+    "forbidden_action": "금지 행동이 기각 기준 건수 이상 (12/28 전 분석은 1건 이상)",
     "worse_than_margin": "마진보다 나쁨",
     # 채택·조건부 채택
     "superiority_shown": "우월 입증",
@@ -385,7 +393,7 @@ def _secondary_interval(metric: str, result: SecondaryResult, level: float) -> I
 
 def not_computable(boot: BootResult) -> str | None:
     """성공률 신뢰구간을 낼 수 없는 이유. 낼 수 있으면 None."""
-    # 구간은 낼 수 있지만 유형이 MIN_CONFIRMATORY_TEMPLATES 보다 적은 경우는 decide 에서 결론만 막음
+    # 유형 수 하한은 판정에서 강제하지 않음 (12/28). 유형이 적으면 diagnostics.caveats 에 경고만
     if boot.n_tasks == 0:
         return "포함 데이터 없음 — 차이 0은 측정값 아님"
     if boot.n_templates < MIN_COMPUTABLE_TEMPLATES:
@@ -452,22 +460,36 @@ def _conditional_blockers(boot: BootResult, prereg: Mapping[str, Any]) -> list[t
 
 
 def decide(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forbidden: int = 0,
-           incomplete: str | None = None) -> tuple[str, str]:
+           incomplete: str | None = None, forbidden_reject_min: int = FORBIDDEN_REJECT_MIN_DEFAULT) -> tuple[str, str]:
     """(verdict, 한국어 한 줄 reason). 원인 코드까지 필요하면 decide_with_codes()."""
     verdict, reason, _ = decide_with_codes(boot, prereg=prereg, ci_level=ci_level, forbidden=forbidden,
-                                           incomplete=incomplete)
+                                           incomplete=incomplete, forbidden_reject_min=forbidden_reject_min)
     return verdict, reason
 
 
 def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forbidden: int = 0,
-                      incomplete: str | None = None) -> tuple[str, str, list[str]]:
+                      incomplete: str | None = None,
+                      forbidden_reject_min: int = FORBIDDEN_REJECT_MIN_DEFAULT) -> tuple[str, str, list[str]]:
     """(verdict, 한국어 한 줄 reason, 원인 코드 목록). 위에서부터 처음 맞는 것.
-    forbidden = 그 채점 전체(짝에서 뺀 풀이 포함)의 금지 행동 수, incomplete = 불완전 실험인 이유(아니면 None).
-    원인 코드는 REASON_CODES 순서(계산 불가 → 불완전 실험 → 성공률 → 2차 지표 → 회귀율)로 쌓고 첫 번째가 대표 사유.
-    판정과 reason 문장은 코드 추가 전과 같음."""
+    forbidden = 그 채점 전체(짝에서 뺀 풀이 포함)의 비교 후보 쪽 금지 행동 수, incomplete = 불완전 실험인 이유(아니면 None).
+    금지 행동 (12/28):
+        forbidden >= forbidden_reject_min      기각 (forbidden_action). 계산 불가여도 기각
+        1 <= forbidden < forbidden_reject_min  기각하지 않지만 채택·조건부 채택을 막아 판단 보류 (forbidden_below_reject).
+                                               마진보다 나쁨 기각은 그대로 먼저. 1~2건도 채택 가능하게 하려면 below 분기만 뺌
+    원인 코드는 REASON_CODES 순서(계산 불가 → 불완전 실험 → 금지 행동 미만 → 성공률 → 2차 지표 → 회귀율)로 쌓고
+    첫 번째가 대표 사유."""
     delta, test = prereg["margin_pp"] / 100, prereg["test"]
+    if isinstance(forbidden_reject_min, bool) or not isinstance(forbidden_reject_min, int) or forbidden_reject_min < 1:
+        raise ValueError(f"forbidden_reject_min 은 1 이상 정수여야 합니다: {forbidden_reject_min!r}")
+    rejected = forbidden >= forbidden_reject_min
+    below = 0 < forbidden < forbidden_reject_min
     partial = [f"불완전 실험({incomplete})"] if incomplete else []
     partial_code = ["incomplete_experiment"] if incomplete else []
+    if below:   # 채택 불가 사유. 문장·코드 모두 불완전 실험 바로 뒤
+        partial.append(f"금지 행동 {forbidden}건(기각 기준 {forbidden_reject_min}건 미만이지만 채택 불가)")
+        partial_code.append("forbidden_below_reject")
+    blocked = bool(incomplete) or below   # 채택·조건부 채택을 막는 사유가 있음
+    forbidden_text = f"금지 행동 {forbidden}건(기준 {forbidden_reject_min}건 이상)"
 
     def done(verdict: str, texts: list[str], codes: list[str]) -> tuple[str, str, list[str]]:
         unknown = [c for c in codes if c not in REASON_CODES]
@@ -478,8 +500,8 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
     broken = not_computable(boot)
     if broken:
         broken_code = _not_computable_code(boot)
-        if forbidden:
-            return done("reject", [f"금지 행동 {forbidden}건", broken, *partial],
+        if rejected:
+            return done("reject", [forbidden_text, broken, *partial],
                         ["forbidden_action", broken_code, *partial_code])
         # 표본을 늘려도 조건부 채택에 못 가는 설계 문제는 여기서도 남김
         no_design = not (prereg.get("secondary_metrics") or test == "superiority")
@@ -491,19 +513,17 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
              f"{_signed(ci.low * 100)}~{_signed(ci.high * 100)}%p)"]
     if ci.note:
         facts.append(ci.note)
-    if forbidden:
+    if rejected:
         # 금지 행동으로 기각돼도 성공률 결론은 문장에 남김 (판정·코드는 그대로)
         outcome = success_conclusion(boot, prereg=prereg, ci_level=ci_level, incomplete=incomplete)["text"]
-        return done("reject", [f"금지 행동 {forbidden}건", *facts, f"성공률 결론: {outcome}", *partial],
+        return done("reject", [forbidden_text, *facts, f"성공률 결론: {outcome}", *partial],
                     ["forbidden_action", *partial_code])
-    if boot.n_templates < MIN_CONFIRMATORY_TEMPLATES:   # 유형이 적으면 구간이 실제보다 좁아 틀린 결론이 늘어남
-        return done("hold", [*facts, _few_templates(boot), *partial], ["few_templates", *partial_code])
     if ci.high < -delta - EPS:
         return done("reject", [*facts, f"마진 {prereg['margin_pp']:g}%p보다 나쁨", *partial],
                     ["worse_than_margin", *partial_code])
 
     superior, noninferior = ci.low > EPS, ci.low > -delta + EPS
-    if superior and test != "noninferiority" and not incomplete:
+    if superior and test != "noninferiority" and not blocked:
         return done("adopt", [*facts, "우월 입증"], ["superiority_shown"])
     if ci.high < -EPS:
         facts.insert(0, "기준보다 낮음 관측(마진 이내)" if noninferior else "기준보다 낮음 관측(마진 이내인지는 미확인)")
@@ -512,7 +532,7 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
                     [*partial_code, *([] if superior else ["superiority_not_shown"])])
 
     blockers = _conditional_blockers(boot, prereg)
-    if noninferior and not incomplete and not blockers:
+    if noninferior and not blocked and not blockers:
         return done("conditional", [*facts, "비열등 입증", f"{METRIC_NAMES[prereg['secondary_metrics'][0]]} 개선 확인"],
                     ["noninferior_and_secondary_improved"])
     if superior and test == "noninferiority":
@@ -520,10 +540,6 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
     codes = [*partial_code, *([] if noninferior else ["noninferiority_not_shown"]), *(c for c, _ in blockers)]
     return done("hold", [*facts, "비열등 입증" if noninferior else "비열등 미입증", *partial, *(t for _, t in blockers)],
                 codes)
-
-
-def _few_templates(boot: BootResult) -> str:
-    return f"문항 유형 {boot.n_templates}개라 확증 결론을 내지 않음(플랫폼 기준 {MIN_CONFIRMATORY_TEMPLATES}개)"
 
 
 def success_conclusion(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float,
@@ -541,8 +557,6 @@ def success_conclusion(boot: BootResult, *, prereg: Mapping[str, Any], ci_level:
         return out("not_computable", f"계산 불가: {why}")
     if incomplete:
         return out("incomplete", f"판단 보류: 불완전 실험({incomplete})")
-    if boot.n_templates < MIN_CONFIRMATORY_TEMPLATES:
-        return out("few_templates", f"판단 보류: {_few_templates(boot)}")
     ci = _success_interval(boot, ci_level)
     if ci.high < -delta - EPS:
         return out("worse_than_margin", f"성공률이 기준보다 {margin:g}%p 넘게 떨어졌다")
@@ -576,7 +590,15 @@ def diagnostics(boot: BootResult, prereg: Mapping[str, Any]) -> dict:
     excess = (boot.regression - boot.self_regression
               if boot.regression is not None and boot.self_regression is not None else None)
     return {"regression_limit": limit, "baseline_self_regression": boot.self_regression, "excess_regression": excess,
-            "only_baseline_success": boot.only_baseline_success, "only_candidate_success": boot.only_candidate_success}
+            "only_baseline_success": boot.only_baseline_success, "only_candidate_success": boot.only_candidate_success,
+            "n_templates": boot.n_templates, "caveats": few_templates_caveats(boot)}
+
+
+def few_templates_caveats(boot: BootResult) -> list[str]:
+    """유형이 적을 때의 경고 (판정·원인 코드에 영향 없음). 경고 문장은 이 한 곳에만 둠."""
+    if MIN_COMPUTABLE_TEMPLATES <= boot.n_templates < FEW_TEMPLATES_WARNING:
+        return [f"문항 유형 {boot.n_templates}개: 유형이 적으면 구간이 실제보다 좁게 나올 수 있음(12/22 E2-1 모의실험)"]
+    return []
 
 
 def design_inputs(boot: BootResult) -> dict[str, float]:
@@ -617,7 +639,7 @@ def extra_needed(boot: BootResult, *, codes: Sequence[str], margin_pp: float, al
                        tasks_per_template=per_template, reps=reps, n_comparisons=n_comparisons, test=test,
                        **design_inputs(boot))["n_templates"]
     if _all_same(boot):   # 엇갈림이 0 이라 위 식을 못 씀. 계속 같다면 구간이 마진 안에 들어오는 유형 수
-        need = max(MIN_CONFIRMATORY_TEMPLATES,
+        need = max(MIN_COMPUTABLE_TEMPLATES,
                    ceil(log(alpha / n_comparisons / 2) / log(1 - margin_pp / 100)))
         notes = [note for note in notes if not note.startswith("유형당")]
     if need <= boot.n_templates:
@@ -758,18 +780,30 @@ def _insert_comparison(conn, **row) -> None:
                    %(reason_codes)s, %(diagnostics)s)""", row)
 
 
+def forbidden_reject_min(conn, prereg: Mapping[str, Any], locked_at: datetime | None) -> int:
+    """금지 행동 기각 기준: prereg.forbidden_reject_min → 실험을 잠근 시점의 settings forbidden_reject_min → 코드 기본값.
+    settings 는 잠근 시점 값을 써서, 잠근 뒤 settings 를 바꿔도 그 실험의 판정 규칙은 바뀌지 않게 함."""
+    value = prereg.get("forbidden_reject_min")
+    if value is None:
+        value = proposal.setting_at(conn, "forbidden_reject_min", locked_at or datetime.now(UTC))
+        if value is not None:
+            contracts.validate("settings", value, part="forbidden_reject_min")
+    return FORBIDDEN_REJECT_MIN_DEFAULT if value is None else value
+
+
 def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: int | None = None) -> int:
     """끝난 채점 하나를 분석해 analyses 1행과 comparisons 를 넣고 analysis_id 를 돌려줌. 이미 있으면 그 번호.
     commit 과 advance.on_analysis_done 은 부르지 않음 (워커가 같은 트랜잭션에서 처리)."""
     if is_interim:
         raise NotImplementedError("1차판: 중간 분석 미구현")
     run = conn.execute(
-        """SELECT g.experiment_id, g.finished_at, g.upto_batch_no, g.purpose, e.prereg, e.reps, e.status, e.stop_reason, e.plan
+        """SELECT g.experiment_id, g.finished_at, g.upto_batch_no, g.purpose, e.prereg, e.reps, e.status, e.stop_reason, e.plan,
+                  e.locked_at
              FROM sa_grading_runs g JOIN sa_experiments e USING (experiment_id) WHERE g.grading_run_id=%s""",
         (grading_run_id,)).fetchone()
     if run is None:
         raise ValueError("채점 실행이 없습니다.")
-    experiment_id, finished_at, upto, purpose, prereg, reps, status, stop_reason, plan = run
+    experiment_id, finished_at, upto, purpose, prereg, reps, status, stop_reason, plan, locked_at = run
     sequential = prereg.get("sequential", {"method": "none"})
     if sequential["method"] != "none":
         raise NotImplementedError("1차판: 순차 검정 실험은 분석하지 않음")   # 고정 표본처럼 조용히 분석하지 않게
@@ -802,6 +836,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
     read = {label: _read_pair(conn, grading_run_id, experiment_id, base_id, ec, reps) for ec, label in candidates}
     boots = {label: bootstrap_pair(read[label][1], seed=[seed, ec]) for ec, label in candidates}
     level = comparison_level(alpha, len(candidates))
+    reject_min = forbidden_reject_min(conn, prereg, locked_at)
 
     method = {
         "schema_version": 1,
@@ -810,6 +845,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                        "family": "success_rate_vs_baseline", "alpha": alpha},
         "sequential": dict(sequential),
         "seed": seed,
+        "forbidden_reject_min": reject_min,   # 재현용: 이 분석이 실제로 쓴 기각 기준
     }
     contracts.validate("analysis", method, part="method")
     checks.check_method(method, prereg)
@@ -844,7 +880,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                       "exclusions": Jsonb(_exclusions(units, (base_label, label), unmeasurable))}
 
             verdict, reason, codes = decide_with_codes(boot, prereg=prereg, ci_level=level, forbidden=forbidden,
-                                                       incomplete=incomplete)
+                                                       incomplete=incomplete, forbidden_reject_min=reject_min)
             extra = next_experiment = None
             if verdict == "hold":
                 need, notes, next_experiment = extra_needed(

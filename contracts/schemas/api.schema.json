@@ -685,6 +685,17 @@
             "null"
           ]
         },
+        "grading_continue": {
+          "description": "① 12/27. 예산을 더해 남은 채점을 이을 수 있을 때만 객체, 아니면 null. 칸이 없으면 옛 응답(null 과 같음). graded = 채점이 저장된 풀이 수, total = 이 채점이 볼 풀이 수, min_add_krw = 넘겨 쓴 금액 + 남은 풀이의 예상 채점비 위쪽. budget_krw 는 더 승인한 금액을 합친 값",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["graded", "total", "min_add_krw"],
+          "properties": {
+            "graded": {"type": "integer", "minimum": 0},
+            "total": {"type": "integer", "minimum": 0},
+            "min_add_krw": {"type": "integer", "minimum": 1}
+          }
+        },
         "failed_jobs": {
           "description": "① 12/18. 끝내 실패해 사람이 재개하거나 포기해야 하는 작업. 안 끝난 일(풀이·채점·분석·리포트)마다 가장 최근 작업이 failed 인 것만. 칸이 없으면 옛 응답(없음과 같음)",
           "type": "array",
@@ -702,6 +713,17 @@
             }
           }
         }
+      }
+    },
+    "continue_grading_request": {
+      "description": "① 12/27 POST /api/experiments/{id}/grading/continue. 풀이는 모두 끝났고 채점 중 예산이 모자라 멈춘 실험에 예산을 더해 남은 채점만 이음(sa_budget_topups, 0027). 저장된 채점·투표는 다시 씀. 같은 request_id 를 다시 보내면 한 번만 더함(금액이 다르면 idempotency_conflict). add_krw 는 status_response.grading_continue.min_add_krw 이상. 이을 수 없으면 not_resumable. 응답은 status_response",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "add_krw", "confirmed"],
+      "properties": {
+        "request_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "add_krw": {"type": "integer", "minimum": 1, "maximum": 1000000000},
+        "confirmed": {"const": true}
       }
     },
     "resume_job_response": {
