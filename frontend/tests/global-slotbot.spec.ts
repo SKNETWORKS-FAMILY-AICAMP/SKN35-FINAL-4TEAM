@@ -601,3 +601,44 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await expect.poll(() => requests.length).toBe(2);
   expect(requests[1].thread_id).toBeNull();
 });
+
+test("history card visual comparison", async ({ page }, testInfo) => {
+  await mockApi(page, () => 10, []);
+  const titles = ["실험 45의 핵심 결과를 요약해줘.", "실험 #20에서 비용, 처리 시간, 금지 행동과 도구 호출 기록을 비교해줘.", "실험 결과를 분석해줘.", "Runner 연결 방법을 알려줘."];
+  await page.route("**/api/chat/history?*", route => route.fulfill({json: {
+    conversations: titles.map((title, i) => ({ conversation_id: String(i+1).repeat(32), title, last_message_at: "2026-12-28T00:00:00Z", message_count: 2, cursor: i+1 })),
+    next_before: null,
+  }}));
+  await page.goto("/pricing");
+  await page.locator(".global-slotbot-fab").click();
+  const widget = page.locator("#global-slotbot");
+  await widget.getByRole("button", {name: "대화 목록"}).click();
+  await expect(widget.locator(".slotbot-history-item")).toHaveCount(4);
+  const rows = widget.locator(".slotbot-history-row");
+  const secondBefore = await rows.nth(1).boundingBox();
+  const trigger = widget.getByRole("button", {name: titles[0]+" 대화 관리"});
+  await trigger.click();
+  await expect(widget.getByRole("button", {name: "제목 변경"})).toBeVisible();
+  await expect(widget.locator(".slotbot-history-menu")).toHaveCount(1);
+  expect(await rows.nth(1).boundingBox()).toEqual(secondBefore); // No list reflow.
+  expect(await rows.first().evaluate(row => {
+    const bounds = row.getBoundingClientRect();
+    const more = row.querySelector(".slotbot-history-more")!.getBoundingClientRect();
+    return more.right <= bounds.right && more.left >= bounds.left;
+  })).toBe(true);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-" + testInfo.project.name + ".png"});
+  }
+  await page.keyboard.press("Escape");
+  await expect(widget.locator(".slotbot-history-menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await widget.locator("header").click();
+  await expect(widget.locator(".slotbot-history-menu")).toHaveCount(0);
+  await widget.getByRole("button", {name: titles[3]+" 대화 관리"}).click();
+  await expect(widget.getByRole("button", {name: "대화 삭제", exact: true})).toBeVisible();
+  await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
+  await expect(widget.getByRole("button", {name: "삭제 확인"})).toBeVisible();
+  await widget.getByRole("button", {name: "취소", exact: true}).click();
+  await expect(rows).toHaveCount(4);
+});
