@@ -5,6 +5,7 @@
 ## 안내와 상세 문서
 
 - [SlotAgent 통계 판정과 리포트](eng_statistics.md)
+- [리포트 구성과 검증 (④)](role4_report.md)
 
 ## 계약과 구현
 

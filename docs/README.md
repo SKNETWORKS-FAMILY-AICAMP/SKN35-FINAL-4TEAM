@@ -12,6 +12,8 @@
 | [평가](evaluation/README.md) | 평가팩·규칙·쓰기 승인·판정기·검수 자료 |
 | [통계](statistics/README.md) | 표본 수·비교와 판정·리포트 |
 | [구조](architecture/README.md) | 기술 구성·MCP·오케스트레이터 |
+| [챗봇](chatbot/slotbot_validation.md) | SlotBot 검증 결과와 설계 문서 링크 |
+| [산출물](deliverables/README.md) | 제출 문서 모음 |
 
 ## 공통 기준과 진행
 

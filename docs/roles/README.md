@@ -5,7 +5,7 @@
 ## 안내와 상세 문서
 
 - [SlotAgent 역할 분담](eng_roles.md)
-- [SlotAgent 협업체크리스트 1123](SlotAgent_협업체크리스트_1123.html)
+- [SlotAgent 협업체크리스트 1123](SlotAgent_협업체크리스트_1123.md)
 
 ## 공통 작업 문서
 
