@@ -35,6 +35,7 @@ test("shows only what the server allows for each failed trial", async ({ page })
   } }));
 
   await page.goto("/?experiment=91");
+  await page.getByRole("tab", { name: "문제별 기록" }).click(); // 시행 근거는 결과 화면의 '문제별 기록' 탭에 있다
   const open = async (id: number) => {
     const button = page.getByRole("button", { name: new RegExp(`^시행 ${id} 근거`) });
     await button.click();
@@ -42,7 +43,7 @@ test("shows only what the server allows for each failed trial", async ({ page })
   };
 
   const first = await open(1);
-  await expect(first).toContainText("마지막 답이 기준을 통과하지 못했어요");
+  await expect(first).toContainText("마지막 답이 기준을 통과하지 못했습니다");
   await expect(first).toContainText("찾은 값 2");
   await expect(first).not.toContainText("먼저 확인해 볼 곳");   // 아직 만들지 않은 풀이
   await first.getByText("제출한 답과 도구 기록 보기").click();
@@ -54,30 +55,30 @@ test("shows only what the server allows for each failed trial", async ({ page })
   await expect(second).not.toContainText("제출한 답과 도구 기록");
 
   const third = await open(3);
-  await expect(third).toContainText("확인용 문항이라 조건별 결과는 보여 주지 않아요");
-  await expect(third).toContainText("마지막 답이 기준을 통과하지 못했어요");
+  await expect(third).toContainText("확인용 문항이라 조건별 결과는 보여 주지 않습니다");
+  await expect(third).toContainText("마지막 답이 기준을 통과하지 못했습니다");
 
   await expect((await open(4)).getByRole("alert")).toHaveText("시행이 없습니다.");
   expect(asked[0]).toBe("/api/experiments/91/trials/1/explain?analysis_id=7");   // 리포트와 같은 채점 결과
 
   // 판정 보류와 미제출은 first_fail_type 이 final_answer 여도 오답이라고 하지 않음
   const fifth = await open(5);
-  await expect(fifth).toContainText("통과했는지 확정하지 못했어요");
-  await expect(fifth).not.toContainText("기준을 통과하지 못했어요");
+  await expect(fifth).toContainText("통과했는지 확정하지 못했습니다");
+  await expect(fifth).not.toContainText("기준을 통과하지 못했습니다");
   const sixth = await open(6);
-  await expect(sixth.getByText("답을 제출하지 않았어요")).toHaveCount(1);
-  await expect(sixth).not.toContainText("기준을 통과하지 못했어요");
+  await expect(sixth.getByText("답을 제출하지 않았습니다")).toHaveCount(1);
+  await expect(sixth).not.toContainText("기준을 통과하지 못했습니다");
 
   const seventh = await open(7);
-  await expect(seventh).toContainText("보여 줄 채점 결과가 없어요");
-  await expect(seventh).toContainText("취소됐어요");
+  await expect(seventh).toContainText("보여 줄 채점 결과가 없습니다");
+  await expect(seventh).toContainText("취소되었습니다");
 
   const eighth = await open(8);
   await eighth.getByText("제출한 답과 도구 기록 보기").click();
   await expect(eighth).toContainText("전체 3자 중 일부");
   // 확인된 위반과 AI 가 고른 추정을 나눠 보여 줌
   await expect(eighth.locator("h4", { hasText: "규칙을 어긴 곳" }).locator("+ ul")).toHaveText("최종 답 (기록 3): 정한 횟수를 넘겼어요.");
-  await expect(eighth).toContainText("AI가 기록을 보고 고른 곳이에요. 실제 원인과 다를 수 있어요.");
+  await expect(eighth).toContainText("AI가 기록을 보고 고른 곳입니다. 실제 원인과 다를 수 있습니다.");
   await expect(eighth).toContainText("list_issues (기록 2): 조회 결과가 비어 있어요.");
   expect(asked).toHaveLength(8);
 });

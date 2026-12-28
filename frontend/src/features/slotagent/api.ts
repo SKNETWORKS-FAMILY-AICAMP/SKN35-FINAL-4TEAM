@@ -4,12 +4,13 @@ import type {
   RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, ResumeJobResponse, RunResponse, StatusResponse,
   TrialExplainResponse, GithubSpecRequest, GithubSpecResponse,
 } from "@/types/contracts";
+import { exampleAnswer } from "./example-backend";
 
-// 서버의 한도 문구는 합니다체라, 화면에서는 같은 뜻의 해요체로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
+// 서버의 한도 문구는 합니다체라, 화면에서는 같은 뜻의 쉬운 문구로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
 const LIMIT_MESSAGES: [RegExp, (found: RegExpMatchArray) => string][] = [
-  [/무료 요금제는 에이전트를 (\d+)개까지/, (found) => `Free 요금제는 에이전트를 ${found[1]}개까지 쓸 수 있어요. 쓰지 않는 에이전트를 삭제하면 새로 등록할 수 있어요.`],
-  [/러너 연결은 구독에서/, () => "러너 연결은 구독 요금제에서 쓸 수 있어요."],
-  [/무료 비교 횟수를 모두 썼습니다/, () => "무료 비교 횟수를 모두 썼어요. 무료 비교는 로그인 서비스를 연결할 때마다 1회씩 늘어나요(최대 3회)."],
+  [/무료 요금제는 에이전트를 (\d+)개까지/, (found) => `Free 요금제는 에이전트를 ${found[1]}개까지 쓸 수 있습니다. 쓰지 않는 에이전트를 삭제하면 새로 등록할 수 있습니다.`],
+  [/러너 연결은 구독에서/, () => "러너 연결은 구독 요금제에서 쓸 수 있습니다."],
+  [/무료 비교 횟수를 모두 썼습니다/, () => "무료 비교 횟수를 모두 썼습니다. 무료 비교는 로그인 서비스를 연결할 때마다 1회씩 늘어납니다(최대 3회)."],
 ];
 export function friendlyServerMessage(code: unknown, message: string) {
   if (code !== "limit_exceeded") return message;
@@ -24,6 +25,9 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, method = "GET", body?: unknown, cache?: RequestCache): Promise<T> {
+  // 예시 에이전트 비교는 실제와 같은 화면을 쓰되, 예시 번호로 오는 요청에는 브라우저 안의 예시 기록으로 답한다
+  const example = exampleAnswer(path, method, body);
+  if (example) { if ("error" in example) throw new ApiError(example.error, example.code); return example.data as T; }
   const res = await fetch(path, body === undefined ? { method, cache } : { method, cache, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`, data?.code);

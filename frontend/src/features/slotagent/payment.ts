@@ -8,7 +8,7 @@ function loadToss() {
     if (window.TossPayments) return resolve(window.TossPayments);
     const script = document.createElement("script");
     script.src = "https://js.tosspayments.com/v2/standard";
-    const failed = () => { script.remove(); reject(new Error("결제창을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.")); };
+    const failed = () => { script.remove(); reject(new Error("결제창을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.")); };
     script.onload = () => (window.TossPayments ? resolve(window.TossPayments) : failed());
     script.onerror = failed;
     document.head.append(script);

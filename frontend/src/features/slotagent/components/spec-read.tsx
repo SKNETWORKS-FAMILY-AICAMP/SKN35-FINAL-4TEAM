@@ -89,9 +89,9 @@ export function SpecRead() {
     <figure ref={box} className={`hm-chapter-visual hm-spec sr-${phase}`}>
       <figcaption>
         <span>설정 파일 올리기</span>
-        <span className="hm-sr-status" aria-hidden="true">{phase === "upload" ? "올리는 중" : phase === "reading" ? `읽는 중 · ${got}/${READS.length}` : `${READS.length}가지 읽었어요`}</span>
+        <span className="hm-sr-status" aria-hidden="true">{phase === "upload" ? "올리는 중" : phase === "reading" ? `읽는 중 · ${got}/${READS.length}` : `${READS.length}가지 읽었습니다`}</span>
       </figcaption>
-      <p className="sr-only">agent-spec.json을 올리면 이름(IT 운영 도우미), 모델(gpt-4.1-mini), 지시(운영 규칙에 따라 처리), 읽기 53개와 모의 쓰기 6개 도구를 읽어 와요. (예시)</p>
+      <p className="sr-only">agent-spec.json을 올리면 이름(IT 운영 도우미), 모델(gpt-4.1-mini), 지시(운영 규칙에 따라 처리), 읽기 53개와 모의 쓰기 6개 도구를 읽어 옵니다. (예시)</p>
       <div aria-hidden="true">
         <div className="hm-sr-file">
           <span className="hm-sr-icon"><FileJson size={18} /></span>

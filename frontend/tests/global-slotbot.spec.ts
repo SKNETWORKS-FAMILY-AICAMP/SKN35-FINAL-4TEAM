@@ -138,7 +138,7 @@ test("initial suggestions disappear immediately on send; pending question and sp
   try {
     await expect(suggestions).toHaveCount(0);
     await expect(widget.getByText("최근 실험 결과를 보여줘", { exact: true })).toHaveCount(1);
-    await expect(widget.getByRole("status")).toHaveText("답변을 준비하고 있어요…");
+    await expect(widget.getByRole("status")).toHaveText("답변을 준비하고 있습니다…");
     await expect(widget.locator(".global-slotbot-loading svg")).toBeVisible();
     await expect(widget.getByRole("textbox")).toBeDisabled();
     await expect(widget.getByRole("button", { name: "조회 중" })).toBeDisabled();
@@ -244,7 +244,7 @@ test("history failure is recoverable and does not display empty-chat suggestions
   await page.evaluate((id) => sessionStorage.setItem("slotbot.thread.10.general", id), thread);
   await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
-  await expect(widget.getByRole("alert")).toContainText("이전 대화를 불러오지 못했어요");
+  await expect(widget.getByRole("alert")).toContainText("이전 대화를 불러오지 못했습니다");
   await expect(widget.getByRole("textbox")).toBeDisabled();
   await expect(widget.getByLabel("추천 질문")).toHaveCount(0);
   failHistory = false;
@@ -277,7 +277,7 @@ test("launcher has a large animated face, hover hint and a reduced-motion fallba
   const hint = opener.locator(".slotbot-tooltip");
   await expect(opener).toBeVisible();
   await expect(hint).toBeHidden();
-  await expect(hint).toContainText("안녕하세요! SlotBot입니다.");
+  await expect(hint).toContainText("반갑습니다, SlotBot입니다.");
   await expect(hint).not.toContainText("ChatBot");
   await expect(opener.locator(".slotbot-face")).toBeVisible();
   await expect(opener.locator(".slotbot-eye")).toHaveCount(2);
@@ -288,7 +288,7 @@ test("launcher has a large animated face, hover hint and a reduced-motion fallba
   if (info.project.name === "desktop") {
     await opener.hover();
     await expect(hint).toBeVisible();
-    await expect(hint).toContainText("궁금한 점을 물어보세요.");
+    await expect(hint).toContainText("궁금한 점을 물어보십시오.");
     await page.mouse.move(10, 10);
     await expect(hint).toBeHidden();
   }
@@ -334,8 +334,8 @@ test("statistical diagnostic does not imply missing verdict or trial history", a
   await widget.getByRole("button", { name: "질문 보내기" }).click();
   await expect(widget.getByText("결과 해석", { exact: true })).toBeVisible();
   await expect(widget).toContainText("평가 유형이 1개뿐");
-  await expect(widget).not.toContainText("리포트에 종합 판정이 없어요");
-  await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없어요");
+  await expect(widget).not.toContainText("리포트에 종합 판정이 없습니다");
+  await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없습니다");
 });
 
 test("verdict concept renders structured and saved markdown tables on every viewport", async ({ page }) => {
@@ -409,7 +409,7 @@ test("structured membership table and focused result avoid unrelated cards", asy
   await ask("성공률 차이");
   const metric = widget.getByRole("article").last();
   await expect(metric).toContainText("성공률 차이 +0.0%p");
-  await expect(metric).toContainText("이번 실험에서 관측된 성공률은 같아요");
+  await expect(metric).toContainText("이번 실험에서 관측된 성공률은 같습니다");
   await expect(metric.locator(".slotbot-result-detail")).toHaveCount(4);
   await expect(metric).not.toContainText("실행 기록");
   await expect(metric).not.toContainText("리포트 PDF 다운로드");
@@ -418,7 +418,7 @@ test("structured membership table and focused result avoid unrelated cards", asy
   await expect(metric.getByText("실험 전제")).toBeVisible();
   await ask("리포트 다운로드");
   const report = widget.getByRole("article").last();
-  await expect(report).toContainText("기존 PDF 리포트가 준비됐어요");
+  await expect(report).toContainText("기존 PDF 리포트가 준비되었습니다");
   await expect(report).not.toContainText("판단 보류");
   await expect(report).not.toContainText("성공률 차이");
   await expect(report).toContainText("리포트 PDF 다운로드");
@@ -450,8 +450,8 @@ test("latest overall results show the decision first and preserve raw evidence i
     const result = await ask(question);
     await expect(result.getByRole("heading", {name: "실험 #20 핵심 결과"})).toBeVisible();
     await expect(result.getByText("종합 판정")).toBeVisible();
-    await expect(result.getByText("이번 실험에서 관측된 성공률은 같아요.").first()).toBeVisible();
-    await expect(result.getByText("평가 유형이 1개뿐이라 결과가 다른 유형에서도 같을지 판단하기 어려워요.")).toBeVisible();
+    await expect(result.getByText("이번 실험에서 관측된 성공률은 같습니다.").first()).toBeVisible();
+    await expect(result.getByText("평가 유형이 1개뿐이라 결과가 다른 유형에서도 같을지 판단하기 어렵습니다.")).toBeVisible();
     await expect(result.getByText(technical, {exact: true})).not.toBeVisible();
     await expect(result.getByText("GITHUB_LIVE_CHECK", {exact: true})).not.toBeVisible();
     await expect(result.getByText(/시행 #5045/)).not.toBeVisible();
@@ -534,7 +534,7 @@ test("numbered guidance and unsaved draft conditions stay readable in the chat",
   expect(writes).toHaveLength(0);
   await page.getByRole("button", {name: "SlotBot에게 묻기", exact: true}).click();
   await widget.getByRole("button", {name: "실험 초안 만들기"}).click();
-  await expect(widget.getByLabel("무엇을 비교하고 싶나요?")).toHaveValue("IT 운영 에이전트 도구 구성");
+  await expect(widget.getByLabel("무엇을 비교하고 싶습니까?")).toHaveValue("IT 운영 에이전트 도구 구성");
   await widget.getByRole("button", {name: "목표 보내기"}).click();
   await expect(widget.getByRole("button", {name: "목표 확인", exact: true})).toBeVisible();
   expect(started).toEqual([{agent_version_id: 130, slot_id: 31, pack_version_id: 9, split: "held", selected_candidate_ids: [6], focus: ["accuracy", "cost", "latency"], text: "IT 운영 에이전트 도구 구성", request_id: expect.stringMatching(/^[a-f0-9]{32}$/)}]);
@@ -542,7 +542,7 @@ test("numbered guidance and unsaved draft conditions stay readable in the chat",
   user = 11;
   await page.reload();
   await expect(transferred).toHaveCount(0);
-  await expect(page.getByText("전달된 초안 조건이 없거나 만료됐어요.", {exact: false})).toBeVisible();
+  await expect(page.getByText("전달된 초안 조건이 없거나 만료되었습니다.", {exact: false})).toBeVisible();
 });
 
 
@@ -593,7 +593,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   await expect(widget.locator(".slotbot-history-list")).toHaveCount(0);
   expect(deleteCount).toBe(1);
   await widget.getByRole("button", {name: "대화 목록"}).click();
-  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await expect(widget.getByText("저장된 대화가 없습니다.")).toBeVisible();
   await expect(widget.locator(".slotbot-history-item")).toHaveCount(0);
   await widget.getByRole("button", {name: "대화 목록"}).click();
   await widget.getByRole("textbox").fill("new question");

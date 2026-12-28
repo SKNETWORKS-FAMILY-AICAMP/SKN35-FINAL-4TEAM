@@ -16,6 +16,6 @@ export function SlotBotLauncher({ open, controls, onClick, className = "", butto
       <rect className="slotbot-eye" x="37" y="27" width="8" height="11" rx="4" fill="#315fdf"/>
       <path d="M27 43Q32 48 37 43" fill="none" stroke="#315fdf" strokeWidth="2.8" strokeLinecap="round"/>
     </svg>
-    {!open && <span id={hintId} className="slotbot-tooltip" role="tooltip">안녕하세요! SlotBot입니다.<br/>궁금한 점을 물어보세요.</span>}
+    {!open && <span id={hintId} className="slotbot-tooltip" role="tooltip">반갑습니다, SlotBot입니다.<br/>궁금한 점을 물어보십시오.</span>}
   </button>;
 }

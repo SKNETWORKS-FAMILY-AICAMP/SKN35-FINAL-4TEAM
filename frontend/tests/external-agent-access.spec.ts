@@ -21,7 +21,7 @@ for (const plan of ["free", "subscription", "expired"] as const) {
     await page.goto("/live?version=130&slot=31");
     await expect(page.getByRole("heading", { name: "다른 에이전트와 비교" })).toBeVisible();
     await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0); // 도구 비교에서만 쓴다
-    const plusNote = page.getByText("다른 에이전트와 비교(내 다른 에이전트 포함)와 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있어요.", { exact: false });
+    const plusNote = page.getByText("다른 에이전트와 비교(내 다른 에이전트 포함)와 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있습니다.", { exact: false });
     if (paid) {
       await expect(plusNote).toHaveCount(0);
       const section = page.getByRole("button", { name: "다른 에이전트와 비교", exact: true });
@@ -34,7 +34,7 @@ for (const plan of ["free", "subscription", "expired"] as const) {
     } else {
       await expect(plusNote).toBeVisible();
       await expect(page.getByRole("link", { name: "Plus 요금제 보기" })).toHaveAttribute("href", "/pricing");
-      await expect(page.getByText("비교할 수 있는 에이전트가 아직 없어요")).toHaveCount(0); // 빈 목록이어도 Plus 안내가 먼저
+      await expect(page.getByText("비교할 수 있는 에이전트가 아직 없습니다")).toHaveCount(0); // 빈 목록이어도 Plus 안내가 먼저
       await expect(page.locator('input[name="opponent"]')).toHaveCount(0);
       await expect(page.locator("details.live-json")).toHaveCount(0); // 직접 넣는 후보도 Plus 전용이라 숨긴다
       expect(sent).toEqual([]);

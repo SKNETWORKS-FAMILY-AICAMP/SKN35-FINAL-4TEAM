@@ -21,6 +21,7 @@ for (const verdict of ["adopt", "conditional", "hold", "reject"] as const) test(
   await expect(summary.getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
   await expect(report.locator("caption").getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
   await expect(report.getByText("도구 입력값 오류", { exact: false }).first()).toBeVisible();
+  await report.getByRole("tab", { name: "문제별 기록" }).click();
   await expect(report.getByRole("button", { name: "시행 1234 근거 보기" })).toBeVisible();
 });
 
@@ -78,7 +79,7 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
   if (variant === "customer-stdio") await expect(premises.getByText("고객 실행 환경", { exact: false })).toBeVisible();
   if (variant === "isolation") await expect(report.getByText("격리 기록 미확인 때문에 3쌍 제외", { exact: false })).toBeVisible();
   const pdfLinks = report.getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
-  await expect(pdfLinks).toHaveCount(2);
+  await expect(pdfLinks).toHaveCount(1);
   for (const link of await pdfLinks.all()) await expect(link).toHaveAttribute("href", "/api/reports/81/pdf");
   await expect(premises.getByText("평가 한계(G0)", { exact: false })).toBeVisible();
   await expect(report.getByText("S − A · 성공 1건당 비용 기준 2원 · 후보 1원")).toBeVisible();
@@ -91,8 +92,9 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
   await expect(summary).toBeVisible();
   await expect(report.getByRole("region", { name: "통계적 판정 근거" })).toBeVisible();
   if (restricted) {
-    await expect(summary.getByText("표시 제한", { exact: true })).toBeVisible();
-    await expect(summary.getByText("66.7% → 66.7%", { exact: true })).toHaveCount(0);
+    await expect(summary.getByText("표시 제한", { exact: true })).toHaveCount(2); // 기준·후보 카드
+    await expect(summary.getByText("66.7%", { exact: true })).toHaveCount(0);
+    await expect(report.getByRole("tab", { name: "보조 보고 단위" })).toHaveCount(0);
     await expect(successRow.getByRole("cell", { name: "표시 제한", exact: true })).toHaveCount(4);
     await expect(report.getByText("A 100.0%, B 100.0%", { exact: false })).toHaveCount(0);
     await expect(report.getByText("우월성 12%p", { exact: false })).toHaveCount(0);
@@ -100,10 +102,11 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
     await expect(search).toHaveCount(0);
     await expect(bundle).toHaveCount(0);
   } else {
-    await expect(summary.getByText("66.7% → 66.7%", { exact: true })).toBeVisible();
+    await expect(summary.getByText("66.7%", { exact: true })).toHaveCount(2); // 기준·후보 카드
     await expect(successRow.getByRole("cell", { name: "66.7%", exact: true })).toHaveCount(2);
     await expect(report.getByText("A 100.0%, B 100.0%", { exact: false })).toBeVisible();
     await expect(report.getByText("B − A · 최소 차이 (실측) · 우월성 12%p")).toBeVisible();
+    await report.getByRole("tab", { name: "보조 보고 단위" }).click();
     await expect(search.locator("..")).toContainText("기준 80.0% · 후보 90.0%");
     await expect(bundle.locator("..")).toContainText("기준 80.0% · 후보 60.0%");
   }
@@ -138,12 +141,12 @@ test("makes improved candidates from practice failures and registers after a che
   await expect(section.getByRole("alert")).toContainText("연습 문항으로 비교한 결과에서만");
   await make.click();
   await expect(section.getByText("열린 이슈를 찾을 때 써요")).toBeVisible();
-  await expect(section.getByText("개선에 활용할 만한 도구 사용 차이를 찾지 못했어요.")).toBeVisible();
+  await expect(section.getByText("개선에 활용할 만한 도구 사용 차이를 찾지 못했습니다.")).toBeVisible();
   await expect(section.getByText(/채점에 쓰는 낱말/)).toBeVisible();
   await section.screenshot({ path: `test-results/drafts-${test.info().project.name}.png` });
   expect(sent).toBeUndefined(); // 확인하기 전에는 등록하지 않는다
   await section.getByRole("button", { name: "확인했고 후보로 등록" }).click();
-  await expect(section.getByText("후보로 등록했어요.")).toBeVisible();
+  await expect(section.getByText("후보로 등록했습니다.")).toBeVisible();
   expect(sent).toEqual(register);
   await expect(section.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/?view=test&version=130&slot=31");
 });
@@ -164,7 +167,7 @@ test("a budget stop during grading explains itself and continues after consent",
     return route.fulfill({ json: {} });
   });
   await page.goto("/?experiment=94");
-  await expect(page.getByText(/채점 중에 예산을 다 써서 멈췄어요/)).toBeVisible();
+  await expect(page.getByText(/채점 중에 예산을 다 써서 멈췄습니다/)).toBeVisible();
   await expect(page.getByText("채점 중단", { exact: true })).toBeVisible();
   await expect(page.getByText("채점 시작", { exact: true })).toHaveCount(0);
   const form = page.getByRole("region", { name: "채점 이어하기" });
@@ -181,7 +184,7 @@ test("a budget stop during grading explains itself and continues after consent",
   expect(sent).toEqual({ request_id: expect.stringMatching(/^[0-9a-f-]{36}$/), add_krw: 1000, confirmed: true });
 });
 
-test("draft run requires quote, budget and explicit consent before sending a single start request", async ({ page }) => {
+test("draft run requires quote and budget before sending a single start request", async ({ page }) => {
   let running = false;
   let requests = 0;
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
@@ -204,19 +207,19 @@ test("draft run requires quote, budget and explicit consent before sending a sin
   const start = approval.getByRole("button", { name: "승인하고 비교 시작" });
   await expect(approval.getByText("20~100원")).toBeVisible();
   await expect(approval.getByText("5~60원")).toBeVisible();
-  await expect(approval.getByText("100원 이상이어야 시작할 수 있어요.")).toBeVisible();
+  await expect(approval.getByText("100원 이상이어야 시작할 수 있습니다.")).toBeVisible();
   await expect(start).toBeDisabled();
   expect(requests).toBe(0);
   await approval.getByLabel("실행 예산 (원)").fill("1");
-  await expect(approval.getByRole("checkbox")).toBeDisabled();
-  await expect(approval.getByText("99원 더 넣어야 시작할 수 있어요.")).toBeVisible();
+  await expect(approval.getByText("99원 더 넣어야 시작할 수 있습니다.")).toBeVisible();
+  await expect(start).toBeDisabled();
   await approval.getByRole("button", { name: "최소 금액 100원" }).click(); // 빠른 입력 버튼은 예산 칸을 채운다
   await expect(approval.getByLabel("실행 예산 (원)")).toHaveValue("100");
-  await expect(approval.getByRole("checkbox")).toBeEnabled();
+  await expect(start).toBeEnabled();
   await approval.getByLabel("실행 예산 (원)").fill("1000");
-  await expect(approval.getByText("최대 예상 비용보다 900원 여유가 있어요.")).toBeVisible();
-  await expect(start).toBeDisabled();
-  await approval.getByRole("checkbox").check();
+  await expect(approval.getByText("최대 예상 비용보다 900원 여유가 있습니다.")).toBeVisible();
+  await expect(approval.getByRole("checkbox")).toHaveCount(0); // 실행 동의 체크박스 없이 버튼 승인만으로 시작한다
+  expect(requests).toBe(0);
   await start.click();
   await expect(approval).toHaveCount(0);
   expect(requests).toBe(1);
@@ -239,11 +242,11 @@ test("a job that finally failed can be retried while the run is still going", as
     return route.fulfill({ json: { job_id: 501, resumed: true, closed: false } });
   });
   await page.goto("/?experiment=97");
-  await expect(page.getByText("끝내 실패한 작업이 있어요")).toBeVisible();
-  await expect(page.getByText("다시 시도할 수 없는 작업이에요")).toBeVisible();
+  await expect(page.getByText("끝내 실패한 작업이 있습니다")).toBeVisible();
+  await expect(page.getByText("다시 시도할 수 없는 작업입니다")).toBeVisible();
   await page.getByRole("button", { name: "다시 시도", exact: true }).click();
-  await expect(page.getByText("다시 시도하도록 넣었어요. 곧 진행 상황에 반영돼요.")).toBeVisible();
-  await expect(page.getByText("끝내 실패한 작업이 있어요")).toHaveCount(0);
+  await expect(page.getByText("다시 시도하도록 넣었습니다. 곧 진행 상황에 반영됩니다.")).toBeVisible();
+  await expect(page.getByText("끝내 실패한 작업이 있습니다")).toHaveCount(0);
   expect(calls).toBe(1);
 });
 
@@ -254,7 +257,7 @@ test("a run that ended in failure explains it and offers a new comparison", asyn
     trials_total: 10, cost_krw: 0, budget_krw: 807,
   } }));
   await page.goto("/?experiment=98");
-  await expect(page.getByText(/작업이 여러 번 실패해서 멈췄어요\. 풀이가 모두 오류로 끝났어요/)).toBeVisible();
+  await expect(page.getByText(/작업이 여러 번 실패해서 멈췄습니다\. 풀이가 모두 오류로 끝났습니다/)).toBeVisible();
   await expect(page.getByText("성공한 풀이")).toBeVisible();
   await expect(page.getByRole("button", { name: "다시 시도", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "새 비교로 다시 시도" }).click();

@@ -96,7 +96,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "draft", experiment_id: 99 } } });
   });
   await page.goto("/?experiment=7");
-  const openChat = page.getByRole("button", { name: "SlotBot에게 비교 결과 묻기" });
+  const openChat = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
   expect(summaryRequests).toBe(0);
   await openChat.click();
   const chat = page.getByRole("region", { name: "SlotBot" });
@@ -129,7 +129,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   expect(questions[0].request_id).not.toBe(questions[1].request_id);
   await input.fill("이 실험의 PDF 리포트를 내려받고 싶어");
   await send.click();
-  const reportTurn = chat.getByRole("article").filter({ hasText: "기존 PDF 리포트가 준비됐어요" });
+  const reportTurn = chat.getByRole("article").filter({ hasText: "기존 PDF 리포트가 준비되었습니다" });
   await expect(reportTurn).toBeVisible();
   const downloaded = page.waitForEvent("download");
   await reportTurn.getByRole("link", { name: "리포트 PDF 다운로드" }).click();
@@ -149,7 +149,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await expect(chat.getByRole("button", { name: "계획 승인 및 초안 저장" })).toBeVisible();
   expect(approvals).toEqual(["goal"]);
   await chat.getByRole("button", { name: "계획 승인 및 초안 저장" }).click();
-  await expect(chat.getByText("실험 #99 초안을 저장했어요.")).toBeVisible();
+  await expect(chat.getByText("실험 #99 초안을 저장했습니다.")).toBeVisible();
   await expect(chat.getByRole("link", { name: "실험 실행 화면 열기" })).toHaveAttribute("href", "/?experiment=99");
   expect(approvals).toEqual(["goal", "plan"]);
   await input.fill("내가 진행한 최근 실험 목록을 보여줘.");
@@ -188,7 +188,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await chat.getByRole("button", {name: "대화 목록"}).click();
   await expect(input).toBeDisabled();
   await chat.getByRole("button", {name: "이전 대화 더 보기"}).click();
-  await chat.getByRole("button", {name: /Runner 연결 방법/}).click();
+  await chat.getByRole("button", {name: /^Runner 연결 방법(?! 대화 관리)/}).click(); // 옆의 "… 대화 관리" 버튼은 빼고 대화 항목만
   await expect(chat.getByText("이전 Runner 질문 198", {exact: true})).toBeVisible();
   await expect(autoSummary).toHaveCount(0);
   await chat.getByRole("button", {name: "이전 메시지 더 보기"}).click();

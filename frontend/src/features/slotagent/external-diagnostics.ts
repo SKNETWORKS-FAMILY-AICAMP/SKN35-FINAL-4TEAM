@@ -47,12 +47,12 @@ export async function runBasicDiagnostic(questions: string[]): Promise<Diagnosti
   });
   const result = await response.json().catch(() => null);
   if (response.status === 503) {
-    throw new Error("진단 대상이 설정되지 않았거나 연결 설정이 올바르지 않아요. 서버 설정을 확인해 주세요.");
+    throw new Error("진단 대상이 설정되지 않았거나 연결 설정이 올바르지 않습니다. 서버 설정을 확인해 주십시오.");
   }
-  if (response.status === 429) throw new Error("진단 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.");
+  if (response.status === 429) throw new Error("진단 호출 한도에 도달했습니다. 잠시 후 다시 시도해 주십시오.");
   if (!response.ok) throw new Error(`진단 요청 실패 (HTTP ${response.status})`);
   if (result?.kind !== "external_api_basic_diagnostic" || !result.summary || !Array.isArray(result.results)) {
-    throw new Error("진단 리포트 형식이 올바르지 않아요.");
+    throw new Error("진단 리포트 형식이 올바르지 않습니다.");
   }
   return result as DiagnosticReport;
 }
@@ -82,11 +82,11 @@ export async function runReferenceComparison(questions: string[]): Promise<Compa
     body: JSON.stringify({ questions, read_only_confirmed: true }),
   });
   const result = await response.json().catch(() => null);
-  if (response.status === 503) throw new Error("서버에 서로 다른 A/B API 연결을 설정해 주세요.");
-  if (response.status === 429) throw new Error("진단 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.");
+  if (response.status === 503) throw new Error("서버에 서로 다른 A/B API 연결을 설정해 주십시오.");
+  if (response.status === 429) throw new Error("진단 호출 한도에 도달했습니다. 잠시 후 다시 시도해 주십시오.");
   if (!response.ok) throw new Error(`비교 요청 실패 (HTTP ${response.status})`);
   if (result?.kind !== "external_api_reference_comparison" || !Array.isArray(result.results) || !result.scope) {
-    throw new Error("비교 리포트 형식이 올바르지 않아요.");
+    throw new Error("비교 리포트 형식이 올바르지 않습니다.");
   }
   return result as ComparisonReport;
 }

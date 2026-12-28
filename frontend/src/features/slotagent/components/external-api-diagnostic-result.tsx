@@ -55,13 +55,13 @@ export function DiagnosticQuestionRow({ index, input, result }: Props) {
       </button>
       <div id={panelId} className="diag-row-body" hidden={!open}>
         {result === null ? (
-          <p className="diag-answer">앞선 호출에서 연결이 멈춰 이 질문은 보내지 않았어요.</p>
+          <p className="diag-answer">앞선 호출에서 연결이 멈춰 이 질문은 보내지 않았습니다.</p>
         ) : (
           <>
             <p className="diag-answer">
               {ok
                 ? typeof result.output === "string" ? result.output : JSON.stringify(result.output, null, 2)
-                : `${failureLabel(result)}로 답을 받지 못했어요.`}
+                : `${failureLabel(result)}로 답을 받지 못했습니다.`}
             </p>
             <dl className="diag-meta">
               <div><dt>HTTP</dt><dd>{result.http_status ?? "응답 없음"}</dd></div>

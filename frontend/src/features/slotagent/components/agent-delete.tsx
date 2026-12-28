@@ -27,8 +27,8 @@ export function DeleteConfirm({ label, title, children, onDelete }: { label: str
 
 /** 이 브라우저에만 있는 에이전트의 삭제. 서버에 없으니 목록에서 지우면 끝난다. */
 export function AgentDelete({ name, onDelete }: { name: string; onDelete: () => void }) {
-  return <DeleteConfirm label={`${name} 삭제`} title={`‘${name}’ 에이전트를 삭제할까요?`} onDelete={onDelete}>
-    <p>이 브라우저의 에이전트 목록에서 지워요. 지난 비교 기록은 그대로 남아요.</p>
+  return <DeleteConfirm label={`${name} 삭제`} title={`‘${name}’ 에이전트를 삭제하시겠습니까?`} onDelete={onDelete}>
+    <p>이 브라우저의 에이전트 목록에서 지웁니다. 지난 비교 기록은 그대로 남습니다.</p>
   </DeleteConfirm>;
 }
 
@@ -42,7 +42,7 @@ export function AgentServerDelete({ name, serverAgentId, onDeleted }: { name: st
   async function remove() {
     setBusy(true); setError("");
     try { await deleteAgent(serverAgentId); dialog.current?.close(); onDeleted(); }
-    catch (err) { setError(err instanceof Error ? err.message : "삭제하지 못했어요. 잠시 뒤 다시 해 주세요."); }
+    catch (err) { setError(err instanceof Error ? err.message : "삭제하지 못했습니다. 잠시 뒤 다시 해 주십시오."); }
     finally { setBusy(false); }
   }
   return <>
@@ -51,16 +51,16 @@ export function AgentServerDelete({ name, serverAgentId, onDeleted }: { name: st
     </Button>
     <dialog ref={dialog} className="confirm-dialog" aria-labelledby={id}
       onClick={(e) => { if (e.target === e.currentTarget && !busy) dialog.current?.close(); }}>
-      <h2 id={id}>‘{name}’ 에이전트를 삭제할까요?</h2>
-      <p><b>되돌릴 수 없어요. 지난 비교 결과는 남아요.</b></p>
+      <h2 id={id}>‘{name}’ 에이전트를 삭제하시겠습니까?</h2>
+      <p><b>되돌릴 수 없습니다. 지난 비교 결과는 남습니다.</b></p>
       <ul className="withdraw-list">
-        <li>내 에이전트 목록과 비교 상대 목록에서 사라져요.</li>
-        <li>러너 연결과 비교 상대 공개가 끊겨요.</li>
-        <li>지난 비교·결과·리포트는 지금 조회 기한까지 볼 수 있어요.</li>
-        <li>시작하지 않은 비교 초안은 남지만 시작할 수 없어요.</li>
-        <li>Free 요금제라면 에이전트 자리가 하나 비어요.</li>
+        <li>내 에이전트 목록과 비교 상대 목록에서 사라집니다.</li>
+        <li>러너 연결과 비교 상대 공개가 끊깁니다.</li>
+        <li>지난 비교·결과·리포트는 지금 조회 기한까지 볼 수 있습니다.</li>
+        <li>시작하지 않은 비교 초안은 남지만 시작할 수 없습니다.</li>
+        <li>Free 요금제라면 에이전트 자리가 하나 빕니다.</li>
       </ul>
-      <p className="small muted">진행 중인 비교가 있으면 끝나거나 멈춘 뒤에 삭제할 수 있어요.</p>
+      <p className="small muted">진행 중인 비교가 있으면 끝나거나 멈춘 뒤에 삭제할 수 있습니다.</p>
       {error && <p className="err" role="alert">{error}</p>}
       <div className="confirm-actions">
         <Button variant="outline" autoFocus disabled={busy} onClick={() => dialog.current?.close()}>취소</Button>
@@ -81,7 +81,7 @@ export function AgentArchive({ name, serverAgentId, onArchived }: { name: string
     if (!serverAgentId) return;
     setBusy(true); setError("");
     try { await setAgentArchived(serverAgentId, true); dialog.current?.close(); onArchived(); }
-    catch (err) { setError(err instanceof Error ? err.message : "보관하지 못했어요. 잠시 뒤 다시 해 주세요."); }
+    catch (err) { setError(err instanceof Error ? err.message : "보관하지 못했습니다. 잠시 뒤 다시 해 주십시오."); }
     finally { setBusy(false); }
   }
   return <>
@@ -90,9 +90,9 @@ export function AgentArchive({ name, serverAgentId, onArchived }: { name: string
     </Button>
     <dialog ref={dialog} className="confirm-dialog" aria-labelledby={id}
       onClick={(e) => { if (e.target === e.currentTarget && !busy) dialog.current?.close(); }}>
-      <h2 id={id}>‘{name}’ 에이전트를 보관할까요?</h2>
-      <p>보관하면 새 비교에 쓸 수 없어요. 이미 시작한 비교와 결과는 그대로 남고, 무료 요금제의 에이전트 개수에서도 빠져요.</p>
-      {serverAgentId ? <p>설정 → ‘내 계정 보기’의 에이전트 목록에서 언제든 되돌릴 수 있어요.</p> : <p>이 브라우저에 서버 에이전트 번호가 없어서 여기서는 보관할 수 없어요. 설정 → ‘내 계정 보기’의 에이전트 목록에서 보관해 주세요.</p>}
+      <h2 id={id}>‘{name}’ 에이전트를 보관하시겠습니까?</h2>
+      <p>보관하면 새 비교에 쓸 수 없습니다. 이미 시작한 비교와 결과는 그대로 남고, 무료 요금제의 에이전트 개수에서도 빠집니다.</p>
+      {serverAgentId ? <p>설정 → ‘내 계정 보기’의 에이전트 목록에서 언제든 되돌릴 수 있습니다.</p> : <p>이 브라우저에 서버 에이전트 번호가 없어서 여기서는 보관할 수 없습니다. 설정 → ‘내 계정 보기’의 에이전트 목록에서 보관해 주십시오.</p>}
       {error && <p className="err" role="alert">{error}</p>}
       <div className="confirm-actions">
         <Button variant="outline" autoFocus disabled={busy} onClick={() => dialog.current?.close()}>취소</Button>

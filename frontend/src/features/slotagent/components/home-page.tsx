@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { PolicyLinks } from "./policy-dialogs";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ExternalLink, Moon, Sun } from "lucide-react";
+import { ArrowUp, ExternalLink } from "lucide-react";
 import { AccountButton, showsMenu, type AccountState } from "./account-link";
 import { candidates, won, type CandidateId } from "@/features/slotagent/mocks/demo";
 import { detailMetrics } from "@/features/slotagent/mocks/result-detail";
@@ -18,9 +18,7 @@ import { AppNav, PublicNav } from "./public-nav";
 type Destination = "test" | "agents" | "history" | "account";
 type Props = {
   account: AccountState;
-  theme: "light" | "dark";
   dailyCalls: number;
-  onTheme: () => void;
   onNavigate: (view: Destination) => void;
   onStart: () => void;
   /** 예시 에이전트를 불러온 채로 새 비교를 연다 */
@@ -29,26 +27,26 @@ type Props = {
 };
 
 const order: CandidateId[] = ["B", "C", "A"];
-const sourceNote = "연습용 GitHub 데이터로 46문제를 2번씩 푼 예시예요 · 채점 확인 전";
+const sourceNote = "연습용 GitHub 데이터로 46문제를 2번씩 푼 예시입니다 · 채점 확인 전";
 
 // 판정 구간은 규칙을 설명하려고 그린 값이며 측정 결과가 아닙니다. 축은 -15 ~ +15%p.
 const verdicts = [
-  { name: "채택", tone: "adopt", from: 2, to: 11, rule: "기준보다 성능이 우수하고 채택 조건을 충족했어요." },
-  { name: "조건부 채택", tone: "cond", from: -3, to: 8, rule: "성능 저하가 허용 범위 이내이며, 사전에 설정한 비용 또는 속도 등의 개선 조건을 충족했어요." },
-  { name: "판단 보류", tone: "hold", from: -9, to: 9, rule: "현재 근거만으로는 채택 여부를 결정하기 어려워 추가 확인이 필요해요." },
-  { name: "기각", tone: "reject", from: -14, to: -6, rule: "성능 저하 또는 금지 행동 등의 기각 기준에 해당해 교체를 권장하지 않아요." },
+  { name: "채택", tone: "adopt", from: 2, to: 11, rule: "기준보다 성능이 우수하고 채택 조건을 충족했습니다." },
+  { name: "조건부 채택", tone: "cond", from: -3, to: 8, rule: "성능 저하가 허용 범위 이내이며, 사전에 설정한 비용 또는 속도 등의 개선 조건을 충족했습니다." },
+  { name: "판단 보류", tone: "hold", from: -9, to: 9, rule: "현재 근거만으로는 채택 여부를 결정하기 어려워 추가 확인이 필요합니다." },
+  { name: "기각", tone: "reject", from: -14, to: -6, rule: "성능 저하 또는 금지 행동 등의 기각 기준에 해당해 교체를 권장하지 않습니다." },
 ];
 // 1단계 그림. public/examples/agent-spec.json 의 앞부분을 줄여 보여 준다.
 const tones: Record<CandidateId, string> = { B: "base", C: "cond", A: "hold" };
 const heroReason: Record<CandidateId, string> = {
-  B: "다른 도구와 견줄 기준이에요.",
-  C: "확신하긴 이르지만, 비용이 줄었어요.",
-  A: "비용은 줄었지만, 더 많이 틀릴 수 있어요.",
+  B: "다른 도구와 견줄 기준입니다.",
+  C: "확신하긴 이르지만, 비용이 줄었습니다.",
+  A: "비용은 줄었지만, 더 많이 틀릴 수 있습니다.",
 };
 const onAxis = (value: number) => `${((value + 15) / 30) * 100}%`;
 const callOptions = [100, 300, 500, 1000];
 
-export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onStart, onExample, onRegister }: Props) {
+export function HomePage({ account, dailyCalls, onNavigate, onStart, onExample, onRegister }: Props) {
   const [inserted, setInserted] = useState<CandidateId>("B"); // 첫 화면은 지금 쓰는 도구 26개에서 시작해 저절로 넘어간다
   const [calls, setCalls] = useState(Math.min(dailyCalls, 1000));
   const [spinning, setSpinning] = useState(false);
@@ -147,13 +145,13 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         <span className="hm-brand"><span className="slot-logo" />SlotAgent</span>
         {showsMenu(account) && <AppNav onNavigate={onNavigate} />}
         {account.status === "out" && <PublicNav here="home" />}
-        <div className="hm-tools">{showsMenu(account) && <Link href="/pricing" className="hm-price-link">요금제</Link>}<AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
+        <div className="hm-tools">{showsMenu(account) && <Link href="/pricing" className="hm-price-link">요금제</Link>}<AccountButton account={account} /></div>
       </header>
 
       <section className="hm-hero" aria-labelledby="hm-title">
         <div className="hm-lead">
-          <h1 id="hm-title" tabIndex={-1}>바꾸기 전, <span>시험해 보세요</span></h1>
-          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요.<br />바꿔도 될지 판정해 드려요.</p>
+          <h1 id="hm-title" tabIndex={-1}>바꾸기 전, <span>시험부터</span></h1>
+          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험합니다.<br />바꿔도 될지 판정해 드립니다.</p>
           <div className="hm-actions">{showsMenu(account) && <button type="button" className="hm-btn" onClick={onStart}>첫 비교 시작하기</button>}{register(showsMenu(account) ? "hm-btn quiet" : "hm-btn")}{account.status === "out" && <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
           <p className="hm-source">{sourceNote}</p>
         </div>
@@ -165,7 +163,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
 
     <section className="hm-sec hm-flow" aria-labelledby="hm-flow">
       <h2 id="hm-flow">등록부터 결정까지</h2>
-      <p className="hm-intro">처음 쓰는 순서대로 보여 드릴게요. 쓰고 있는 에이전트 설정은 어느 단계에서도 바뀌지 않아요.</p>
+      <p className="hm-intro">처음 쓰는 순서대로 보여 드리겠습니다. 쓰고 있는 에이전트 설정은 어느 단계에서도 바뀌지 않습니다.</p>
     </section>
 
     {/* 세 단계: 내려가는 만큼 왼쪽 세로선이 그려지고, 선이 닿은 단계의 번호가 켜진다 */}
@@ -174,8 +172,8 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     <section className="hm-sec hm-chapter" aria-labelledby="hm-step1">
       <div className="hm-chapter-text">
         <p className="hm-step-no"><b>1</b>에이전트 등록</p>
-        <h2 id="hm-step1">에이전트를 등록해요</h2>
-        <p>에이전트의 이름, 모델, 지시, 도구를 SlotAgent 형식의 설정 파일(JSON·YAML)에 적어 올려요. 예시 파일을 받아 내 에이전트 정보로 채우면 돼요.</p>
+        <h2 id="hm-step1">에이전트를 등록합니다</h2>
+        <p>에이전트의 이름, 모델, 지시, 도구를 SlotAgent 형식의 설정 파일(JSON·YAML)에 적어 올립니다. 예시 파일을 받아 내 에이전트 정보로 채우면 됩니다.</p>
         <div className="hm-chips"><a href="/examples/agent-spec.json" download>JSON 예시 받기</a><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a><span>내 PC에서 실행해 연결 · Plus</span></div>
       </div>
       <SpecRead />
@@ -184,9 +182,9 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     <section className="hm-sec hm-chapter" aria-labelledby="hm-step2">
       <div className="hm-chapter-text">
         <p className="hm-step-no"><b>2</b>도구와 예산 정하기</p>
-        <h2 id="hm-step2">바꿔 볼 도구와 예산을 정해요</h2>
-        <p>지금 쓰는 도구를 기준으로 두고 바꿔 볼 후보를 골라요. 문제 수와 예산도 정해요. 예상 비용이 예산을 넘으면 시작하지 않아요.</p>
-        <p className="hm-step-tip">맨 위 장면에서 도구 묶음이 바뀌던 게 바로 이 단계예요.</p>
+        <h2 id="hm-step2">바꿔 볼 도구와 예산을 정합니다</h2>
+        <p>지금 쓰는 도구를 기준으로 두고 바꿔 볼 후보를 고릅니다. 문제 수와 예산도 정합니다. 예상 비용이 예산을 넘으면 시작하지 않습니다.</p>
+        <p className="hm-step-tip">맨 위 장면에서 도구 묶음이 바뀌던 게 바로 이 단계입니다.</p>
       </div>
       <StepPicks />
     </section>
@@ -194,8 +192,8 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     <section className="hm-sec hm-chapter wide" aria-labelledby="hm-step3">
       <div className="hm-chapter-text">
         <p className="hm-step-no"><b>3</b>결과 보고 결정</p>
-        <h2 id="hm-step3">결과를 보고 결정해요</h2>
-        <p>지금 쓰는 도구를 기준으로 후보마다 정답률, 비용, 판정을 한 표로 보여 줘요. 표에서 도구 묶음을 누르면 맨 위 장면도 함께 바뀌어요.</p>
+        <h2 id="hm-step3">결과를 보고 결정합니다</h2>
+        <p>지금 쓰는 도구를 기준으로 후보마다 정답률, 비용, 판정을 한 표로 보여 줍니다. 표에서 도구 묶음을 누르면 맨 위 장면도 함께 바뀝니다.</p>
       </div>
       <div className="hm-board" ref={board}>
       <span className="hm-scan" aria-hidden="true" />
@@ -218,12 +216,12 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         </table>
         <div className="hm-decide">
           <span className="hm-badge cond">{candidates.C.label}</span>
-          <p><b>{candidates.C.name}</b>으로 바꾸면 정답이 {candidates.C.total}번 중 <b>{candidates.C.correct - base.correct}번 더</b> 맞고, 한 달 <b>{won((base.perRun - candidates.C.perRun) * calls * 30)}</b> 덜 들어요. 조건을 확인하고 바꿔 보세요.</p>
+          <p><b>{candidates.C.name}</b>으로 바꾸면 정답이 {candidates.C.total}번 중 <b>{candidates.C.correct - base.correct}번 더</b> 맞고, 한 달 <b>{won((base.perRun - candidates.C.perRun) * calls * 30)}</b> 덜 듭니다. 조건을 확인하고 바꿔 보십시오.</p>
         </div>
       </div>
       <div className="hm-rule-head">
-        <h3 id="hm-rule">점수가 올라도 바로 바꾸라고 하지 않아요</h3>
-        <p>같은 문제도 다시 풀면 점수가 조금씩 달라져요. 그 흔들림까지 따져서 아래 넷 중 하나로 알려 드려요. <Link href="/method">평가 방법 자세히 보기</Link></p>
+        <h3 id="hm-rule">점수가 올라도 바로 바꾸라고 하지 않습니다</h3>
+        <p>같은 문제도 다시 풀면 점수가 조금씩 달라집니다. 그 흔들림까지 따져서 아래 넷 중 하나로 알려 드립니다. <Link href="/method">평가 방법 자세히 보기</Link></p>
       </div>
       <div className="hm-verdicts">{verdicts.map((v) => <div key={v.name}>
         <h3><i className={`hm-dot ${v.tone}`} aria-hidden="true" />{v.name}</h3>
@@ -234,7 +232,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     </div>
 
     <section className="hm-end" aria-labelledby="hm-end">
-      <h2 id="hm-end">지금 쓰는 도구,<br />오늘 비교해 보세요</h2>
+      <h2 id="hm-end">지금 쓰는 도구,<br />오늘 비교해 보십시오</h2>
       <div className="hm-actions">{register("hm-btn")}{account.status !== "out" ? <button type="button" className="hm-btn quiet" onClick={onExample}>예시로 비교해 보기</button> : <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
     </section>
     <footer className="hm-footer">

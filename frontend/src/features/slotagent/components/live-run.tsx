@@ -26,11 +26,11 @@ function tileOrder(total: number, seed: number) {
 type Stage = 0 | 1 | 2 | 3 | 4; // 준비, 풀이, 채점, 분석, 끝
 const STAGES = [["실행 준비", "작업 줄 세우는 중"], ["풀이", "두 에이전트가 문제 풀기"], ["채점", "답이 맞는지 확인"], ["분석", "바꿔도 될지 판정"]] as const;
 const NOW: Record<Stage, string> = {
-  0: "실행할 작업을 줄 세우고 있어요. 곧 풀이가 시작돼요.",
-  1: "두 에이전트가 같은 문제를 각각 풀고 있어요. 한 번에 몇 개씩 동시에 돌아가요.",
-  2: "풀이가 모두 끝났어요. 이제 답이 맞는지 채점하고 있어요. 채점 비용도 이 예산에서 나가요.",
-  3: "채점이 끝났어요. 두 에이전트를 비교해 바꿔도 될지 판정하고 있어요.",
-  4: "모두 끝났어요. 결과 화면에서 판정을 확인해 보세요.",
+  0: "실행할 작업을 줄 세우고 있습니다. 곧 풀이가 시작됩니다.",
+  1: "두 에이전트가 같은 문제를 각각 풀고 있습니다. 한 번에 몇 개씩 동시에 돌아갑니다.",
+  2: "풀이가 모두 끝났습니다. 이제 답이 맞는지 채점하고 있습니다. 채점 비용도 이 예산에서 나갑니다.",
+  3: "채점이 끝났습니다. 두 에이전트를 비교해 바꿔도 될지 판정하고 있습니다.",
+  4: "모두 끝났습니다. 결과 화면에서 판정을 확인해 보십시오.",
 };
 
 function stageOf(status: StatusResponse, done: number): Stage {
@@ -45,10 +45,10 @@ function stageOf(status: StatusResponse, done: number): Stage {
 }
 
 const STOP_REASON: Record<string, string> = {
-  budget: "기록된 비용이 예산에 닿아 멈췄어요.",
-  interim: "중간 분석 결과로 일찍 멈췄어요.",
-  user: "직접 멈춘 비교예요.",
-  job_failed: "작업이 여러 번 실패해서 멈췄어요.",
+  budget: "기록된 비용이 예산에 닿아 멈췄습니다.",
+  interim: "중간 분석 결과로 일찍 멈췄습니다.",
+  user: "직접 멈춘 비교입니다.",
+  job_failed: "작업이 여러 번 실패해서 멈췄습니다.",
 };
 const JOB_KIND: Record<string, string> = { run_trial: "풀이", runner_trial: "러너 풀이", grade: "채점", analyze: "분석", report: "리포트" };
 
@@ -80,14 +80,14 @@ function ContinueGrading({ experimentId, state, onContinued }: {
   }
   return <section className="card mb-4" aria-label="채점 이어하기">
     <h2>예산을 더해 채점 이어하기</h2>
-    <p>풀이는 모두 끝났고 채점은 {state.total}개 중 {state.graded}개까지 했어요. 남은 채점만 이어서 해요.</p>
+    <p>풀이는 모두 끝났고 채점은 {state.total}개 중 {state.graded}개까지 했습니다. 남은 채점만 이어서 합니다.</p>
     <div className="field"><label htmlFor="add-budget">추가 예산 (원)</label>
       <input id="add-budget" type="number" min={state.min_add_krw} step={1} value={amount} disabled={busy}
         onChange={(e) => { setAmount(e.target.value); setConfirmed(false); setRequestId(crypto.randomUUID()); }} />
-      <small className="muted">{state.min_add_krw.toLocaleString("ko-KR")}원 이상이어야 해요. 예상 금액이라 드물게 다시 모자랄 수 있어요.</small>
+      <small className="muted">{state.min_add_krw.toLocaleString("ko-KR")}원 이상이어야 합니다. 예상 금액이라 드물게 다시 모자랄 수 있습니다.</small>
     </div>
     <label className="opt"><input type="checkbox" checked={confirmed} disabled={!valid || busy}
-      onChange={(e) => setConfirmed(e.target.checked)} /> 추가 예산을 확인했으며 이어서 채점하는 데 동의해요.</label>
+      onChange={(e) => setConfirmed(e.target.checked)} /> 추가 예산을 확인했으며 이어서 채점하는 데 동의합니다.</label>
     {error && <p className="result-warning" role="alert">{error}</p>}
     <Button onClick={send} disabled={!valid || !confirmed || busy}>{busy ? "요청 중" : "예산 더하고 이어하기"}</Button>
   </section>;
@@ -106,7 +106,6 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const [subscriptionRequired, setSubscriptionRequired] = useState(false);
   const [quote, setQuote] = useState<RunQuote | null>(null);
   const [budget, setBudget] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
   const [starting, setStarting] = useState(false);
   const [revision, setRevision] = useState(0);
   // 남은 시간: 이 화면을 연 뒤 처음 본 풀이 수·시각과 마지막으로 본 것 사이의 속도로 어림한다
@@ -126,7 +125,6 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
           if (!alive) return;
           setQuote(preview);
           setBudget(preview.budget_krw != null ? String(Math.ceil(preview.budget_krw)) : "");
-          setConfirmed(false);
         } else {
           setQuote(null);
         }
@@ -149,14 +147,13 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const validBudget = Number.isSafeInteger(amount) && amount > 0 && amount <= 1_000_000_000
     && (!quote?.estimated_krw || amount >= quote.estimated_krw[1]);
   async function start() {
-    if (!quote || !confirmed || !validBudget || starting || status?.status !== "draft") return;
+    if (!quote || !validBudget || starting || status?.status !== "draft") return;
     setStarting(true); setError("");
     try {
       await runExperiment(experimentId, quote.quote_id, amount);
-      setQuote(null); setConfirmed(false); setRevision((n) => n + 1);
+      setQuote(null); setRevision((n) => n + 1);
     } catch (e) {
       setError((e as Error).message);
-      setConfirmed(false);
     } finally { setStarting(false); }
   }
 
@@ -168,8 +165,8 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     setRetrying(jobId); setError(""); setRetryNote("");
     try {
       const result = await resumeJob(experimentId, jobId);
-      setRetryNote(result.closed ? "이 풀이는 이미 3번 시도해서 더 돌리지 않고 오류로 닫았어요."
-        : result.resumed ? "다시 시도하도록 넣었어요. 곧 진행 상황에 반영돼요." : "이미 다시 돌고 있는 작업이에요.");
+      setRetryNote(result.closed ? "이 풀이는 이미 3번 시도해서 더 돌리지 않고 오류로 닫았습니다."
+        : result.resumed ? "다시 시도하도록 넣었습니다. 곧 진행 상황에 반영됩니다." : "이미 다시 돌고 있는 작업입니다.");
       setRevision((n) => n + 1);
     } catch (e) { setError((e as Error).message); }
     finally { setRetrying(null); }
@@ -202,17 +199,17 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const failedJobs = active ? status?.failed_jobs ?? [] : []; // 서버는 진행 중일 때만 이 목록을 준다
   const tone = stage === 4 ? "done" : halted ? (status?.stop_reason === "job_failed" || status?.status === "failed" ? "bad" : "warn") : failedJobs.length ? "warn" : "info";
   const tile = total <= 40 ? 30 : total <= 150 ? 20 : 14;
-  const caption = stage === 4 ? "모두 끝났어요" : halted ? "여기서 멈췄어요" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작해요" : "풀이는 모두 끝났어요";
+  const caption = stage === 4 ? "모두 끝났습니다" : halted ? "여기서 멈췄습니다" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작합니다" : "풀이는 모두 끝났습니다";
 
   return <>
     <div className="screen-title live-run-head">
-      <div><h1 tabIndex={-1}>비교 #{experimentId} 진행 상황</h1><p className="muted">2초마다 진행 상황을 새로 불러와요.</p></div>
+      <div><h1 tabIndex={-1}>비교 #{experimentId} 진행 상황</h1><p className="muted">2초마다 진행 상황을 새로 불러옵니다.</p></div>
       {started && <span className={`run-chip${stage === 4 ? " done" : halted ? " halted" : ""}`}>{stage === 4 ? "✓ 끝남" : halted ? "멈춤" : <><span className="run-live-dot" aria-hidden="true" />실시간</>}</span>}
     </div>
     {error && <p className="result-warning" role="alert">{error}</p>}
     {budgetStop && <p className="result-warning" role="status">{gradingStop
-      ? `풀이는 끝났지만 채점 중에 예산을 다 써서 멈췄어요. ${status.grading_continue ? "예산을 더하면 남은 채점을 이어서 할 수 있어요." : "결과를 보려면 예산을 늘려 새 실험을 만들어 주세요."}`
-      : "예산을 다 써서 실험이 멈췄어요. 이어서 하려면 예산을 늘려 새 실험을 만들어 주세요."}</p>}
+      ? `풀이는 끝났지만 채점 중에 예산을 다 써서 멈췄습니다. ${status.grading_continue ? "예산을 더하면 남은 채점을 이어서 할 수 있습니다." : "결과를 보려면 예산을 늘려 새 실험을 만들어 주십시오."}`
+      : "예산을 다 써서 실험이 멈췄습니다. 이어서 하려면 예산을 늘려 새 실험을 만들어 주십시오."}</p>}
     {status?.grading_continue && <ContinueGrading experimentId={experimentId} state={status.grading_continue}
       onContinued={() => setRevision((n) => n + 1)} />}
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
@@ -227,7 +224,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         const scale = Math.max(need * 1.25, (amount || 0) * 1.08, 1);
         const at = (n: number) => `${Math.min(n / scale, 1) * 100}%`;
         const entered = budget.trim() !== "" && amount > 0;
-        const hint = !est ? "" : !entered ? `${won(need)}원 이상이어야 시작할 수 있어요.` : validBudget ? `최대 예상 비용보다 ${won(amount - need)}원 여유가 있어요.` : `${won(Math.max(0, need - amount))}원 더 넣어야 시작할 수 있어요.`;
+        const hint = !est ? "" : !entered ? `${won(need)}원 이상이어야 시작할 수 있습니다.` : validBudget ? `최대 예상 비용보다 ${won(amount - need)}원 여유가 있습니다.` : `${won(Math.max(0, need - amount))}원 더 넣어야 시작할 수 있습니다.`;
         return <>
           <div className="cost-head">
             <div><p className="small muted">예상 모델 비용</p>
@@ -237,34 +234,39 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
           </div>
           {est && <><div className="cost-range" aria-hidden="true"><i className="track" /><i className="band" style={{ left: at(est[0]), width: `calc(${at(est[1])} - ${at(est[0])})` }} />
             {entered && <i className={`cost-mark${validBudget ? " is-ok" : ""}${amount / scale > 0.8 ? " to-left" : amount / scale < 0.2 ? " to-right" : ""}`} style={{ left: at(amount) }}><b>예산 {won(amount)}원</b></i>}</div>
-            <div className="cost-scale" aria-hidden="true"><span>0원</span><span>최소 {won(est[0])}원</span><span>최대 {won(est[1])}원</span></div></>}
+            {/* 눈금 글자는 막대의 실제 위치 아래에 둔다. 축 끝은 예산에 따라 최대 비용보다 넓어질 수 있다 */}
+            <div className="cost-scale" aria-hidden="true">
+              {est[0] / scale >= 0.16 && <span className="at-start" style={{ left: 0 }}>0원</span>}
+              {(est[1] - est[0]) / scale < 0.3 // 예산을 크게 넣어 띠가 좁아지면 두 글자가 겹치므로 띠 시작에 하나로 적는다
+                ? <span className={est[0] / scale < 0.16 ? "at-start" : ""} style={{ left: at(est[0]) }}>최소 {won(est[0])}원 ~ 최대 {won(est[1])}원</span>
+                : <><span className={est[0] / scale < 0.16 ? "at-start" : ""} style={{ left: at(est[0]) }}>최소 {won(est[0])}원</span>
+                  <span className={est[1] / scale > 0.85 ? "at-end" : ""} style={{ left: at(est[1]) }}>최대 {won(est[1])}원</span></>}
+            </div></>}
           <ul className="cost-notes">
-            <li><b>채점 비용 포함</b>채점 비용도 이 예산에서 나가요.</li>
-            <li><b>다 쓰면 멈춰요</b>채점 중에 예산을 다 쓰면 멈추고, 예산을 더해 이어서 할 수 있어요.</li>
-            <li><b>상한은 아니에요</b>재시도·외부 도구 비용은 별도예요.</li>
+            <li><b>채점 비용 포함</b>채점 비용도 이 예산에서 나갑니다.</li>
+            <li><b>다 쓰면 멈춥니다</b>채점 중에 예산을 다 쓰면 멈추고, 예산을 더해 이어서 할 수 있습니다.</li>
+            <li><b>상한은 아닙니다</b>재시도·외부 도구 비용은 별도입니다.</li>
           </ul>
           <div className="cost-budget">
             <div><label htmlFor="run-budget" className="cost-label">실행 예산 (원)</label>
               <div className="cost-money"><input id="run-budget" type="number" inputMode="numeric" min={need || 1} step={1} value={budget} placeholder={need ? String(need) : undefined} aria-describedby="run-budget-hint"
-                onChange={(e) => { setBudget(e.target.value); setConfirmed(false); }} disabled={starting} /><span aria-hidden="true">원</span></div>
+                onChange={(e) => setBudget(e.target.value)} disabled={starting} /><span aria-hidden="true">원</span></div>
               {presets.length > 0 && <div className="cost-quick" role="group" aria-label="예산 빠르게 넣기">{presets.map(([value, label]) =>
-                <button key={value} type="button" aria-pressed={amount === value} disabled={starting} onClick={() => { setBudget(String(value)); setConfirmed(false); }}>{label} {won(value)}원</button>)}</div>}
+                <button key={value} type="button" aria-pressed={amount === value} disabled={starting} onClick={() => setBudget(String(value))}>{label} {won(value)}원</button>)}</div>}
               {hint && <p id="run-budget-hint" className={`cost-hint${entered ? (validBudget ? " is-ok" : " is-bad") : ""}`} aria-live="polite">{hint}</p>}
             </div>
             <div className="cost-go">
-              <label className={`cost-agree${!validBudget || starting ? " off" : ""}`}><input type="checkbox" checked={confirmed} disabled={!validBudget || starting}
-                onChange={(e) => setConfirmed(e.target.checked)} /> <span>예상 비용과 예산을 확인했으며 실제 실행에 동의해요.</span></label>
-              <div className="cost-actions"><Button onClick={start} disabled={!validBudget || !confirmed || starting}>{starting ? "실행 요청 중" : "승인하고 비교 시작"}</Button>
-                <Button variant="outline" onClick={() => { setQuote(null); setConfirmed(false); setRevision((n) => n + 1); }} disabled={starting}>비용 다시 확인</Button></div>
+              <div className="cost-actions"><Button onClick={start} disabled={!validBudget || starting}>{starting ? "실행 요청 중" : "승인하고 비교 시작"}</Button>
+                <Button variant="outline" onClick={() => { setQuote(null); setRevision((n) => n + 1); }} disabled={starting}>비용 다시 확인</Button></div>
             </div>
           </div>
-          <details className="cost-why"><summary>비용은 어떻게 계산했나요?</summary><p>등록된 모델 단가로 시행당 전체 입력 1만~3만·출력 2천~5천 토큰을 가정하고, 지난 채점 기록으로 잡은 채점 비용을 더한 참고 비용이에요. 재시도, 외부 도구 비용은 별도이며 실제 비용의 상한은 아니에요. 예산 중단은 기록된 비용 기준이라 초과할 수 있어요.</p></details>
+          <details className="cost-why"><summary>비용은 어떻게 계산했습니까?</summary><p>등록된 모델 단가로 시행당 전체 입력 1만~3만·출력 2천~5천 토큰을 가정하고, 지난 채점 기록으로 잡은 채점 비용을 더한 참고 비용입니다. 재시도, 외부 도구 비용은 별도이며 실제 비용의 상한은 아닙니다. 예산 중단은 기록된 비용 기준이라 초과할 수 있습니다.</p></details>
         </>;
-      })() : <p>{error ? "아직 시작하지 않았어요. 비용도 들지 않았어요." : "실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다."}</p>}
+      })() : <p>{error ? "아직 시작하지 않았습니다. 비용도 들지 않았습니다." : "실행 비용을 확인하고 있습니다. 아직 시작하지 않았습니다."}</p>}
     </section>}
     {active && <div className="run-bg-note" role="note">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4M8 10.5l2.5 2.5L16 8" /></svg>
-      <div><b>창을 닫아도 비교는 서버에서 계속 돼요.</b><br />다른 일을 하다가 <b>비교 기록</b>에서 언제든 다시 열어 보세요. 내 PC 러너로 등록했다면 러너는 켜 두세요.</div>
+      <div><b>창을 닫아도 비교는 서버에서 계속 됩니다.</b><br />다른 일을 하다가 <b>비교 기록</b>에서 언제든 다시 열어 보십시오. 내 PC 러너로 등록했다면 러너는 켜 두십시오.</div>
       {onHistory && <Button variant="outline" onClick={onHistory}>비교 기록 보기</Button>}
     </div>}
     {started && status && <section className="card run-board" aria-label="진행 단계">
@@ -302,19 +304,19 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
       <div className={`run-status ${tone}`} role="status">
         <span className="run-status-icon" aria-hidden="true">{tone === "done" ? "✓" : tone === "info" ? <span className="run-spinner" /> : "!"}</span>
         <div>
-          <b>{tone === "done" ? "모두 끝났어요" : halted ? "비교가 멈췄어요" : failedJobs.length ? "끝내 실패한 작업이 있어요" : "지금 하는 일"}</b>
-          <p>{halted ? (status.stop_reason ? STOP_REASON[status.stop_reason] : "비교가 끝나지 못하고 멈췄어요.")
-            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업이에요. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주세요." : NOW[stage]}
-            {halted && allFailed && " 풀이가 모두 오류로 끝났어요. 에이전트 연결이나 설정에 문제가 있을 수 있으니 먼저 확인해 보세요."}</p>
+          <b>{tone === "done" ? "모두 끝났습니다" : halted ? "비교가 멈췄습니다" : failedJobs.length ? "끝내 실패한 작업이 있습니다" : "지금 하는 일"}</b>
+          <p>{halted ? (status.stop_reason ? STOP_REASON[status.stop_reason] : "비교가 끝나지 못하고 멈췄습니다.")
+            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업입니다. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주십시오." : NOW[stage]}
+            {halted && allFailed && " 풀이가 모두 오류로 끝났습니다. 에이전트 연결이나 설정에 문제가 있을 수 있으니 먼저 확인해 보십시오."}</p>
           {failedJobs.length > 0 && <ul className="run-failed">{failedJobs.map((job) =>
             <li key={job.job_id}><span>{JOB_KIND[job.kind] ?? job.kind} 작업 #{job.ref_id} · {job.attempts}번 시도{job.last_error ? <> · <code>{job.last_error}</code></> : null}</span>
               {job.resumable
                 ? <Button size="sm" variant="outline" onClick={() => retry(job.job_id)} disabled={retrying != null}>{retrying === job.job_id ? "요청 중" : "다시 시도"}</Button>
-                : <small>다시 시도할 수 없는 작업이에요</small>}</li>)}</ul>}
+                : <small>다시 시도할 수 없는 작업입니다</small>}</li>)}</ul>}
           {retryNote && <p className="run-retry-note">{retryNote}</p>}
           {halted && status.stop_reason !== "budget" && onNewComparison && <div className="run-status-actions">
             <Button size="sm" onClick={onNewComparison}>새 비교로 다시 시도</Button>
-            <small>멈춘 비교는 이어서 돌릴 수 없어요. 에이전트를 확인한 뒤 새 비교를 만들어 주세요. 지금 기록은 비교 기록에 남아요.</small>
+            <small>멈춘 비교는 이어서 돌릴 수 없습니다. 에이전트를 확인한 뒤 새 비교를 만들어 주십시오. 지금 기록은 비교 기록에 남습니다.</small>
           </div>}
         </div>
       </div>

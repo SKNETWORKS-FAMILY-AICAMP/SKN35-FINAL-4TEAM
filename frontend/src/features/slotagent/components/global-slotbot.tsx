@@ -103,7 +103,7 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
           <PilotChat key={`${account}:${setupKey}`} context={setup} />
         </div>}
       </>
-        : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했어요. 다시 시도해 주세요." : "로그인하면 SlotBot으로 이용 방법을 묻고 내 실험을 조회할 수 있어요."}</p>
+        : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했습니다. 다시 시도해 주십시오." : "로그인하면 SlotBot으로 이용 방법을 묻고 내 실험을 조회할 수 있습니다."}</p>
           {identity.kind === "error" ? <button onClick={() => void refresh()}>다시 확인</button> : <Link href="/login">로그인하기</Link>}</div>}
     </aside>}
   </>;

@@ -9,6 +9,7 @@ import {
 } from "@/features/slotagent/components/external-api-diagnostic-result";
 import { type DiagnosticReport, runBasicDiagnostic } from "@/features/slotagent/external-diagnostics";
 import { useGoBack } from "@/features/slotagent/use-go-back";
+import { ScrollTopButton } from "@/features/slotagent/components/scroll-top";
 
 function downloadReport(report: DiagnosticReport) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
@@ -20,9 +21,9 @@ function downloadReport(report: DiagnosticReport) {
 }
 
 function headline({ requested, succeeded }: DiagnosticReport["summary"]) {
-  if (succeeded === requested) return `${requested}건 모두 정상으로 답했어요`;
-  if (succeeded === 0) return "정상으로 답한 질문이 없어요";
-  return `${requested}건 중 ${succeeded}건 정상으로 답했어요`;
+  if (succeeded === requested) return `${requested}건 모두 정상으로 답했습니다`;
+  if (succeeded === 0) return "정상으로 답한 질문이 없습니다";
+  return `${requested}건 중 ${succeeded}건 정상으로 답했습니다`;
 }
 
 function subline(report: DiagnosticReport) {
@@ -63,7 +64,7 @@ export default function ApiDiagnosticsPage() {
     try {
       setReport(await runBasicDiagnostic(inputs));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "진단 서버에 연결할 수 없어요.");
+      setError(err instanceof Error ? err.message : "진단 서버에 연결할 수 없습니다.");
     } finally {
       setLoading(false);
     }
@@ -75,13 +76,13 @@ export default function ApiDiagnosticsPage() {
 
   return (
     <main className="diag mx-auto max-w-5xl px-5 py-8">
-      <Button type="button" variant="ghost" className="mb-5" onClick={goBack}>
+      <Button type="button" variant="ghost" size="sm" className="back-link" onClick={goBack}>
         <ArrowLeft size={16} aria-hidden="true" /> 이전 페이지
       </Button>
       <header className="screen-title diag-title">
         <div>
           <h1>외부 API 응답 진단</h1>
-          <p className="muted">질문을 보내 보고 답이 오는지, 얼마나 걸리는지만 확인해요. 정답 채점은 하지 않아요.</p>
+          <p className="muted">질문을 보내 보고 답이 오는지, 얼마나 걸리는지만 확인합니다. 정답 채점은 하지 않습니다.</p>
         </div>
         <Button asChild variant="outline" size="sm"><Link href="/api-diagnostics/compare">API A/B 비교 <ArrowRight size={14} aria-hidden="true" /></Link></Button>
       </header>
@@ -91,7 +92,7 @@ export default function ApiDiagnosticsPage() {
           <span className="diag-target-ic" aria-hidden="true"><ArrowLeftRight size={16} /></span>
           <div>
             <b>보낼 곳: 운영자가 서버에 지정한 에이전트</b>
-            <small>주소와 키는 서버에만 있고 화면에서는 바꿀 수 없어요</small>
+            <small>주소와 키는 서버에만 있고 화면에서는 바꿀 수 없습니다</small>
           </div>
         </div>
         <div className="diag-run">
@@ -105,7 +106,7 @@ export default function ApiDiagnosticsPage() {
           </div>
           <Button type="submit" disabled={!valid || loading}>{loading ? "진단 중…" : "진단 실행"}</Button>
         </div>
-        {loading && <p role="status" className="small muted mt-3">응답을 기다리고 있어요.</p>}
+        {loading && <p role="status" className="small muted mt-3">응답을 기다리고 있습니다.</p>}
         {error && <p role="alert" className="banner mt-3 mb-0">{error}</p>}
       </form>
 
@@ -123,10 +124,10 @@ export default function ApiDiagnosticsPage() {
           </div>
 
           {s.stopped_reason === "authentication_failed" && (
-            <p className="banner">인증 실패로 남은 호출을 중단했어요. 인증 실패는 오류율에서 제외해요.</p>
+            <p className="banner">인증 실패로 남은 호출을 중단했습니다. 인증 실패는 오류율에서 제외합니다.</p>
           )}
           {s.stopped_reason && s.stopped_reason !== "authentication_failed" && (
-            <p className="banner">연결 또는 보안 검사에 실패해 남은 질문의 호출을 중단했어요.</p>
+            <p className="banner">연결 또는 보안 검사에 실패해 남은 질문의 호출을 중단했습니다.</p>
           )}
 
           <dl className="diag-stats">
@@ -140,8 +141,8 @@ export default function ApiDiagnosticsPage() {
             </div>
           </dl>
           <p id="diagnostic-level-help" className="diag-help-text" hidden={!levelHelp}>
-            2건 이상 보내 모두 정상으로 답했고, 에이전트가 알려 준 버전이 매번 같으면 C1이에요. 하나라도 어긋나면 C0이에요.
-            버전은 에이전트가 스스로 알려 준 값이라 검증된 값은 아니에요.
+            2건 이상 보내 모두 정상으로 답했고, 에이전트가 알려 준 버전이 매번 같으면 C1입니다. 하나라도 어긋나면 C0입니다.
+            버전은 에이전트가 스스로 알려 준 값이라 검증된 값은 아닙니다.
           </p>
 
           <div className="card diag-table">
@@ -176,6 +177,7 @@ export default function ApiDiagnosticsPage() {
           </div>
         </section>
       )}
+      <ScrollTopButton guest />
     </main>
   );
 }
