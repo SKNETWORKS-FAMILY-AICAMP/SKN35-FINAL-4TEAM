@@ -95,7 +95,11 @@ _PUBLIC_FLOW_PATTERNS = {
         r"(?:어떤\s*(?:서비스|플랫폼|기능)(?:인가요|이야|이에요|이죠|이니)?|무슨\s*(?:서비스|플랫폼)(?:인가요|야|예요)?|"
         r"(?:뭐|뭘|무엇을)\s*하는\s*(?:서비스|곳)(?:인가요|야|예요)?|무엇(?:을\s*하는\s*(?:서비스|플랫폼))?(?:인가요|이야)?|뭐(?:야|예요|에요)?)", re.I),
     "connections": re.compile(
-        r"(?:(?:ai\s*)?에이전트(?:를|을|의|은|는)?\s*(?:연결|등록)(?:하려면|하려고\s*하면|하고\s*싶으면|하는\s*방법(?:에는|은|이)?|\s*(?:방법|방식|절차)(?:은|는|을|를|이)?|은|는)?\s*"
+        r"(?:(?:(?:이|해당)\s*(?:플랫폼|서비스)(?:에서|에선)|slot\s*agent(?:에서|에선))?\s*"
+        r"(?:ai\s*)?에이전트(?:를|을|끼리|간)?\s*(?:비교|평가)(?:하려면|하려고\s*하면|하고\s*싶으면|할\s*때)\s*"
+        r"(?:어떻게\s*(?:연결|등록)\s*(?:해야\s*(?:하나요|해(?:요)?|돼(?:요)?)|하나요|하면\s*돼(?:요)?|해(?:요)?)|"
+        r"(?:연결|등록)\s*(?:방법|방식)(?:은|는|이|가)?\s*(?:뭐(?:야|예요)|무엇인가요|어떻게\s*되나요))|"
+        r"(?:ai\s*)?에이전트(?:를|을|의|은|는)?\s*(?:연결|등록)(?:하려면|하려고\s*하면|하고\s*싶으면|하는\s*방법(?:에는|은|이)?|\s*(?:방법|방식|절차)(?:은|는|을|를|이)?|은|는)?\s*"
         r"(?:어떻게\s*(?:해야\s*(?:하나요|해(?:요)?|돼(?:요)?)|하나요|해(?:요)?|하면\s*(?:돼(?:요)?|되나요)|할\s*수\s*있나요)|"
         r"어떤\s*(?:것들이|방법이|방식이)\s*(?:있어(?:요)?|있나요)|뭐(?:야|예요|가\s*있어(?:요)?)|(?:알려|설명해)\s*(?:줘|주세요))|"
         r"(?:어떻게\s*)?(?:ai\s*)?에이전트(?:를|을|은|는)?\s*(?:어떻게\s*)?(?:연결|등록)\s*(?:하나요|해(?:요)?|하면\s*돼(?:요)?|하려면)|"
@@ -198,6 +202,12 @@ def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None
         return "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
     if re.search(r"slotagent-runner\s+(?:login|doctor|run)\b", question, re.I):
         return None
+    # A generic Runner conversation can ask whether a manifest is required without
+    # naming CLI. The shared preparation FAQ explains both supported methods.
+    if (_RUNNER_MENTION.search(question) and re.search(r"json|yaml", question, re.I)
+            and re.search(r"없이|필요|필수|있어야|없어도", question)
+            and not re.search(r"설정\s*파일형|MCP\s*설정|오류|실패", question, re.I)):
+        return "Runner를 사용하려면 무엇을 준비해야 하나요?"
     if not (_CLI_EXPLICIT.search(question) or contextual or (
             _RUNNER_MENTION.search(question) and (_CLI_INSTALL.search(question) or _CLI_PLAN.search(question)))):
         return None
