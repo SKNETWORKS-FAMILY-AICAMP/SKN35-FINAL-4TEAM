@@ -17,8 +17,8 @@ def index():
 
 
 def test_manual_sections_are_searchable(index):
-    assert len(index.sections) == 66  # Includes three connection troubleshooting FAQs.
-    assert all(section.path == guide.PUBLIC_MANUAL and section.document_version == "0.4" for section in index.sections)
+    assert len(index.sections) == 70  # Includes new CLI Runner FAQs.
+    assert all(section.path == guide.PUBLIC_MANUAL and section.document_version == "0.5" for section in index.sections)
     for section in index.sections:
         assert index.search(section.heading)[0].section == section
 
@@ -183,3 +183,20 @@ def test_runner_start_answer_is_complete_and_grounded(monkeypatch, mode, questio
 ])
 def test_runner_start_rule_does_not_capture_other_intents(question):
     assert not guide._runner_start_request(question)
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("slotagent-runner login 어떻게 해?", "Runner 연결은 어떤 순서로 하나요?"),
+    ("slotagent-runner doctor 무엇을 확인해?", "doctor 는 무엇을 확인하나요?"),
+    ("slotagent-runner run 어떻게 해?", "run 은 몇 번 실행해야 하나요?"),
+    ("CLI Runner 설치하려면?", "저장소 없이 CLI Runner를 설치하려면 어떻게 하나요?"),
+    ("CLI 실행 프로그램 어떻게 연결해?", "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"),
+    ("CLI Runner 두 버전 비교할 수 있어?", "CLI Runner로 버전 또는 도구 구성을 비교할 수 있나요?"),
+    ("CLI Runner 실제 도구 결과가 리포트에 나와?", "CLI Runner에서 내 실제 도구로 시험하면 웹 리포트에 나오나요?"),
+])
+@pytest.mark.parametrize("mode", ["A", "C2"])
+def test_cli_runner_guide(question, expected, mode, monkeypatch):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", mode)
+    result = guide.retrieve({"text": question})
+    assert result["found"]
+    assert result["citations"][0]["heading"] == expected

@@ -158,6 +158,33 @@ def _runner_verification(question: str) -> bool:
     )
 
 
+CLI_RUNNER_HEADINGS = frozenset((
+    "저장소 없이 CLI Runner를 설치하려면 어떻게 하나요?",
+    "실행 프로그램을 CLI Runner에 어떻게 연결하나요?",
+    "CLI Runner로 버전 또는 도구 구성을 비교할 수 있나요?",
+    "CLI Runner에서 내 실제 도구로 시험하면 웹 리포트에 나오나요?",
+))
+
+
+def cli_runner_headings(question: str) -> tuple[str, ...]:
+    if re.search(r"\bcli\b|slotagent-runner|실행\s*프로그램|저장소\s*없이", question, re.I):
+        if re.search(r"slotagent-runner\s+login\b", question, re.I):
+            return ("Runner 연결은 어떤 순서로 하나요?", "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?")
+        if re.search(r"slotagent-runner\s+doctor\b", question, re.I):
+            return ("doctor 는 무엇을 확인하나요?",)
+        if re.search(r"slotagent-runner\s+run\b", question, re.I):
+            return ("run 은 몇 번 실행해야 하나요?",)
+        if re.search(r"실제\s*도구|own-tasks|로컬\s*결과", question, re.I):
+            return ("CLI Runner에서 내 실제 도구로 시험하면 웹 리포트에 나오나요?",)
+        if re.search(r"버전|도구\s*구성|비교", question):
+            return ("CLI Runner로 버전 또는 도구 구성을 비교할 수 있나요?",)
+        if re.search(r"설치|저장소|다운로드", question):
+            return ("저장소 없이 CLI Runner를 설치하려면 어떻게 하나요?",)
+        if re.search(r"연결|등록|실행|agent", question, re.I):
+            return ("실행 프로그램을 CLI Runner에 어떻게 연결하나요?",)
+    return ()
+
+
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
     topic = public_flow_topic(question)
@@ -168,6 +195,9 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return ("어떤 시험 문제 세트를 고르면 되나요?", "연습 문항과 최종 평가 문항의 차이는 무엇인가요?")
     if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
         return (HEADING,)
+    cli = cli_runner_headings(question)
+    if cli:
+        return cli
     if question.startswith("Runner와 파일 명세 비교:"):
         return ("파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",)
     if question.startswith("정식 리포트 항목:"):
@@ -383,6 +413,8 @@ class GuideIndex:
         scores = self._index.get_scores(words)
         ranked = []
         for section, own, score in zip(self.sections, self._words, scores, strict=True):
+            if section.heading in CLI_RUNNER_HEADINGS and not re.search(r"runner|러너|\bcli\b|slotagent-runner|실행\s*프로그램|저장소\s*없이", question, re.I):
+                continue
             shared = own.intersection(words)
             coverage = sum(weights[word] for word in shared) / total_weight
             # Several bigrams from a single word are not independent evidence.

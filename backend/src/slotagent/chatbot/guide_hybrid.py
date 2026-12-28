@@ -147,7 +147,7 @@ def guarded_override(index, question):
         headings = None
         if re.search(r"api\s*(?:진단|비교)|외부\s*api|api\s*a\s*/\s*b", question, re.I) and re.search(r"정답|내부\s*(?:도구|호출|기록)|trace|트레이스|승자|순위", question, re.I):
             headings = (guide._API_LIMITS, guide._API_RESULTS)
-        elif re.search(r"도구|tool|mcp|skill|스킬", question, re.I) and re.search(r"교체|변경|바꾸|바꿔|그대로", question) and re.search(r"비교|효과|검증", question):
+        elif not guide.cli_runner_headings(question) and re.search(r"도구|tool|mcp|skill|스킬", question, re.I) and re.search(r"교체|변경|바꾸|바꿔|그대로", question) and re.search(r"비교|효과|검증", question):
             headings = ("SlotAgent란 무엇인가요?", "동일한 조건에서 비교한다는 것은 무엇인가요?")
         if headings:
             by_heading = {s.heading: s for s in index.sections}
@@ -277,7 +277,7 @@ def search(index, question, scorer):
     # Exact public-workflow intent is stronger evidence than either lexical
     # or semantic rank. Keep the guarded search path above; do not allow an
     # embedding to replace the authoritative FAQ set for these questions.
-    if guide.public_flow_topic(question):
+    if guide.public_flow_topic(question) or guide.cli_runner_headings(question):
         return index.search(question)
     if mode() == "C2":
         # New troubleshooting FAQs are appended to the public manual to keep the
@@ -328,6 +328,8 @@ def search(index, question, scorer):
             if prefix == "파일 명세" and re.search(r"등록|시작", vector_query):
                 heading = "파일 명세를 어떻게 등록하나요?"
             return tuple(guide.GuideHit(s, 0.0) for s in index.sections if s.heading == heading)
+    if not re.search(r"runner|러너|\bcli\b|slotagent-runner|실행\s*프로그램|저장소\s*없이", question, re.I):
+        allowed = {i for i in allowed if index.sections[i].heading not in guide.CLI_RUNNER_HEADINGS}
     try:
         scores = np.asarray(scorer.scores(vector_query), dtype=float)
         if scores.shape != (len(index.sections),) or not np.isfinite(scores).all():
