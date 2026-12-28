@@ -3,7 +3,7 @@
 import { ReportDownload } from "./report-download";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ApiError, getComparisonSummary, getFinalReport, getStatus } from "../api";
+import { ApiError, getAttemptCosts, getComparisonSummary, getFinalReport, getStatus, type AttemptCosts } from "../api";
 import { openSlotBot } from "./global-slotbot";
 import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
@@ -11,6 +11,7 @@ import { VERDICT_DESCRIPTION, failureLabel, metricInterpretation } from "../resu
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 const RESTRICTED_SUCCESS = "표시 제한";
+const MONTHLY_PROMPT = "월 호출 수 입력 필요";
 
 // Match the PDF comparison-evidence display policy without changing stored measurements.
 function comparisonEvidenceText(text: string, restricted: boolean) {
@@ -29,6 +30,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const [reportError, setReportError] = useState("");
   const [subscriptionRequired, setSubscriptionRequired] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [monthlyInput, setMonthlyInput] = useState({ experimentId, value: "" });
+  const [costResult, setCostResult] = useState<{ experimentId: number; reportId: number; data?: AttemptCosts; error?: boolean } | null>(null);
+  const [costRetry, setCostRetry] = useState(0);
   const result = finalResult?.report.experiment_id === experimentId ? finalResult : null;
   const report = result?.report;
   const content = report?.content;
@@ -47,8 +51,38 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     || (content?.comparison_table ?? []).some((pair) => pair.rows.some((row) =>
       row.metric === "성공률" && row.change === RESTRICTED_SUCCESS));
   const monthlyCandidates = content?.candidates ?? [];
-  const baselineMonthly = monthlyCandidates.find((candidate) => candidate.role === "baseline")?.monthly_cost_krw;
+  const monthlyValue = monthlyInput.experimentId === experimentId ? monthlyInput.value : "";
+  const monthlyCalls = /^\d+$/.test(monthlyValue) && Number.isSafeInteger(Number(monthlyValue)) && Number(monthlyValue) > 0 ? Number(monthlyValue) : null;
+  const costState = costResult?.experimentId === experimentId && costResult.reportId === report?.report_id ? costResult : null;
+  const attempts = new Map(costState?.data?.candidates.map((candidate) => [candidate.label, candidate] as const));
+  const simulated = monthlyValue !== "";
+  const monthlyCost = (label: string): number | undefined => {
+    if (!simulated) return monthlyCandidates.find((candidate) => candidate.label === label)?.monthly_cost_krw;
+    const average = attempts.get(label)?.avg_cost_krw;
+    if (monthlyCalls === null || average == null || !Number.isFinite(average) || average < 0) return undefined;
+    const amount = Math.round(average * monthlyCalls);
+    return Number.isSafeInteger(amount) ? amount : undefined;
+  };
+  const monthlyMissing = (label: string) => {
+    const candidate = attempts.get(label);
+    if (!simulated && candidate?.avg_cost_krw !== null) return MONTHLY_PROMPT;
+    if (candidate?.avg_cost_krw === null) return `산출 불가 (비용 기록 ${candidate.trials_with_cost}/${candidate.trials}건)`;
+    if (monthlyCalls === null) return MONTHLY_PROMPT;
+    if (!costState) return "비용 불러오는 중";
+    return "산출 불가";
+  };
+  const baselineMonthly = monthlyCost(monthlyCandidates.find((candidate) => candidate.role === "baseline")?.label ?? "");
   const monthlyWon = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  const monthlyDisplay = (label: string) => {
+    const value = monthlyCost(label);
+    return value === undefined ? monthlyMissing(label) : `${monthlyWon(value)}원`;
+  };
+  const monthlyChange = (baseline: string, candidate: string) => {
+    const a = monthlyCost(baseline), b = monthlyCost(candidate);
+    if (a === undefined || b === undefined) return !simulated && monthlyMissing(baseline) === MONTHLY_PROMPT && monthlyMissing(candidate) === MONTHLY_PROMPT ? MONTHLY_PROMPT : "산출 불가";
+    const delta = b - a;
+    return `${delta > 0 ? "+" : ""}${monthlyWon(delta)}원`;
+  };
   // Use the same stored comparison rows as the PDF; never rank candidates or infer missing metrics.
   const summaryPairs = content?.comparison_table ?? [];
   const nextAction = restrictRawScope || (content?.candidates ?? []).some((candidate) => /^V\d+$/.test(candidate.label))
@@ -92,6 +126,18 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     return () => { alive = false; };
   }, [experimentId, retry]);
 
+  const reportId = report?.report_id;
+  useEffect(() => {
+    if (reportId === undefined) return;
+    let alive = true;
+    getAttemptCosts(experimentId).then((data) => {
+      if (!alive) return;
+      if (data?.experiment_id !== experimentId || !Array.isArray(data.candidates)) throw new Error("비용 응답이 일치하지 않습니다.");
+      setCostResult({ experimentId, reportId, data });
+    }).catch(() => { if (alive) setCostResult({ experimentId, reportId, error: true }); });
+    return () => { alive = false; };
+  }, [experimentId, reportId, costRetry]);
+
   if (e3) {
     const interval = summary && summary.n_templates >= 2 && summary.ci_low !== null
       && summary.ci_high !== null && summary.ci_level !== null
@@ -126,12 +172,22 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <p className="result-target">{content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
           <p className="result-summary">{content.headline}</p></div>
         </section>
+        <section className="card mt-4" aria-labelledby="monthly-input-title">
+          <h2 id="monthly-input-title">월 예상 비용 시뮬레이션</h2>
+          <label htmlFor="monthly-calls">월 예상 호출 수 (회)</label>
+          <input id="monthly-calls" className="mt-2 w-full max-w-xs rounded-md border bg-transparent px-3 py-2" type="number" min={1} step={1} placeholder="예: 10000" value={monthlyValue} onChange={(event) => setMonthlyInput({ experimentId, value: event.target.value })} aria-invalid={simulated && monthlyCalls === null} aria-describedby="monthly-calls-help" />
+          <p id="monthly-calls-help" className="small muted">한 달 사용 횟수를 입력하면 후보별 예상 비용을 계산합니다. 실제 청구액이 아니며 PDF에는 반영되지 않습니다.</p>
+          {simulated && monthlyCalls === null && <p role="alert">1 이상의 정수 호출 수를 입력해 주세요.</p>}
+          {!costState && <p role="status">풀이 1회 평균 비용을 불러오는 중이에요.</p>}
+          {costState?.error && <p role="status">평균 비용을 불러오지 못했습니다. 저장된 결과는 계속 확인할 수 있습니다. <Button variant="outline" size="sm" onClick={() => { setCostResult(null); setCostRetry((value) => value + 1); }}>비용 다시 불러오기</Button></p>}
+        </section>
         <section className="live-summary-metrics" aria-label="핵심 비교 지표">
           <h2>핵심 비교 지표</h2>
           {summaryPairs.length ? summaryPairs.map((pair) => <div key={`${pair.baseline_label}-${pair.candidate_label}`}>
             <p className="small muted">{named(pair.baseline_label)} → {named(pair.candidate_label)}</p>
             <div className="grid g3 result-kpis">{[["성공률","작업 성공률"],["예상 월 비용","월 예상 비용"],["풀이 시간 중앙값","응답 시간(중앙값)"]].map(([metric, title]) => {
               const row = pair.rows.find((item) => item.metric === metric);
+              if (metric === "예상 월 비용") return <article className="card result-kpi" key={metric}><p>{title}</p><strong>{monthlyDisplay(pair.baseline_label)} → {monthlyDisplay(pair.candidate_label)}</strong><small>{monthlyChange(pair.baseline_label, pair.candidate_label)}</small><p className="small muted">{simulated ? "입력한 월 호출 수 기준 추정값입니다." : "월 호출 수 입력 전에는 저장된 값만 표시합니다."}</p></article>;
               const restricted = restrictRawScope && metric === "성공률";
               return <article className="card result-kpi" key={metric}><p>{title}</p><strong>{restricted ? RESTRICTED_SUCCESS : row ? `${row.baseline} → ${row.candidate}` : "산출 불가"}</strong><small>{restricted ? "평가 환경의 표시 제한을 적용합니다." : row ? row.change : "저장된 비교 수치가 없습니다."}</small>{row && <p className="small muted">{metricInterpretation(row, restricted)}</p>}</article>;
             })}</div>
@@ -151,9 +207,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
                 </tr></thead>
                 <tbody>{pair.rows.map((row) => <tr key={row.metric}>
                   <th scope="row" className="border px-2 py-2 text-left font-medium">{row.metric}</th>
-                  {[row.baseline, row.candidate, row.change, row.interval].map((value, index) =>
+                  {(row.metric === "예상 월 비용" ? [monthlyDisplay(pair.baseline_label), monthlyDisplay(pair.candidate_label), monthlyChange(pair.baseline_label, pair.candidate_label), "해당 없음"] : [row.baseline, row.candidate, row.change, row.interval]).map((value, index) =>
                     <td key={index} className="border px-2 py-2 align-top">{restrictRawScope && row.metric === "성공률" ? RESTRICTED_SUCCESS : value}</td>)}
-                  <td className="border px-2 py-2 align-top">{row.note}</td>
+                  <td className="border px-2 py-2 align-top">{row.metric === "예상 월 비용" && simulated ? "입력한 월 호출 수 기준 추정값 · 실제 청구액 아님" : row.note}</td>
                 </tr>)}</tbody>
               </table>
             </div>
@@ -162,9 +218,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <section className="card mt-4" aria-labelledby="report-monthly-title">
           <h2 id="report-monthly-title">월 비용 영향 (예상)</h2>
           {monthlyCandidates.length ? <ul>{monthlyCandidates.map((candidate) => {
-            const cost = candidate.monthly_cost_krw;
+            const cost = monthlyCost(candidate.label);
             const delta = cost !== undefined && baselineMonthly !== undefined ? cost - baselineMonthly : undefined;
-            return <li key={candidate.label}>{shown(candidate.label) === candidate.label ? `${candidate.label} · ${candidate.name}` : candidate.name} · {cost === undefined ? "산출 불가" : `${monthlyWon(cost)}원`}
+            return <li key={candidate.label}>{shown(candidate.label) === candidate.label ? `${candidate.label} · ${candidate.name}` : candidate.name} · {monthlyDisplay(candidate.label)}
               {candidate.role !== "baseline" && delta !== undefined && ` (기준 대비 ${delta > 0 ? "+" : ""}${monthlyWon(delta)}원)`}</li>;
           })}</ul> : <p>저장된 후보 비용 정보가 없습니다.</p>}
         </section>
