@@ -57,6 +57,7 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
     slot = next(s for s in agent["slots"] if s["comparable"])
     listed = next(a for a in client.get("/api/agents").json()["agents"] if a["agent_id"] == agent["agent_id"])
     assert listed["agent_version_id"] == agent["agent_version_id"]
+    assert listed["tools"] == [t["name"] for t in agent_request["version"]["spec"]["tools"]]
     assert listed["slots"] == [{"id": s["slot_id"], "name": s["name"]} for s in agent["slots"] if s["comparable"]]
 
     candidate = load("api_and_jobs.json")["api.register_candidate_request"]
