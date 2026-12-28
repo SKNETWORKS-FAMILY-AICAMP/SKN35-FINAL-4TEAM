@@ -91,17 +91,31 @@ def _latest_completed_experiment(conn, user_id: int) -> int | None:
 
 def _read_guide(query: dict) -> dict:
     # The enforced access rule is more authoritative than an unrelated FAQ.
+    if slotbot.plus_features_question(query["text"]):
+        data = guide.retrieve(query)
+        answer = ("Plus 전용 기능은 다른 에이전트와 비교(본인 소유 포함), 정식 외부 에이전트 평가, "
+                  "Runner 등록·설치 명령 발급·연결·실행입니다. Plus 활성 구독 중 등록·비교 시작 횟수 제한이 없고 "
+                  "본인 실험 결과와 리포트는 기간 제한 없이 조회할 수 있습니다. "
+                  "Free에서도 동일 에이전트의 도구·지시문 비교는 연결한 로그인 서비스마다 1회(최대 3회) 가능합니다. "
+                  "외부 API A/B 참고용 진단은 별도 기능입니다.")
+        return {**data, "found": True, "answer": answer, "authoritative_policy": True}
     if slotbot.external_plan_question(query["text"]):
-        return {"found": True, "lines": [eng_limits.EXTERNAL_AGENT_MESSAGE], "citations": [],
-                "answer": eng_limits.EXTERNAL_AGENT_MESSAGE, "authoritative_policy": True}
+        answer = (eng_limits.EXTERNAL_AGENT_MESSAGE +
+                  " 동일 에이전트의 도구·지시문 후보 비교는 Free에서도 연결한 로그인 서비스마다 1회(최대 3회) 가능합니다.")
+        if slotbot.api_diagnostic_plan_question(query["text"]):
+            answer = ("외부 API A/B 참고용 진단은 정식 외부 에이전트 평가와 별개입니다. "
+                      "현재 서버 지정 API 진단은 로그인 후 이용할 수 있으며 정식 점수·승자·교체 판정은 제공하지 않습니다. " + answer)
+        return {"found": True, "lines": [answer], "citations": [],
+                "answer": answer, "authoritative_policy": True}
     data = guide.retrieve(query)
-    if slotbot.plan_comparison_question(query["text"]) and data.get("found"):
+    if slotbot.plan_comparison_question(query["text"]):
         # Use the policy module's enforced limits plus the public retention FAQ.
         # A predictable, readable comparison is preferable to an unrelated experiment query.
         summary = (
             "항목 | 무료(Free) | 유료(Plus)\n"
             f"에이전트 등록 | 최대 {eng_limits.FREE_AGENTS}개 | 제한 없음\n"
-            "비교 시작 | 연결한 로그인 서비스마다 1회 | 제한 없음\n"
+            "동일 에이전트의 도구·지시문 비교 | 연결한 로그인 서비스마다 1회(최대 3회) | 제한 없음\n"
+            "에이전트 간 비교(본인 소유 포함) | 이용 불가 | 이용 가능\n"
             "연결 | 파일 명세 | 파일 명세 + Runner\n"
             "실험 결과·리포트 조회 | 최초 최종 분석 후 7일 | 활성 구독 중 기간 제한 없음\n"
             "정식 외부 에이전트 평가 | 이용 불가 | 이용 가능\n"
@@ -109,7 +123,7 @@ def _read_guide(query: dict) -> dict:
             "조회 권한이 없는 실험을 인용한 대화는 보호되고 구독 만료 시 무료 조회 기준이 적용됩니다."
         )
         rows = [line.split(" | ") for line in summary.splitlines() if line.count(" | ") == 2]
-        return {**data, "answer": summary, "authoritative_policy": True,
+        return {**data, "found": True, "answer": summary, "authoritative_policy": True,
                 "table": {"headers": rows[0], "rows": rows[1:],
                           "note": summary.splitlines()[-1]}}
     return data
