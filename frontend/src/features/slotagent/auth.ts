@@ -26,7 +26,7 @@ export async function getAccount(): Promise<{ options: AuthOptions; me: Me | nul
   return { options, me: me.ok ? me.data : null };
 }
 
-export async function startLogin(provider: Provider, body: { consent_version?: string; link?: boolean }) {
+export async function startLogin(provider: Provider, body: { consent_version?: string; link?: boolean; join?: boolean }) {
   const { ok, data } = await send(`${provider}/login`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });

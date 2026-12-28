@@ -75,6 +75,12 @@ def statistic_lines(rows: list[dict], aspects: set[str]) -> list[str]:
                               f"추가 문항 {tasks}개 · 추가 비용 {cost_text}\n"
                               "새 실험을 설계하기 위한 참고값이며, 기존 실험의 판정을 변경하는 것은 아니에요."
                               if None not in (total, templates, tasks) else "저장된 필요량이 불완전합니다.")
+                elif not status and row.get("verdict") == "hold" and extra.get("templates") and extra.get("tasks") is not None:
+                    # Legacy analyses stored the estimate but did not store a next_experiment diagnostic.
+                    # Use the same read-only presentation as the report, including unknown-cost handling.
+                    from slotagent.reports import _followup_text
+
+                    detail = _followup_text(f"{row['baseline_label']}/{row['label']}", extra, diagnostics, row.get("reason"))
                 elif (not status and row.get("verdict") == "hold"
                       and row.get("n_templates") == 1
                       and re.search(r"신뢰구간|표본", row.get("reason") or "")):

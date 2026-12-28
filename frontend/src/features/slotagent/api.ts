@@ -46,7 +46,7 @@ export const runWithoutCost = (id: number) => call<RunResponse>(`${base(id)}/run
 export const continueGrading = (id: number, requestId: string, addKrw: number) =>
   call<StatusResponse>(`${base(id)}/grading/continue`, "POST", { request_id: requestId, add_krw: addKrw, confirmed: true });
 /** 내 PC 에서 푸는 실험이 러너를 기다리는지. connection 이 없으면 서버가 푸는 실험 */
-export type RunnerState = { connection: null } | { connection: "runner" | "cli"; agent_id: number; linked: boolean; waiting: boolean };
+export type RunnerState = { connection: null } | { connection: "runner" | "cli"; agent_id: number; linked: boolean; waiting: boolean; providers: string[]; servers: string[] };
 export const getRunnerState = (id: number) => call<RunnerState>(`${base(id)}/runner`);
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
 export const getComparisonSummary = (id: number) => call<{
@@ -79,7 +79,7 @@ export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecRespo
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
 export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean; cli?: boolean; // cli = 이름만 등록하고 내 PC 에서 그대로 돌리는 에이전트
-  agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
+  model_provider?: string | null; mcp_servers?: string[]; agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
 // 이름만 등록해 내 PC 에서 돌리는 에이전트. 서버가 열어 둔 곳에서만 쓴다
 export const isLocalAgentOpen = () => call<{ cli_open?: boolean }>("/api/agents").then((data) => data.cli_open === true);

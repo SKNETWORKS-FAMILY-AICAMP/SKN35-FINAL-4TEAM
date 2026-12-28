@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { type Agent, getRunnerLinkCode, listAgents, setAgentArchived } from "../api";
 import { AgentServerDelete } from "./agent-delete";
 import { CopyLine, RunnerSteps } from "./runner-connect";
-import { RunnerInstall } from "./runner-install";
 
 /** 내 계정의 에이전트 목록. 보관하면 등록 개수에서 빠지고, 돌던 비교와 기록은 그대로입니다. */
 export function AgentList({ subscribed }: { subscribed: boolean }) {
@@ -78,10 +77,10 @@ export function AgentList({ subscribed }: { subscribed: boolean }) {
       </ul>
       {link && (
         <div key={link.code} role="status" className="friendly-details">
-          <p><b>연결 코드</b> <span className="small muted">#{link.agentId} · 한 번만 · {new Date(link.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}까지</span></p>
-          <CopyLine label="연결 코드" text={link.code} />
-          <RunnerInstall />
-          <RunnerSteps agentId={link.agentId} />
+          <RunnerSteps agentId={link.agentId} providers={[agents?.find((a) => a.agent_id === link.agentId)?.model_provider ?? ""]} servers={agents?.find((a) => a.agent_id === link.agentId)?.mcp_servers ?? []} code={<>
+            <p><b>연결 코드</b> <span className="small muted">#{link.agentId} · 한 번만 · {new Date(link.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}까지</span></p>
+            <CopyLine label="연결 코드" text={link.code} />
+          </>} />
         </div>
       )}
     </section>

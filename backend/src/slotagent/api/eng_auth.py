@@ -1,7 +1,7 @@
 """① 소셜 가입·로그인 (구글·네이버·깃허브). 가입과 로그인은 같은 흐름입니다.
 
 GET  /api/auth/options               켜진 제공자, 지금 동의 문서 버전, 구독 가격(결제를 안 켜면 null)
-POST /api/auth/{provider}/login      {consent_version?, link?} → {authorize_url}. 화면이 그 주소로 이동
+POST /api/auth/{provider}/login      {consent_version?, link?, join?} → {authorize_url}. 화면이 그 주소로 이동
 GET  /api/auth/{provider}/callback   제공자가 돌려보내는 곳. 끝나면 화면 / 로 (계정 연결은 /login), 실패하면 /login?error=<코드> 로
 GET  /api/auth/me                    로그인한 사용자
 DELETE /api/auth/me                  탈퇴. 연결한 로그인을 모두 끊고 이름·이메일을 지움. 진행 중인 실험이 있으면 거절
@@ -13,7 +13,9 @@ DELETE /api/auth/signup              동의하지 않기: 가입 대기 쿠키�
 처음 온 사람은 로그인 요청에 지금 동의 문서 버전이 있어야 가입됩니다. 없으면 DB 에 아무것도 저장하지 않고,
 SLOTAGENT_AUTH_SECRET 이 있으면 제공자 정보(ID·이메일·이름)를 그 비밀값으로 서명한 쿠키(10분)에만 담아 /login?signup=1 로,
 없으면 consent_required 로 보냅니다 (② 12/21 요청). 서명이 없으면 남의 제공자 ID 로 계정을 미리 만들 수 있어 꼭 서명합니다.
-같은 이메일이라고 계정을 합치지 않습니다. 다른 제공자를 붙이려면 로그인한 채로 link=true.
+같은 이메일이라고 계정을 합치지 않습니다. 다른 제공자를 붙이는 길은 두 가지입니다.
+- 로그인한 채로 link=true. 그 로그인으로 따로 만든 계정이 있으면, 아무것도 안 쓴 계정일 때만 닫고 로그인을 옮깁니다.
+- 가입 대기 중에 join=true 로 이미 가입한 제공자에 로그인하면, 새 계정을 만들지 않고 가입 대기를 그 계정에 붙입니다.
 제공자 토큰은 사용자 정보를 한 번 읽는 데만 쓰고 저장하지 않습니다.
 """
 
@@ -76,6 +78,7 @@ class LoginRequest(BaseModel):
 
     consent_version: Annotated[str, StringConstraints(min_length=1, max_length=100)] | None = None
     link: bool = False
+    join: bool = False
 
 
 class Refused(Exception):
@@ -198,6 +201,32 @@ def _link(conn, provider: str, subject: str, user: int) -> None:
         (user, provider, subject, _identity_hash(provider, subject, secret) if secret else None))
 
 
+def _close_user(conn, user: int) -> None:
+    """로그인 연결·세션·이름·이메일을 지움. 사용자 행과 동의 기록은 남김."""
+    conn.execute("""INSERT INTO sa_user_consents(user_id, document_version, agreed)
+                    SELECT user_id, document_version, false FROM sa_user_consents
+                     WHERE user_id=%s ORDER BY user_consent_id DESC LIMIT 1""", (user,))
+    conn.execute("DELETE FROM sa_user_identities WHERE user_id=%s", (user,))
+    conn.execute("DELETE FROM sa_user_sessions WHERE user_id=%s", (user,))
+    conn.execute("""UPDATE sa_users SET name='탈퇴한 사용자', email=NULL, password_hash=NULL, plan='free',
+                           plan_expires_at=NULL, withdrawn_at=now() WHERE user_id=%s""", (user,))
+
+
+def _take_over(conn, provider: str, subject: str, old: int, user: int) -> None:
+    """이 로그인으로 따로 만든 계정이 비어 있으면 닫고 로그인을 옮김. 두 로그인을 모두 확인한 뒤에만 부름."""
+    conn.execute("SELECT 1 FROM sa_users WHERE user_id=%s FOR UPDATE", (old,))   # 에이전트 등록도 이 행을 잠금
+    if conn.execute("""SELECT EXISTS (SELECT 1 FROM sa_agents WHERE owner_id=%(u)s)
+                           OR EXISTS (SELECT 1 FROM sa_experiments WHERE created_by=%(u)s)
+                           OR EXISTS (SELECT 1 FROM sa_payments WHERE user_id=%(u)s)
+                           OR EXISTS (SELECT 1 FROM sa_chat_messages WHERE user_id=%(u)s)
+                           OR EXISTS (SELECT 1 FROM sa_chat_audit_requests WHERE user_id=%(u)s)
+                           OR (SELECT count(*) FROM sa_user_identities WHERE user_id=%(u)s) > 1
+                           OR (SELECT plan <> 'free' FROM sa_users WHERE user_id=%(u)s)""", {"u": old}).fetchone()[0]:
+        raise Refused("other_account_used")
+    conn.execute("UPDATE sa_user_identities SET user_id=%s WHERE provider=%s AND provider_subject=%s", (user, provider, subject))
+    _close_user(conn, old)
+
+
 def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: dict) -> str | None:
     """새 세션의 쿠키 값. 계정 연결이면 이미 로그인한 상태라 None. flow["signup"] 이면 새 계정만(가입 대기는 1회용)."""
     subject, email, name = profile
@@ -212,13 +241,15 @@ def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: di
             if row is None:
                 _link(conn, provider, subject, link)
             elif row[0] != link:
-                raise Refused("already_linked")
+                _take_over(conn, provider, subject, row[0], link)
             return None
         if row is not None:
             if flow.get("signup"):
                 raise Refused("signup_used")
             user = row[0]
         else:
+            if flow.get("join"):
+                raise Refused("join_not_found")   # 이미 있는 계정을 찾으러 왔으므로 새로 만들지 않음
             if flow.get("consent") != _consent_version():
                 raise Refused("consent_required")
             user = conn.execute("INSERT INTO sa_users(email, name) VALUES (%s,%s) RETURNING user_id",
@@ -248,7 +279,7 @@ def login_route(provider: ProviderName, body: LoginRequest):
         raise CheckError("invalid_spec", ["동의 문서가 바뀌었습니다. 다시 읽고 동의해 주세요."])
     spec, state, verifier = PROVIDERS[provider], secrets.token_urlsafe(32), secrets.token_urlsafe(48)
     flow = {"provider": provider, "state": state, "verifier": verifier, "consent": body.consent_version,
-            "link": session.user_id() if body.link else None}
+            "link": session.user_id() if body.link else None, "join": body.join}
     query = {"response_type": "code", "client_id": client_id, "state": state,
              "redirect_uri": f"{public}/api/auth/{provider}/callback"}
     if spec.scope:
@@ -272,10 +303,16 @@ def callback_route(request: Request, provider: ProviderName, code: str = "", sta
             raise Refused("cancelled")
         if flow.get("link") is not None and session.user_id() != flow["link"]:
             raise Refused("login_required")
+        if flow.get("join") and (waiting := _read_pending(request)) is None:
+            raise Refused("expired")
         profile = _profile(provider, code, state, str(flow.get("verifier", "")), f"{public}/api/auth/{provider}/callback")
         with request.app.state.connect() as conn:
             try:
                 token = _sign_in(conn, provider, profile, flow)
+                if flow.get("join"):
+                    user = conn.execute("SELECT user_id FROM sa_user_identities WHERE provider=%s AND provider_subject=%s",
+                                        (provider, profile[0])).fetchone()[0]
+                    _sign_in(conn, waiting["provider"], (waiting["subject"], waiting["email"], waiting["name"]), {"link": user})
             except Refused as exc:
                 if str(exc) != "consent_required" or not (secret := _auth_secret()):
                     raise
@@ -286,11 +323,16 @@ def callback_route(request: Request, provider: ProviderName, code: str = "", sta
         failure = "login_required"
     except psycopg.errors.UniqueViolation:   # 이 사용자에게 같은 제공자의 다른 계정이 이미 붙어 있음
         failure = "already_linked"
-    target = f"/login?error={failure}" if failure else "/login?signup=1" if pending else "/" if token else "/login"
+    joining = bool(flow.get("join"))
+    target = f"/login?error={failure}" if failure else "/login?signup=1" if pending else "/" if token and not joining else "/login"
+    if joining and failure and not token and _read_pending(request):
+        target += "&signup=1"   # 가입 대기는 남아 있으니 가입 화면으로 돌려보냄
     response = RedirectResponse(public + target, 303, headers=NO_STORE)
     _clear_cookie(response, "login")
     if token:
         _set_cookie(response, "session", token, SESSION_SECONDS)
+        if joining:
+            _clear_cookie(response, "signup")
     if pending:
         _set_cookie(response, "signup", pending, SIGNUP_SECONDS)
     return response
@@ -386,13 +428,7 @@ def withdraw_route(request: Request):
                             WHERE a.owner_id=%s)""", (user,))
         conn.execute("""UPDATE sa_reports SET share_revoked_at=now() WHERE share_token_hash IS NOT NULL AND share_revoked_at IS NULL
                           AND experiment_id IN (SELECT experiment_id FROM sa_experiments WHERE created_by=%s)""", (user,))
-        conn.execute("""INSERT INTO sa_user_consents(user_id, document_version, agreed)
-                        SELECT user_id, document_version, false FROM sa_user_consents
-                         WHERE user_id=%s ORDER BY user_consent_id DESC LIMIT 1""", (user,))
-        conn.execute("DELETE FROM sa_user_identities WHERE user_id=%s", (user,))
-        conn.execute("DELETE FROM sa_user_sessions WHERE user_id=%s", (user,))
-        conn.execute("""UPDATE sa_users SET name='탈퇴한 사용자', email=NULL, password_hash=NULL, plan='free',
-                               plan_expires_at=NULL, withdrawn_at=now() WHERE user_id=%s""", (user,))
+        _close_user(conn, user)
     response = Response(status_code=204, headers=NO_STORE)
     _clear_cookie(response, "session")
     return response

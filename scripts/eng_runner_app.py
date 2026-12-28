@@ -2,7 +2,7 @@
 
   slotagent-runner agent ...               내 에이전트(실행 프로그램)를 그대로 시험. 내 실제 도구는 --own-tasks
   slotagent-runner tools|draft|compare ... 내 도구 읽기, 문제 만들기, 설정으로 비교
-  slotagent-runner login|doctor|run ...    설정 파일로 등록한 에이전트
+  slotagent-runner login|doctor|run ...    설정 파일로 등록한 에이전트. MCP 설정 파일은 알아서 찾음
 
 명령마다 뒤에 --help 를 붙이면 자세한 설명이 나옵니다.
 """
@@ -30,6 +30,10 @@ def main(argv: list[str] | None = None) -> int:
     if command in ("login", "doctor", "run"):
         from slotagent.runner import main as runner
 
+        if command != "login":
+            import eng_find_mcp
+
+            argv = [command, *eng_find_mcp.fill(argv[1:])]
         return runner(argv) or 0
     print(__doc__, file=sys.stdout if command in ("-h", "--help") else sys.stderr)
     return 0 if command in ("-h", "--help") else 2

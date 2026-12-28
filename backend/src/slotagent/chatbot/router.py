@@ -20,7 +20,13 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
-from slotagent.chatbot.guide import public_flow_topic, troubleshooting_heading, verdict_definition_question
+from slotagent.chatbot.guide import (
+    CLI_RUNNER_TOPIC,
+    cli_runner_heading,
+    public_flow_topic,
+    troubleshooting_heading,
+    verdict_definition_question,
+)
 from slotagent.chatbot.guide_hybrid import mode as guide_search_mode
 from slotagent.chatbot.guide_hybrid import procedure_heading, routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
@@ -45,6 +51,7 @@ ASPECTS = (
     "failed_trials",
     "forbidden_actions",
     "trial_records",
+    "tool_usage",
     "paired_trials",
     "cause",
     "detectable",
@@ -84,11 +91,14 @@ _RUNNER_SEQUENCE = "Runner 연결 순서"
 _RUNNER_DOCTOR = "Runner doctor 점검"
 _CONNECTION_OVERVIEW = re.compile(r"(?:에이전트\s*)?연결\s*(?:방법|방식|종류)|(?:세\s*가지|3\s*가지)\s*(?:연결|방식)")
 _DOCTOR_FOLLOWUP = re.compile(r"오류|실패|다음\s*단계|넘어가|통과")
-_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, _POLICY_TOPIC)
+_AGENT_COMPARE_TOPIC = "에이전트 간 비교 요금제 정책"
+_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR,
+                         _POLICY_TOPIC, CLI_RUNNER_TOPIC, _AGENT_COMPARE_TOPIC)
 _RUNNER_SEQUENCE_WORD = re.compile(r"순서|단계|절차")
 _RUNNER_STEP = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|네|다섯)\s*번째)")
 _GUIDE_REFERENCE = re.compile(r"그럼|그러면|그\s*(?:방식|방법|걸|거|건|중)|이\s*(?:방식|방법)|아까|방금|^(?:어떻게|무엇을|뭘)")
 _GUIDE_OPERATION = re.compile(r"연결|준비|설치|방법|절차|필요|사용|등록|설정|실행|시작")
+_CONNECTION_FOLLOWUP = re.compile(r"(?:어떤|무슨|필수|필요한)\s*(?:정보|항목|설정)|(?:파일|명세).*(?:넣|작성|입력)|(?:연결|등록).*(?:확인|실패|오류|성공|정상|만료)|연결\s*코드")
 _CONTEXT_REFERENCE = re.compile(
     r"(?:그|이)\s*(?:단계|절차|과정|작업|명령|설정|부분|때|상태)|앞선|직전|^왜\s*(?:그|이)"
 )
@@ -129,6 +139,9 @@ _GUIDE_RECAP = re.compile(r"(?:지금까지|처음|앞서|아까|전체).*(?:정
 _GUIDE_RETURN = re.compile(r"(?:아까|처음|앞서).*(?:연결\s*방식|연결\s*방법).*(?:돌아가|준비|절차|정리)")
 _PLAN_COMPARE = re.compile(r"(?:무료|free).*(?:유료|plus|플러스)|(?:유료|plus|플러스).*(?:무료|free)", re.I)
 _EXTERNAL_PLAN = re.compile(r"외부\s*(?:에이전트|agent)\s*평가", re.I)
+_AGENT_PAIR = re.compile(r"(?:에이전트|agent)\s*(?:끼리|간|사이|두\s*개|2\s*개)|(?:서로\s*다른|다른|두|2개(?:의)?)\s*(?:에이전트|agent)", re.I)
+_API_PLAN = re.compile(r"외부\s*api|api\s*(?:a\s*/\s*b|진단|비교)", re.I)
+_ELIGIBILITY = re.compile(r"가능|불가|전용|할\s*수|해도|되나요|돼요|되나|허용|제한")
 _PLAN_PERIOD_FOLLOWUP = re.compile(r"(?:그|이)\s*기간.*(?:언제|계산|시작|기준)")
 _PREP_EDIT = re.compile(r"(?:후보.*(?:비교할|줄이|늘리|추가)|(?:성공률|비용|지연|응답\s*시간).*(?:중심|평가\s*항목|추가|우선)|실험\s*초안.*(?:만들|작성|생성))")
 _PREP_START = re.compile(r"(?:도구|구성|에이전트).*비교하고\s*싶")
@@ -163,8 +176,26 @@ def _latest_aspects(text: str) -> list[str]:
     return ["overview"]
 
 
+def api_diagnostic_plan_question(text: str) -> bool:
+    """An external API diagnostic topic, distinct from formal agent evaluation."""
+    return bool(_API_PLAN.search(text))
+
+
 def external_plan_question(text: str) -> bool:
-    return bool(_EXTERNAL_PLAN.search(text) and _POLICY_PLAN.search(text))
+    if text.startswith(f"{_AGENT_COMPARE_TOPIC}:"):
+        return True
+    if cli_runner_heading(text) and not _API_PLAN.search(text):
+        return False
+    return bool((_EXTERNAL_PLAN.search(text) or (_API_PLAN.search(text) and _POLICY_PLAN.search(text)) or (
+        (_AGENT_PAIR.search(text) or (_POLICY_PLAN.search(text) and re.search(r"에이전트|agent", text, re.I)))
+        and re.search(r"비교|평가", text))) and (_POLICY_PLAN.search(text) or _ELIGIBILITY.search(text)))
+
+
+def plus_features_question(text: str) -> bool:
+    """Public entitlement summary, not an account change or private result."""
+    return bool(re.search(r"(?:유료|plus|플러스)\s*(?:회원|사용자|구독자|요금제)?\s*(?:만|전용)", text, re.I)
+                and re.search(r"기능|혜택|이용\s*범위", text)
+                and re.search(r"정리|알려|무엇|뭐|어떤|가능|사용|이용", text))
 
 
 def plan_comparison_question(text: str) -> bool:
@@ -226,7 +257,11 @@ def _unique(values) -> list[str]:
 
 
 def _guide_topic(text: str) -> str | None:
-    if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text) or external_plan_question(text) or _PLAN_COMPARE.search(text):
+    if external_plan_question(text):
+        return _AGENT_COMPARE_TOPIC
+    if text.startswith(f"{CLI_RUNNER_TOPIC}:") or cli_runner_heading(text):
+        return CLI_RUNNER_TOPIC
+    if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text) or plus_features_question(text) or _PLAN_COMPARE.search(text):
         return _POLICY_TOPIC
     flow = public_flow_topic(text)
     if flow:
@@ -545,10 +580,15 @@ def _contextual_guide_query(text: str, topic: str | None, previous_intent: str |
     explicit_topic = _guide_topic(text)
     operation = bool(_GUIDE_OPERATION.search(text) or _TROUBLESHOOTING.search(text)
                      or _GUIDE.search(text) or _RUNNER_STEP.search(text) or _STATUS.search(text))
-    if explicit_topic and explicit_topic != _POLICY_TOPIC and operation:
+    if explicit_topic and explicit_topic not in (_POLICY_TOPIC, _AGENT_COMPARE_TOPIC) and operation:
         # Keep specialised rewrites for the same topic further below.
         return text if previous_intent == "result" else None
-    if (topic in _GUIDE_CONTEXT_TOPICS and topic != _POLICY_TOPIC
+    if (topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR)
+            and previous_intent == "guide" and not explicit_topic
+            and _CONNECTION_FOLLOWUP.search(text) and not _MANUAL_TOPIC.search(text)):
+        method = "Runner" if topic in (_RUNNER_SEQUENCE, _RUNNER_DOCTOR) else topic
+        return f"{method}: {text}"
+    if (topic in _GUIDE_CONTEXT_TOPICS and topic not in (_POLICY_TOPIC, _AGENT_COMPARE_TOPIC)
             and previous_intent == "guide"
             and operation and (_GUIDE_REFERENCE.search(text) or _CONTEXT_REFERENCE.search(text)
                                or _TROUBLESHOOTING.search(text))):
@@ -769,6 +809,47 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
 
+        # Known public conceptual/next-step follow-ups are not experiment reads.
+        # Only an immediately preceding method topic may fill in a missing subject.
+        if (readers.guide is not None and mentioned_experiment(text) is None
+                and not _SCOPED.search(text) and not _COMPOUND.search(text)
+                and not latest_result_request(text) and not _DRAFT_FINAL.search(text)):
+            if plus_features_question(text):
+                return selected("guide", query=f"{_POLICY_TOPIC}: {text}")
+            if previous_intent == "guide" and not _guide_topic(text):
+                if topic == "파일 명세" and re.search(r"등록.*(?:완료|끝난|끝났|마친).*(?:다음|무엇|뭘|해야)", text):
+                    return selected("guide", query=f"파일 명세: {text}")
+                if topic == "외부 API" and re.search(
+                        r"왜.*정식\s*(?:비교|평가|실험).*(?:다르|다른|달라)|정식\s*(?:비교|평가).*차이|어느\s*에이전트.*(?:더\s*좋|우수)", text):
+                    return selected("guide", query=f"외부 API: {text}")
+
+        if (readers.guide is not None and mentioned_experiment(text) is None
+                and not _SCOPED.search(text) and not _COMPOUND.search(text)
+                and not _DRAFT_FINAL.search(text) and not is_access_policy_question(text)
+                and "out_of_scope" not in found["intents"]):
+            if plan_comparison_question(text):
+                return selected("guide", query=f"{_POLICY_TOPIC}: {text}")
+            if external_plan_question(text):
+                return selected("guide")
+            if (previous_intent == "guide" and topic == _AGENT_COMPARE_TOPIC
+                    and not _has_result_target(text) and re.search(
+                        r"^(?:그럼|그러면)|내\s*(?:것|거|에이전트)|본인|도구만|지시문만", text)
+                    and not _guide_topic(text) and re.search(r"가능|되|돼|비교|무료|유료|도구만|지시문만", text)):
+                return selected("guide", query=f"{_AGENT_COMPARE_TOPIC}: {text}")
+
+        # CLI operation/policy questions have their own public context. Named
+        # experiments, scoped result reads, and explicit draft actions still win.
+        if (readers.guide is not None and mentioned_experiment(text) is None
+                and not _SCOPED.search(text) and not _COMPOUND.search(text)
+                and not _DRAFT_FINAL.search(text) and not latest_result_request(text)
+                and not is_access_policy_question(text) and not plan_comparison_question(text)
+                and "out_of_scope" not in found["intents"]):
+            cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
+            if cli:
+                return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
+        if (experiment is not None and previous_intent == "result" and _ASPECTS["hold_reason"].search(text)
+                and (re.search(r"^(?:그럼|그러면)|이\s*실험", text) or _SCOPED.search(text))):
+            return selected("result", ["hold_reason"])
         if verdict_definition_question(text):
             return selected("guide")
         if (readers.guide is not None and troubleshooting_heading(text)
@@ -784,6 +865,14 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 if guide_query != text and routing_enabled():
                     guide_query = _context_guide(text, topic, state.get("last_connection")) or guide_query
                 return selected("guide", query=guide_query)
+
+        # Explicit stored tool aggregates and sample-size estimates outrank generic
+        # latency/cost terms and practice-only diagnostic observations.
+        if experiment is not None and not _DRAFT_FINAL.search(text) and not is_access_policy_question(text):
+            if re.search(r"도구\s*사용\s*차이|도구별.*(?:호출|시간)|사용한\s*도구.*(?:호출\s*횟수|시간\s*차이)|도구\s*호출\s*횟수.*시간", text):
+                return selected("result", ["tool_usage"])
+            if re.search(r"추가(?:로)?\s*(?:필요\s*)?(?:몇\s*(?:유형|문항)|(?:유형|문항)\s*(?:수|몇|비용))", text):
+                return selected("result", ["next_experiment"])
 
         # Scoped, read-only insight requests come before guide/prep heuristics.
         # Natural-language consent never invokes a paid or mutating action.
@@ -1011,7 +1100,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                     recent[-1].pop("guide_topic", None)
                     scope["recent_turns"] = recent
             topic = scope.get("guide_topic")
-            if data.get("found") and topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR):
+            if data.get("found") and topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, CLI_RUNNER_TOPIC):
                 updates["last_connection"] = "Runner" if topic in (_RUNNER_SEQUENCE, _RUNNER_DOCTOR) else topic
             updates["scope"] = scope
         return updates

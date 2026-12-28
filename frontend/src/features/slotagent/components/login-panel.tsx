@@ -24,7 +24,9 @@ const NAMES: Record<Provider, string> = { google: "Google", naver: "NAVER", gith
 const ERRORS: Record<string, string> = {
   cancelled: "로그인을 취소했습니다. 다시 하려면 아래에서 골라 주십시오.",
   expired: "로그인 시간이 지났습니다. 다시 시도해 주십시오.",
-  already_linked: "이 로그인은 이미 다른 SlotAgent 계정에 연결돼 있거나, 이 계정에 같은 서비스의 다른 로그인이 붙어 있습니다. 아래 연결된 로그인을 확인하고 다른 로그인을 골라 주십시오.",
+  already_linked: "이 계정에는 같은 서비스의 다른 로그인이 이미 연결돼 있습니다. 아래 연결된 로그인을 확인해 주십시오.",
+  other_account_used: "이 로그인으로 만든 다른 계정에 에이전트나 이용 기록이 있어 옮기지 못했습니다. 그 계정이 필요 없다면 그 로그인으로 들어가 탈퇴한 뒤 다시 연결해 주십시오. 탈퇴하면 그 계정의 기록은 다시 볼 수 없습니다.",
+  join_not_found: "그 로그인으로 가입한 계정이 없습니다. 다른 서비스를 고르거나 새로 가입해 주십시오.",
   login_required: "로그인이 끝나 있었습니다. 다시 로그인한 뒤 연결해 주십시오.",
 };
 
@@ -221,6 +223,15 @@ export function LoginPanel() {
               <span>{pending === "signup" ? "가입하는 중…" : waiting === undefined ? "가입 정보를 확인하고 있습니다…" : "동의하고 가입하기"}</span>
             </Button>
             <Button variant="outline" className="hm-join-skip" disabled={busy} onClick={decline}>동의하지 않기</Button>
+            {waiting && providers.length > 1 && <>
+              <p className="small muted mt-4">이미 다른 서비스로 가입했다면 그 계정으로 로그인해 주세요. 새 계정을 만들지 않고 {NAMES[waiting.provider]} 로그인을 연결해요.</p>
+              {providers.filter((name) => name !== waiting.provider).map((name) => (
+                <Button key={name} variant="outline" disabled={busy} aria-busy={pending === name || undefined}
+                  onClick={() => run(() => startLogin(name, { join: true }), name)}>
+                  <ProviderLogo name={name} /><span>{pending === name ? `${NAMES[name]}로 이동하는 중…` : `${NAMES[name]} 계정에 연결하기`}</span>
+                </Button>
+              ))}
+            </>}
           </div> : <div className="hm-providers">
             {joinWith.map((name) => (
               <Button key={name} disabled={busy && pending !== name} aria-disabled={pending === name || undefined} aria-busy={pending === name || undefined}

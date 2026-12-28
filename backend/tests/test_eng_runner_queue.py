@@ -178,7 +178,7 @@ def test_progress_screen_knows_the_runner_is_missing(runner, engine_db, monkeypa
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(conn.execute("SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0]))
     client = TestClient(create_app(lambda: psycopg.connect(engine_db, autocommit=True)))
     ask = lambda number=exp: client.get(f"/api/experiments/{number}/runner")  # noqa: E731
-    assert ask().json() == {"connection": "runner", "agent_id": agent, "linked": False, "waiting": True}
+    assert ask().json() == {"connection": "runner", "agent_id": agent, "linked": False, "waiting": True, "providers": ["openai"], "servers": ["github"]}
     assert ask(ids["experiment"]).json() == {"connection": None}   # 서버가 푸는 실험
     assert ask(10**9).status_code == 404
     given = assign(conn, agent)

@@ -88,6 +88,8 @@ class ExperimentStore:
             user, limit = params
             rows = sorted(self.experiments.get(user, []), key=lambda row: (row[2], row[0]), reverse=True)[:limit]
             return type("Rows", (), {"fetchall": lambda _: rows})()
+        if "SELECT report_id, content FROM sa_reports" in sql:
+            return type("Rows", (), {"fetchall": lambda _: [(99, {"premises": []})]})()
         assert "sa_experiment_candidates" in sql
         assert params == (7,)
         if "SELECT label, role" in sql:

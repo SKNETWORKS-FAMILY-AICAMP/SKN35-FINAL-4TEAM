@@ -489,12 +489,38 @@ def runner_route(request: Request, experiment_id: ExperimentId):
                SELECT v.agent_id, v.connection_type, a.runner_token_hash IS NOT NULL AND a.runner_token_revoked_at IS NULL,
                       e.status IN ('locked', 'running') AND EXISTS (SELECT 1 FROM jobs WHERE status = 'queued')
                       AND NOT EXISTS (SELECT 1 FROM jobs WHERE lease_until > now()
-                                      OR (status <> 'queued' AND updated_at > now() - interval '1 minute'))
+                                      OR (status <> 'queued' AND updated_at > now() - interval '1 minute')),
+                      ARRAY(SELECT DISTINCT c.config_snapshot #>> '{model,provider}' FROM sa_experiment_candidates c
+                            WHERE c.experiment_id = e.experiment_id AND c.config_snapshot #>> '{model,provider}' IS NOT NULL ORDER BY 1),
+                      ARRAY(SELECT DISTINCT s->>'name' FROM sa_experiment_candidates c, jsonb_array_elements(c.config_snapshot->'mcp_servers') s
+                            WHERE c.experiment_id = e.experiment_id ORDER BY 1)
                FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
                WHERE e.experiment_id = %(id)s""", {"id": experiment_id}).fetchone()
     if row[1] not in ("runner", "cli"):
         return {"connection": None}
-    return {"connection": row[1], "agent_id": row[0], "linked": row[2], "waiting": row[3]}
+    return {"connection": row[1], "agent_id": row[0], "linked": row[2], "waiting": row[3], "providers": row[4], "servers": row[5]}
+
+
+@router.get("/{experiment_id}/attempt-costs")
+def attempt_costs_route(request: Request, experiment_id: ExperimentId):
+    """후보별 풀이 1회 평균 비용. 결과 화면이 사용자가 넣은 월 호출 수를 곱해 씀.
+
+    조건은 reports._monthly_costs 와 같음: 환경 오류를 뺀 최종 시행, 비용 기록이 하나라도 빠지면 null.
+    """
+    with request.app.state.connect() as conn:
+        eng_limits.check_result_access(conn, _user(), experiment_id)
+        if status(conn, experiment_id)["latest_analysis_id"] is None:   # 끝나기 전에 결과가 보이지 않게
+            raise CheckError("not_found", ["분석이 아직 없습니다."])
+        rows = conn.execute(
+            """SELECT c.label, c.role, count(t.trial_id), count(t.cost_krw), avg(t.cost_krw)::float8
+               FROM sa_experiment_candidates c LEFT JOIN sa_effective_trials t
+                 ON t.experiment_candidate_id = c.experiment_candidate_id
+                AND t.run_outcome IN ('completed', 'agent_error', 'timeout')
+               WHERE c.experiment_id = %s GROUP BY c.experiment_candidate_id ORDER BY c.experiment_candidate_id""",
+            (experiment_id,)).fetchall()
+    return {"experiment_id": experiment_id, "candidates": [
+        {"label": label, "role": role, "trials": total, "trials_with_cost": measured,
+         "avg_cost_krw": average if total == measured else None} for label, role, total, measured, average in rows]}
 
 
 @router.get("/{experiment_id}/results")

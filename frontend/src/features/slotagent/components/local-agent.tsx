@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { addVersionCandidate, autoCandidates, createExperiment, getLocalAgent, getRunnerLinkCode, getRunQuote, proposePlan, registerLocalAgent, runExperiment, runWithoutCost, type LocalAgentState, type RunQuote } from "../api";
+import { KEYS } from "./runner-connect";
 import { RunnerInstall } from "./runner-install";
 
 const STEPS = [["이름", "이름만 적어요"], ["PC에서 연결", "명령 한 줄 실행"], ["문항 풀기", "연결 확인 뒤 시작"]] as const;
 const KEY_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const HOST = /^[A-Za-z0-9.-]+(:\d{1,5})?$/;
 const words = (text: string) => text.split(/[\s,]+/).filter(Boolean);
 const message = (e: unknown, fallback: string) => e instanceof Error ? e.message : fallback;
 // 실행이 끝난 상태. 그 밖(locked · running)이면 계속 확인한다
@@ -137,17 +139,27 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
 /** 실행 명령을 받아 터미널에 붙여 넣을 한 줄을 만든다. 진짜 도구를 껐다고 확인하기 전에는 복사할 수 없다. */
 function Connect({ agentId, code }: { agentId: number; code: string | null }) {
   const [command, setCommand] = useState('python my_agent.py "{mcp_url}"');
-  const [keys, setKeys] = useState("OPENAI_API_KEY");
+  // 모델 회사. 러너가 처음부터 여는 주소는 KEYS 의 네 곳뿐이라, 다른 회사는 주소도 받아 --allow-host 로 연다
+  const [companies, setCompanies] = useState<string[]>([]);
+  const [otherKeys, setOtherKeys] = useState("");
+  const [hosts, setHosts] = useState("");
+  const pick = (id: string) => setCompanies((now) => now.includes(id) ? now.filter((c) => c !== id)
+    : id === "none" ? ["none"] : [...now.filter((c) => c !== "none"), id]);
+  const custom = companies.includes("other");
+  const keys = [...new Set([...Object.keys(KEYS).filter((id) => companies.includes(id)).map((id) => KEYS[id].name), ...(custom ? words(otherKeys) : [])])];
+  const openHosts = custom ? words(hosts) : [];
   const [version, setVersion] = useState("1");
   const [other, setOther] = useState(""); // 함께 연결할 다른 버전의 실행 명령
   const [otherVersion, setOtherVersion] = useState("2");
   const [off, setOff] = useState(false);
   const [copied, setCopied] = useState("복사");
-  const badKey = words(keys).find((key) => !KEY_NAME.test(key));
-  const problem = !command.trim() ? "실행 명령을 적어 주세요." : badKey ? "키 이름 칸에는 OPENAI_API_KEY 같은 이름만 적어 주세요. 키 값은 넣지 마세요."
+  const badKey = keys.find((key) => !KEY_NAME.test(key));
+  const problem = !command.trim() ? "실행 명령을 적어 주세요." : !companies.length ? "에이전트가 쓰는 모델 회사를 골라 주세요." : badKey ? "키 이름 칸에는 OPENAI_API_KEY 같은 이름만 적어 주세요. 키 값은 넣지 마세요."
+    : custom && !keys.length && !openHosts.length ? "다른 회사의 키 이름이나 주소를 적어 주세요."
+    : openHosts.some((host) => !HOST.test(host)) ? "모델 서버 주소는 https:// 없이 api.example.com처럼 적어 주세요."
     : [version, ...(other.trim() ? [otherVersion] : [])].some((v) => !/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(v.trim())) ? "버전은 1.2.0처럼 영어·숫자·점으로 적어 주세요." : "";
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const line = `slotagent-runner agent --url ${origin} --code ${code ?? "<연결 코드>"} --profile agent-${agentId} --agent-version ${version.trim()}${other.trim() ? ` --agent-version ${otherVersion.trim()}` : ""}${words(keys).map((key) => ` --pass-env ${key}`).join("")} -- ${command.trim()}${other.trim() ? ` --vs ${other.trim()}` : ""}`;
+  const line = `slotagent-runner agent --url ${origin} --code ${code ?? "<연결 코드>"} --profile agent-${agentId} --agent-version ${version.trim()}${other.trim() ? ` --agent-version ${otherVersion.trim()}` : ""}${keys.map((key) => ` --pass-env ${key}`).join("")}${openHosts.map((host) => ` --allow-host ${host}`).join("")} -- ${command.trim()}${other.trim() ? ` --vs ${other.trim()}` : ""}`;
   async function copy() {
     try { await navigator.clipboard.writeText(line); setCopied("복사했어요"); } catch { setCopied("직접 복사해 주세요"); }
     window.setTimeout(() => setCopied("복사"), 2000);
@@ -156,8 +168,14 @@ function Connect({ agentId, code }: { agentId: number; code: string | null }) {
     <h2>1. 내 에이전트는 어떻게 실행하나요?</h2>
     <div className="field"><label htmlFor="local-command">실행 명령</label><input id="local-command" className="mono" spellCheck={false} autoComplete="off" value={command} onChange={(e) => setCommand(e.target.value)} aria-describedby="local-command-note" />
       <small id="local-command-note">파일은 <code>D:\agent\my_agent.py</code>처럼 전체 경로로 적어 주세요. <code>&quot;{"{mcp_url}"}&quot;</code> 자리에는 문항마다 도구 서버 주소가 들어가고, 접속 토큰은 <code>SLOTAGENT_MCP_TOKEN</code> 환경 변수로, 문항 글은 표준 입력으로 넘겨요.</small></div>
-    <div className="field"><label htmlFor="local-keys">에이전트에 넘길 키 이름 <span className="muted">선택</span></label><input id="local-keys" className="mono" spellCheck={false} autoComplete="off" value={keys} onChange={(e) => setKeys(e.target.value)} aria-describedby="local-keys-note" />
-      <small id="local-keys-note">키 값이 아니라 환경 변수 이름만 적어요. 여러 개면 쉼표로 나눠요. 실행 명령과 키 이름은 서버로 보내지 않아요.</small></div>
+    <div className="field" role="group" aria-labelledby="local-company"><span id="local-company" className="font-semibold">에이전트가 쓰는 모델 회사</span>
+      <div className="flex flex-wrap gap-2 my-2">{[...Object.entries(KEYS).map(([id, k]) => [id, k.company]), ["other", "다른 회사"], ["none", "키가 필요 없어요"]].map(([id, label]) =>
+        <Button key={id} type="button" size="sm" variant={companies.includes(id) ? "default" : "outline"} aria-pressed={companies.includes(id)} onClick={() => pick(id)}>{label}</Button>)}</div>
+      <small>여러 개를 골라도 돼요. 아래 명령을 치기 전에 같은 PowerShell 창에 키를 넣어 주세요{keys.length > 0 && !badKey && <>: <code>{keys.map((key) => `$env:${key} = "내 키"`).join("; ")}</code></>}. Codex처럼 따로 로그인해 쓰면 &apos;키가 필요 없어요&apos;를 고르세요. 여기서 고르고 적은 것은 서버로 보내지 않아요.</small></div>
+    {custom && <><div className="field"><label htmlFor="local-keys">다른 회사의 키 이름</label><input id="local-keys" className="mono" spellCheck={false} autoComplete="off" placeholder="MISTRAL_API_KEY" value={otherKeys} onChange={(e) => setOtherKeys(e.target.value)} aria-describedby="local-keys-note" />
+      <small id="local-keys-note">키 값이 아니라 환경 변수 이름만 적어요. 여러 개면 쉼표로 나눠요.</small></div>
+      <div className="field"><label htmlFor="local-hosts">모델 서버 주소</label><input id="local-hosts" className="mono" spellCheck={false} autoComplete="off" placeholder="api.mistral.ai" value={hosts} onChange={(e) => setHosts(e.target.value)} aria-describedby="local-hosts-note" />
+      <small id="local-hosts-note">러너는 위의 네 회사 말고는 막아요. 여기 적은 주소는 열어 줘요. 모델을 부르는 주소만 적어 주세요.</small></div></>}
     <div className="field"><label htmlFor="local-version">에이전트 버전</label><input id="local-version" className="mono" spellCheck={false} autoComplete="off" value={version} onChange={(e) => setVersion(e.target.value)} aria-describedby="local-version-note" />
       <small id="local-version-note">내가 알아볼 수 있는 이름이면 돼요.</small></div>
     <details className="mt-3"><summary>두 버전을 함께 연결해 비교하기</summary>
@@ -244,7 +262,7 @@ function OwnTools({ agentId, version }: { agentId: number; version: string }) {
   const steps: [string, string, string][] = [
     ["도구 읽기", "slotagent-runner tools servers.json --out eval.json", "servers.json은 평소 쓰는 mcpServers 설정과 같은 모양이에요. eval.json에서 조회만 하는 도구인데 write로 적힌 것은 read로 고쳐 주세요."],
     ["문제 만들기", 'slotagent-runner draft eval.json --purpose "에이전트가 하는 일" --count 10', "AI가 내 자료로 문제를 만들고, 정답은 도구 응답에서 다시 계산해요. OPENAI_API_KEY가 필요하고 비용은 내 계정에서 나가요. 맞는 문제만 approved를 true로 바꿔 주세요."],
-    ["풀고 비교하기", `slotagent-runner agent --url ${origin} --profile agent-${agentId} --agent-version ${version} --pass-env OPENAI_API_KEY --own-tasks eval.json --out result.json -- python my_agent.py "{mcp_url}"`, "-- 뒤에는 연결할 때 쓴 실행 명령을 적어 주세요. 뒤에 --vs와 다른 명령을 적고 --agent-version을 하나 더하면 두 버전을, --own-setups로 도구 구성을 비교해요."],
+    ["풀고 비교하기", `slotagent-runner agent --url ${origin} --profile agent-${agentId} --agent-version ${version} --pass-env <키 이름> --own-tasks eval.json --out result.json -- python my_agent.py "{mcp_url}"`, "<키 이름>은 에이전트가 쓰는 모델 회사의 키 이름(예: OPENAI_API_KEY)으로 바꿔 주세요. 키가 필요 없으면 --pass-env까지 지워요. -- 뒤에는 연결할 때 쓴 실행 명령을 적어 주세요. 뒤에 --vs와 다른 명령을 적고 --agent-version을 하나 더하면 두 버전을, --own-setups로 도구 구성을 비교해요."],
   ];
   return <section className="card" aria-labelledby="local-own">
     <h2 id="local-own">내 실제 도구로 시험하기</h2>
