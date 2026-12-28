@@ -158,6 +158,47 @@ def _runner_verification(question: str) -> bool:
     )
 
 
+CLI_RUNNER_TOPIC = "CLI Runner"
+CLI_RUNNER_HEADINGS = frozenset((
+    "저장소 없이 CLI Runner를 설치하려면 어떻게 하나요?",
+    "실행 프로그램을 CLI Runner에 어떻게 연결하나요?",
+    "CLI Runner로 버전 또는 도구 구성을 비교할 수 있나요?",
+    "CLI Runner에서 내 실제 도구로 시험하면 웹 리포트에 나오나요?",
+))
+_CLI_EXPLICIT = re.compile(r"\bcli\b|slotagent-runner|실행\s*프로그램(?:\s*방식)?", re.I)
+_RUNNER_MENTION = re.compile(r"runner|러너", re.I)
+_CLI_INSTALL = re.compile(r"설치|저장소|다운\s*로드|설치\s*명령")
+_CLI_PLAN = re.compile(r"무료|유료|free|plus|플러스|구독|요금제", re.I)
+_CLI_OWN = re.compile(r"실제\s*도구|own-tasks|로컬\s*결과|내\s*도구", re.I)
+_CLI_COMPARE = re.compile(r"버전|도구\s*구성|비교")
+_CLI_PREPARE = re.compile(r"준비|필요|json|yaml|명세|준비물", re.I)
+_CLI_CONNECTION = re.compile(r"연결|등록|실행|agent|터미널|확인|점검", re.I)
+
+
+def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None:
+    """Public CLI-specific workflow, never an arbitrary result or tool request."""
+    if re.search(r"slotagent-runner\s+(?:login|doctor|run)\b", question, re.I):
+        return None
+    if not (_CLI_EXPLICIT.search(question) or contextual or (
+            _RUNNER_MENTION.search(question) and (_CLI_INSTALL.search(question) or _CLI_PLAN.search(question)))):
+        return None
+    if _CLI_PLAN.search(question):
+        return "Runner를 사용하려면 무엇을 준비해야 하나요?"
+    if _CLI_OWN.search(question):
+        return "CLI Runner에서 내 실제 도구로 시험하면 웹 리포트에 나오나요?"
+    if _CLI_INSTALL.search(question):
+        return "저장소 없이 CLI Runner를 설치하려면 어떻게 하나요?"
+    if _CLI_PREPARE.search(question):
+        return "Runner를 사용하려면 무엇을 준비해야 하나요?"
+    if _CLI_COMPARE.search(question) and (not contextual or re.search(r"버전|도구\s*구성|cli|runner|러너", question, re.I)):
+        return "CLI Runner로 버전 또는 도구 구성을 비교할 수 있나요?"
+    if _CLI_CONNECTION.search(question):
+        return "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
+    if _CLI_EXPLICIT.search(question) and re.search(r"뭐|무엇|사용법|가이드|설명", question):
+        return "Runner란 무엇인가요?"
+    return None
+
+
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
     topic = public_flow_topic(question)
@@ -168,6 +209,18 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return ("어떤 시험 문제 세트를 고르면 되나요?", "연습 문항과 최종 평가 문항의 차이는 무엇인가요?")
     if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
         return (HEADING,)
+    cli = cli_runner_heading(question)
+    if cli:
+        return (cli,)
+    if re.search(r"slotagent-runner\s+login\b", question, re.I):
+        return ("Runner 연결은 어떤 순서로 하나요?", "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?")
+    if re.search(r"slotagent-runner\s+doctor\b", question, re.I):
+        return ("doctor 는 무엇을 확인하나요?",)
+    if re.search(r"slotagent-runner\s+run\b", question, re.I):
+        return ("run 은 몇 번 실행해야 하나요?",)
+    if (re.search(r"github|깃허브", question, re.I) and re.search(r"파일|명세", question)
+            and re.search(r"가져|사용|가능|등록", question) and not troubleshooting_heading(question)):
+        return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
     if question.startswith("Runner와 파일 명세 비교:"):
         return ("파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",)
     if question.startswith("정식 리포트 항목:"):
@@ -368,6 +421,11 @@ class GuideIndex:
             return (*overview[:1], *steps[:1])
         # Exact section titles still rank their own section first. For ambiguous
         # connection-specific questions, include the authoritative sections only.
+        cli = cli_runner_heading(question)
+        if cli:
+            matches = tuple(GuideHit(section, 0.0) for section in self.sections if section.heading == cli)
+            if matches:
+                return matches
         if not any(section.heading == question.strip() for section in self.sections):
             headings = _focused_headings(question)
             if headings:
@@ -383,6 +441,8 @@ class GuideIndex:
         scores = self._index.get_scores(words)
         ranked = []
         for section, own, score in zip(self.sections, self._words, scores, strict=True):
+            if section.heading in CLI_RUNNER_HEADINGS and not (_CLI_EXPLICIT.search(question) or _RUNNER_MENTION.search(question)):
+                continue
             shared = own.intersection(words)
             coverage = sum(weights[word] for word in shared) / total_weight
             # Several bigrams from a single word are not independent evidence.
@@ -431,6 +491,16 @@ def retrieve(query: dict) -> dict:
                       for hit in hits],
         "found": True,
     }
+    cli = cli_runner_heading(query.get("text", ""))
+    if cli and len(hits) == 1 and hits[0].section.heading == cli:
+        answer = hits[0].section.text
+        # These details are enforced by eng_limits.check_register/check_runner_link
+        # and displayed verbatim in local-agent.tsx, respectively.
+        if cli == "Runner를 사용하려면 무엇을 준비해야 하나요?" and _CLI_PLAN.search(query.get("text", "")):
+            answer = "무료 계정은 Runner 등록·연결 및 설치 명령 발급을 사용할 수 없습니다. " + answer
+        if cli == "실행 프로그램을 CLI Runner에 어떻게 연결하나요?":
+            answer += " 연결 화면에 **내 PC와 연결됐어요**가 표시되면 연습 문항을 시작할 수 있습니다. 실행 프로그램형은 login이나 doctor 명령을 별도로 실행할 필요가 없습니다."
+        return {**data, "authoritative_guide": True, "answer": answer}
     if verdict_definition_question(query.get("text", "")):
         section = next((hit.section for hit in hits if hit.section.heading == VERDICT_HEADING), None)
         if section:
@@ -450,9 +520,9 @@ def retrieve(query: dict) -> dict:
             if hit.section.heading != "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?":
                 continue
             pair = [re.sub(r"^\d+\. ", "", line) for line in hit.section.text.splitlines()
-                    if re.match(r"^\d+\. (?:파일 명세|Runner):", line)]
-            if len(pair) == 2 and any(line.startswith("Runner:") for line in pair):
-                return {**data, "answer": "\n".join(pair), "generation_status": "extractive_comparison",
+                    if re.match(r"^\d+\. (?:파일 명세|Runner(?:\(Plus\))?):", line)]
+            if len(pair) == 2 and any(line.startswith(("Runner:", "Runner(Plus):")) for line in pair):
+                return {**data, "answer": "\n".join(line.replace("Runner(Plus):", "Runner: (Plus 전용)", 1) for line in pair), "generation_status": "extractive_comparison",
                         "authoritative_guide": True}
     text = query.get("text", "")
     headings = {hit.section.heading for hit in hits}

@@ -20,7 +20,13 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
-from slotagent.chatbot.guide import public_flow_topic, troubleshooting_heading, verdict_definition_question
+from slotagent.chatbot.guide import (
+    CLI_RUNNER_TOPIC,
+    cli_runner_heading,
+    public_flow_topic,
+    troubleshooting_heading,
+    verdict_definition_question,
+)
 from slotagent.chatbot.guide_hybrid import mode as guide_search_mode
 from slotagent.chatbot.guide_hybrid import procedure_heading, routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
@@ -84,7 +90,7 @@ _RUNNER_SEQUENCE = "Runner 연결 순서"
 _RUNNER_DOCTOR = "Runner doctor 점검"
 _CONNECTION_OVERVIEW = re.compile(r"(?:에이전트\s*)?연결\s*(?:방법|방식|종류)|(?:세\s*가지|3\s*가지)\s*(?:연결|방식)")
 _DOCTOR_FOLLOWUP = re.compile(r"오류|실패|다음\s*단계|넘어가|통과")
-_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, _POLICY_TOPIC)
+_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, _POLICY_TOPIC, CLI_RUNNER_TOPIC)
 _RUNNER_SEQUENCE_WORD = re.compile(r"순서|단계|절차")
 _RUNNER_STEP = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|네|다섯)\s*번째)")
 _GUIDE_REFERENCE = re.compile(r"그럼|그러면|그\s*(?:방식|방법|걸|거|건|중)|이\s*(?:방식|방법)|아까|방금|^(?:어떻게|무엇을|뭘)")
@@ -226,6 +232,8 @@ def _unique(values) -> list[str]:
 
 
 def _guide_topic(text: str) -> str | None:
+    if text.startswith(f"{CLI_RUNNER_TOPIC}:") or cli_runner_heading(text):
+        return CLI_RUNNER_TOPIC
     if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text) or external_plan_question(text) or _PLAN_COMPARE.search(text):
         return _POLICY_TOPIC
     flow = public_flow_topic(text)
@@ -769,6 +777,16 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
 
+        # CLI operation/policy questions have their own public context. Named
+        # experiments, scoped result reads, and explicit draft actions still win.
+        if (readers.guide is not None and mentioned_experiment(text) is None
+                and not _SCOPED.search(text) and not _COMPOUND.search(text)
+                and not _DRAFT_FINAL.search(text) and not latest_result_request(text)
+                and not is_access_policy_question(text) and not plan_comparison_question(text)
+                and "out_of_scope" not in found["intents"]):
+            cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
+            if cli:
+                return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
         if verdict_definition_question(text):
             return selected("guide")
         if (readers.guide is not None and troubleshooting_heading(text)
@@ -1011,7 +1029,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                     recent[-1].pop("guide_topic", None)
                     scope["recent_turns"] = recent
             topic = scope.get("guide_topic")
-            if data.get("found") and topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR):
+            if data.get("found") and topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, CLI_RUNNER_TOPIC):
                 updates["last_connection"] = "Runner" if topic in (_RUNNER_SEQUENCE, _RUNNER_DOCTOR) else topic
             updates["scope"] = scope
         return updates
