@@ -563,6 +563,70 @@ test("numbered guidance and unsaved draft conditions stay readable in the chat",
 });
 
 
+test("history loading skeleton, cached refresh, retry and empty state", async ({ page }, testInfo) => {
+  await mockApi(page, () => 10, []);
+  const gates: Array<() => void> = [];
+  const item = { conversation_id: thread, title: "기존 대화 목록", last_message_at: "2026-12-28T00:00:00Z", message_count: 2, cursor: 1 };
+  await page.route("**/api/chat/history?*", async route => {
+    const request = gates.length;
+    await new Promise<void>(resolve => gates.push(resolve));
+    if (request === 1 || request === 4) return route.fulfill({ status: 503, json: { message: "테스트 오류" } });
+    return route.fulfill({ json: { conversations: request >= 3 ? [] : [{ ...item, title: request === 2 ? "갱신된 대화 목록" : item.title }], next_before: null } });
+  });
+  await page.goto("/pricing");
+  await page.locator(".global-slotbot-fab").click();
+  const widget = page.locator("#global-slotbot");
+  const toggle = widget.getByRole("button", { name: "대화 목록", exact: true });
+  const skeleton = widget.locator(".slotbot-history-skeleton-row");
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(1);
+  await expect(skeleton).toHaveCount(7);
+  await expect(widget.getByRole("status")).toContainText("대화 목록을 불러오는 중");
+  await expect(widget.locator(".slotbot-history-loading")).toBeInViewport({ ratio: 1 });
+  await expect(widget.getByText("저장된 대화가 없어요.")).toHaveCount(0);
+  if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-loading-${testInfo.project.name}.png`, animations: "disabled"});
+  gates[0]();
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  await expect(skeleton).toHaveCount(0);
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(2);
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  await expect(skeleton).toHaveCount(0);
+  await expect(widget.getByRole("status")).toContainText("업데이트하는 중");
+  await expect(widget.getByRole("button", {name: `${item.title} 대화 관리`})).toBeDisabled();
+  gates[1]();
+  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했어요.");
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  await widget.getByRole("button", {name: "다시 시도", exact: true}).click();
+  await expect.poll(() => gates.length).toBe(3);
+  await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
+  gates[2]();
+  await expect(widget.locator(".slotbot-history-name")).toHaveText("갱신된 대화 목록");
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(4);
+  gates[3]();
+  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await expect(widget.locator(".slotbot-history-item")).toHaveCount(0);
+  if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-empty-${testInfo.project.name}.png`});
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(() => gates.length).toBe(5);
+  await expect(skeleton).toHaveCount(7);
+  gates[4]();
+  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했어요.");
+  await expect(skeleton).toHaveCount(0);
+  if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-error-${testInfo.project.name}.png`});
+  await widget.getByRole("button", {name: "다시 시도", exact: true}).click();
+  await expect.poll(() => gates.length).toBe(6);
+  await expect(skeleton).toHaveCount(7);
+  gates[5]();
+  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await widget.getByRole("button", {name: "새 대화", exact: true}).click();
+  await expect(widget.getByRole("group", {name: "추천 질문"})).toBeVisible();
+});
+
 test("history menu renames, cancels deletion, and removes active thread", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
