@@ -50,7 +50,7 @@ const STOP_REASON: Record<string, string> = {
   user: "직접 멈춘 비교예요.",
   job_failed: "작업이 여러 번 실패해서 멈췄어요.",
 };
-const JOB_KIND: Record<string, string> = { run_trial: "풀이", runner_trial: "러너 풀이", grade: "채점", analyze: "분석", report: "리포트" };
+const JOB_KIND: Record<string, string> = { run_trial: "풀이", runner_trial: "러너 풀이", gateway_trial: "내 PC 풀이", grade: "채점", analyze: "분석", report: "리포트" };
 
 function minutes(m: number) {
   if (m < 1) return "1분 미만";

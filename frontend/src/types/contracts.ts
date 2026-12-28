@@ -368,6 +368,418 @@ export type TrialExplainResponse = TrialExplainFull | TrialExplainPublic;
  * ① GET /api/experiments/{experiment_id}/trials/compare?passed_trial_id=&failed_trial_id=&analysis_id=<선택>. 같은 실험·같은 문항의 성공 풀이와 실패 풀이가 갈린 조건과 항목별 점수. 진단용이고 원인 확정이 아님. ③ 통계·추천에 쓰지 않음. 두 풀이를 모두 채점한 실행 하나(grading_run_id)만 씀. view 는 서버가 정함: full = 로그인 없는 서버(호출 인자 포함), public = 로그인 서버(조건 종류별 개수만). held·공개 제한 문항, 문항이 다른 풀이, 함께 채점되지 않은 풀이, 성공·실패가 아닌 짝은 invalid_spec(422), 이 실험에 없는 풀이는 not_found(404)
  */
 export type TrialCompareResponse = TrialCompareFull | TrialComparePublic;
+/**
+ * 모르면 빈 목록
+ *
+ * @maxItems 10
+ */
+export type Models =
+  | []
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ]
+  | [
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      },
+      {
+        /**
+         * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+         */
+        provider: "anthropic" | "openai" | "google" | "deepseek";
+        name: string;
+      }
+    ];
 
 /**
  * 화면·chatbot ↔ 백엔드. 등록·초안 쪽 API는 ④, 평가팩 목록은 ②, 실행·상태는 ①, 결과·리포트는 ③·공동. 오류는 모두 error 모양
@@ -402,6 +814,17 @@ export interface ApiContracts {
   trial_explain_public?: TrialExplainPublic;
   trial_explain_suspects?: TrialExplainSuspects;
   trial_explain_full?: TrialExplainFull;
+  register_cli_agent_request?: RegisterCliAgentRequest;
+  register_cli_agent_response?: RegisterCliAgentResponse;
+  cli_agent_request?: CliAgentRequest;
+  cli_agent_response?: CliAgentResponse;
+  cli_start_request?: CliStartRequest;
+  cli_start_response?: CliStartResponse;
+  cli_heartbeat_request?: CliHeartbeatRequest;
+  cli_heartbeat_response?: CliHeartbeatResponse;
+  cli_finish_request?: CliFinishRequest;
+  cli_finish_response?: CliFinishResponse;
+  cli_error?: CliError;
 }
 /**
  * DB 거절도 이 모양으로 바꿔 돌려줌. code 는 DB 가 붙인 HINT(0003) 또는 제약 이름으로 고름 — 문구로 고르지 않음 (api/eng_errors.py). message 는 사용자에게 그대로 보여도 되는 문구
@@ -5629,13 +6052,7 @@ export interface WholeAgent {
    * DB 내부 번호 (bigint)
    */
   agent_version_id?: number;
-  agent?: {
-    name: string;
-    /**
-     * 고정한 정확한 버전. latest 는 안 받음
-     */
-    version: string;
-  };
+  agent?: Agent;
   /**
    * 에이전트 컨테이너 이미지. null = 컨테이너 없이 실행(network 는 open 만)
    */
@@ -7046,6 +7463,13 @@ export interface WholeAgent {
           basis: string;
         }
       ];
+}
+export interface Agent {
+  name: string;
+  /**
+   * 고정한 정확한 버전. latest 는 안 받음
+   */
+  version: string;
 }
 /**
  * ② GET /api/packs?domain=it_ops — 잠긴 평가팩 버전 목록 (실험에 쓸 수 있는 것만)
@@ -8893,4 +9317,161 @@ export interface TrialComparePublic {
      */
     rules_passed: boolean;
   };
+}
+/**
+ * ① 12/28 POST /api/agents/cli. 이름만 등록. 에이전트 버전은 러너가 cli_agent_request 를 보낼 때 생김
+ */
+export interface RegisterCliAgentRequest {
+  name: string;
+  purpose?: string;
+}
+/**
+ * connection_code 는 한 번만 쓰는 연결 코드. 만료되면 POST /api/agents/{id}/runner/link-code 로 다시 받음
+ */
+export interface RegisterCliAgentResponse {
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  agent_id: number;
+  connection_code: string;
+  expires_at: string;
+}
+/**
+ * ① 12/28 POST /runner/v1/cli/agent (러너 토큰). 고객 PC 에서 돌릴 에이전트 알리기. 실행 명령과 환경 변수 이름은 보내지 않고 setup_hash 만 보냄
+ */
+export interface CliAgentRequest {
+  /**
+   * 요청 모양의 버전. 서버와 다르면 409 protocol_mismatch 라 값은 여기서 안 막음
+   */
+  protocol: number;
+  agent: Agent;
+  /**
+   * common.hashing.canonical_hash() 결과
+   */
+  setup_hash: string;
+  models: Models;
+}
+/**
+ * 가장 최근 버전과 내용이 같으면 그 버전을 그대로 돌려줌
+ */
+export interface CliAgentResponse {
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  agent_version_id: number;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  slot_id: number;
+  version_no: number;
+}
+/**
+ * ① 12/28 POST /runner/v1/cli/start. 다음 풀이 받기. 줄 것이 없으면 204
+ */
+export interface CliStartRequest {
+  /**
+   * 요청 모양의 버전. 서버와 다르면 409 protocol_mismatch 라 값은 여기서 안 막음
+   */
+  protocol: number;
+  /**
+   * common.hashing.canonical_hash() 결과
+   */
+  setup_hash: string;
+}
+/**
+ * mcp_token 은 이 풀이에만 쓰고 저장하지 않음
+ */
+export interface CliStartResponse {
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  trial_id: number;
+  attempt: number;
+  prompt: string;
+  mcp_url: string;
+  mcp_token: string;
+  timeout_sec: number;
+  heartbeat_sec: number;
+}
+/**
+ * ① 12/28 POST /runner/v1/cli/heartbeat. 60초 동안 안 오면 관문이 풀이를 닫음. 404 면 이미 끝난 풀이
+ */
+export interface CliHeartbeatRequest {
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  trial_id: number;
+  attempt: number;
+}
+/**
+ * 남은 시간(초)
+ */
+export interface CliHeartbeatResponse {
+  remaining_sec: number;
+}
+/**
+ * ① 12/28 POST /runner/v1/cli/finish. 같은 요청을 다시 보내면 같은 응답
+ */
+export interface CliFinishRequest {
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  trial_id: number;
+  attempt: number;
+  exit_code: number | null;
+  /**
+   * null = 정상 종료
+   */
+  reason: null | "agent_crash" | "timeout_wall_clock";
+  /**
+   * 에이전트가 알려 준 토큰 수. 모르면 null. 비용은 계산하지 않음
+   */
+  usage: null | {
+    in_tokens: number;
+    out_tokens: number;
+  };
+}
+/**
+ * 정답 여부는 알려 주지 않음
+ */
+export interface CliFinishResponse {
+  submitted: boolean;
+  /**
+   * outcome_reason 으로 정함 (3차 6): prereg.outcome_rules.env_error_reasons 에 있으면 env_error, timeout_ 으로 시작하면 timeout, 나머지는 agent_error. 스키마는 prereg 를 모르므로 앞말로 정해지는 두 가지만 확인
+   */
+  run_outcome: "completed" | "agent_error" | "timeout" | "env_error";
+  outcome_reason:
+    | (
+        | "env_mcp_server_down"
+        | "env_practice_repo_unreachable"
+        | "env_practice_db_unreachable"
+        | "env_llm_api_5xx"
+        | "env_worker_lost"
+        | "env_write_proxy_error"
+        | "llm_api_429"
+        | "agent_max_steps"
+        | "agent_invalid_tool_call"
+        | "agent_llm_refused"
+        | "agent_output_truncated"
+        | "agent_crash"
+        | "timeout_wall_clock"
+      )
+    | null;
+}
+/**
+ * ① 12/28 /runner/v1/cli/* 오류. 화면용 error 와 다르게 분류명만
+ */
+export interface CliError {
+  code:
+    | "unauthorized"
+    | "not_found"
+    | "method_not_allowed"
+    | "body_too_large"
+    | "invalid_request"
+    | "protocol_mismatch"
+    | "setup_changed"
+    | "too_many_trials"
+    | "gateway_draining"
+    | "trial_not_found"
+    | "internal";
 }

@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Cable, Info, PencilLine, Check, CheckCircle2, FileUp, Github, Laptop, Minus, PlayCircle, Plug, Plus } from "lucide-react";
+import { ArrowLeft, Cable, Info, PencilLine, Check, CheckCircle2, FileUp, Github, Laptop, Minus, Terminal, PlayCircle, Plug, Plus } from "lucide-react";
 import Link from "next/link";
 import { compareHref } from "../compare-href";
 import { Button } from "@/components/ui/button";
 import { sampleAgent, type DemoAgent, type ToolAccess } from "@/features/slotagent/mocks/demo";
 
 import type { RegisterAgentRequest, RegisterAgentResponse } from "@/types/contracts";
-import { importGithubSpec, registerAgent } from "../api";
+import { importGithubSpec, isLocalAgentOpen, registerAgent } from "../api";
+import { LocalAgent } from "./local-agent";
 import { modelProviders, parseGithubFileUrl, readAgentSpec } from "../spec-upload";
 import { AgentSettings, ToolSafety } from "./agent-settings";
 import { SpecGraph } from "./spec-graph";
 import { SpecGuideDialog } from "./spec-guide-dialog";
 import { ReviewPrompt, ReviewTools } from "./review-tools";
 
-export type RegistrationMethod = "api" | "file" | "runner";
+export type RegistrationMethod = "api" | "file" | "runner" | "local";
 type Method = RegistrationMethod;
 const methods = {
   // title 은 방식 고르기 칸의 제목(사용자 상황), label 은 단계 머리·요약에 쓰는 짧은 방식 이름이다.
@@ -23,6 +24,7 @@ const methods = {
   file: { title: "모델·지시·도구를 알아요", label: "설정 파일로 등록", description: "파일에 적은 모델·지시·도구로 SlotAgent 서버가 에이전트를 만들어, 연습 도구(MCP 연습 서버)로 시험해요. 직접 만든 도구는 실행하지 않아요.", need: "SlotAgent 형식 설정 파일(.json · .yaml)", gets: [["MCP 도구 바꿔 비교", true], ["바꿀지 판단", true], ["직접 만든 도구 비교", false]], icon: FileUp, soon: false },
   api: { title: "API 주소만 있어요", label: "API 주소로 등록", description: "서버에 정해 둔 API로 응답·시간·오류를 진단하거나, 내 주소를 적어 둬요.", need: "API 주소", gets: [["도구 바꿔 비교", false], ["바꿀지 판단", false], ["응답 참고 진단", null]], icon: Plug, soon: false },
   runner: { title: "회사 안에서만 돌아가요", label: "내 PC에서 실행해 연결", description: "같은 설정 파일로, 내 PC나 CI의 실행 도우미(Runner)가 내 실제 도구 서버와 API 키를 써서 시험해요. 직접 만든 도구·사내 도구까지 실제로 불러요.", need: "설정 파일 + 실행 도우미(Runner)", gets: [["직접 만든 도구까지 비교", true], ["바꿀지 판단", true], ["API 키는 내 PC에만", null]], icon: Laptop, soon: false },
+  local: { title: "내 에이전트를 그대로 써 볼래요", label: "내 에이전트를 그대로 실행", description: "이름만 등록하고, 내 PC의 터미널에서 명령 한 줄로 연결해요. SlotAgent는 문항과 연습 도구, 채점만 맡아요.", need: "터미널에서 실행하는 에이전트", gets: [["설정 파일 없이 바로", true], ["도구 바꿔 비교", false], ["연습 문항 참고 결과", null]], icon: Terminal, soon: false },
 };
 // 뒤로 가기로 등록 화면을 벗어났다 돌아와도 입력이 남도록 탭 안에만 보관한다.
 const DRAFT = "slotagent-reg-draft-v1";
@@ -30,9 +32,10 @@ type Draft = { name: string; job: string; model: string; prompt: string; provide
 function readDraft(): Partial<Draft> { try { return JSON.parse(sessionStorage.getItem(DRAFT) || "{}") ?? {}; } catch { return {}; } }
 function clearDraft() { try { sessionStorage.removeItem(DRAFT); } catch { /* 저장소를 못 쓰면 지울 것도 없다 */ } }
 
-export function Registration({ method, step, runnerLocked, onPlace, onRegistered, onSave: save, onCancel }: {
-  method: Method | null; step: number; /** Free 요금제라 러너 방식을 고를 수 없음 */ runnerLocked: boolean; onPlace: (method: Method | null, step: number, replace?: boolean) => void; onRegistered?: (agent: DemoAgent) => void;
+export function Registration({ method, step, runnerLocked, signedIn, onPlace, onRegistered, onSave: save, onCancel, localAgentId, onLocalAgent }: {
+  method: Method | null; step: number; /** Free 요금제라 러너 방식을 고를 수 없음 */ runnerLocked: boolean; signedIn: boolean; onPlace: (method: Method | null, step: number, replace?: boolean) => void; onRegistered?: (agent: DemoAgent) => void;
   onSave: (agent: DemoAgent) => void; onCancel: () => void;
+  /** 이름만 등록한 에이전트(local)의 서버 번호. 주소에 남겨 이어서 연다 */ localAgentId?: number | null; onLocalAgent?: (id: number) => void;
 }) {
   const setMethod = (next: Method | null) => onPlace(next, 0);
   const setStep = (next: number) => onPlace(method, next);
@@ -80,7 +83,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
   }, [receipt, name, job, model, prompt, provider, temperature, access, writeMode, confirmed, dryRun, url, tools, file, uploaded, discovery]);
   // 주소로 바로 뒤 단계에 왔는데 앞 단계 입력이 없으면 첫 단계로 돌린다.
   useEffect(() => {
-    if (!method || step === 0) return;
+    if (!method || method === "local" || step === 0) return; // local 은 서버 상태로 단계를 정한다
     if (method === "api") { onPlace(method, 0, true); return; } // API 주소 등록은 한 화면뿐이다
     const ready = uploaded && name.trim() && prompt.trim();
     if (!ready) onPlace(method, 0, true);
@@ -88,7 +91,9 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
   }, [method, step]);
   // Free 요금제가 러너 등록 주소로 바로 들어오면 방식 고르기로 돌린다. 서버도 등록·연결·시작을 막는다.
   const usesFile = method === "file" || method === "runner"; // 둘 다 설정 파일을 서버에 등록한다
-  const blocked = runnerLocked && method === "runner";
+  const blocked = runnerLocked && (method === "runner" || method === "local");
+  const [localOpen, setLocalOpen] = useState(false); // 서버가 열어 둔 곳에서만 네 번째 칸을 보인다
+  useEffect(() => { if (signedIn) isLocalAgentOpen().then(setLocalOpen).catch(() => undefined); }, [signedIn]);
   useEffect(() => {
     if (blocked) onPlace(null, 0, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,7 +212,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
       } finally {
         setLoading(false);
       }
-    } else if (method) {
+    } else if (method && method !== "local") {
       onSave({ id: crypto.randomUUID(), name: name.trim(), job: job.trim(), model: model.trim() || "미지정", method, tools, discovery, prompt: prompt.trim(), provider, temperature, toolAccess: access, writeMode, ...(method === "api" ? { connectionUrl: url.trim(), dryRun } : {}) });
     }
   }
@@ -246,9 +251,11 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
       <details className="receipt-tech"><summary>기술 정보</summary>에이전트 #{receipt.agent_id} · 버전 #{receipt.agent_version_id} · 문의할 때 알려 주세요</details></div>
   </section>;
 
-  if (!method || blocked) return <><Button variant="ghost" size="sm" className="reg-back" onClick={leave}><ArrowLeft size={16} /> 돌아가기</Button><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">지금 가진 것에 맞는 칸을 골라 주세요. 쓰고 있는 에이전트 설정은 바뀌지 않아요. <b>지금은 IT 운영 업무만 정식으로 비교해요.</b> 도구가 달라도 등록할 수 있고, 비교할 때 연습 도구로 바꿀 수 있어요.</p></div><div className="method-tiles">{(Object.entries(methods) as [Method, (typeof methods)[Method]][]).map(([id, item]) => {
+  if (method === "local" && !blocked) return <LocalAgent agentId={localAgentId ?? null} onAgent={(id) => onLocalAgent?.(id)} onCancel={onCancel} onList={onCancel} onFile={() => setMethod("file")} />;
+
+  if (!method || blocked) return <><Button variant="ghost" size="sm" className="reg-back" onClick={leave}><ArrowLeft size={16} /> 돌아가기</Button><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">지금 가진 것에 맞는 칸을 골라 주세요. 쓰고 있는 에이전트 설정은 바뀌지 않아요. <b>지금은 IT 운영 업무만 정식으로 비교해요.</b> 도구가 달라도 등록할 수 있고, 비교할 때 연습 도구로 바꿀 수 있어요.</p></div><div className="method-tiles">{(Object.entries(methods) as [Method, (typeof methods)[Method]][]).filter(([id]) => id !== "local" || localOpen).map(([id, item]) => {
     const gets = <span className="method-gets">{item.gets.map(([text, ok]) => <span key={text as string} className={`method-get${ok ? " ok" : ""}`}>{ok === true ? <Check size={13} aria-hidden="true" /> : ok === false ? <Minus size={13} aria-hidden="true" /> : null}{ok === false && <span className="sr-only">안 됨: </span>}{text}</span>)}</span>;
-    const inner = <><span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3>{item.title}{id === "runner" && runnerLocked ? <span className="pill soon">Plus</span> : item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p><p className="method-need">{id === "runner" && runnerLocked ? <><b>Plus 요금제에서 쓸 수 있어요.</b> 요금제 보기</> : <>필요한 것 · {item.need}</>}</p>
+    const inner = <><span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3>{item.title}{(id === "runner" || id === "local") && runnerLocked ? <span className="pill soon">Plus</span> : item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p><p className="method-need">{(id === "runner" || id === "local") && runnerLocked ? <><b>Plus 요금제에서 쓸 수 있어요.</b> 요금제 보기</> : <>필요한 것 · {item.need}</>}</p>
       {gets}</>;
     // API 칸은 칸 안에서 할 일을 고른다. 칩(얻는 것)은 다른 칸처럼 맨 아래에 둬 세 칸의 줄을 맞춘다.
     if (id === "api") return <section className="select-card method-tile api-tile" key={id} aria-labelledby="api-tile-title">
@@ -260,7 +267,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
         <Button size="sm" variant="outline" asChild><Link href="/api-diagnostics/compare" aria-label="외부 API 비교 진단 시작하기">비교 진단</Link></Button>
       </div>
       {gets}</section>;
-    return id === "runner" && runnerLocked ? <Link className="select-card method-tile soon" key={id} href="/pricing">{inner}</Link>
+    return (id === "runner" || id === "local") && runnerLocked ? <Link className="select-card method-tile soon" key={id} href="/pricing">{inner}</Link>
       : <button className={`select-card method-tile${item.soon ? " soon" : ""}`} key={id} onClick={() => chooseMethod(id)}>{inner}</button>; })}</div>
     <div className="try-example"><PlayCircle size={24} aria-hidden="true" /><div><h3>아직 준비가 안 됐다면</h3><p>GitHub 도우미 예시로 비교 과정을 처음부터 끝까지 먼저 해 봐요. 아무것도 연결하지 않아요.</p></div><Button className="ml-auto" onClick={() => onSave({ ...sampleAgent })}>예시로 체험하기</Button></div><MethodCompare /><p className="method-other small muted">설정 파일은 SlotAgent 형식으로 따로 만들어야 해요. <button type="button" className="link-button underline" onClick={() => setGuide(true)}>형식 안내 보기</button>에서 JSON·YAML 예시를 보고 서로 바꿀 수 있어요. 전체 예시: <a className="underline" href="/examples/agent-spec.json" download>JSON</a> · <a className="underline" href="/examples/agent-spec.yaml" download>YAML</a></p>{leaveConfirm}<SpecGuideDialog open={guide} kind="file" onClose={() => setGuide(false)} /></>;
 

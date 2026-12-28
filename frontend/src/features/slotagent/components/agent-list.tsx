@@ -89,13 +89,13 @@ export function AgentList({ subscribed }: { subscribed: boolean }) {
         {agents?.map((agent) => (
           <li key={agent.agent_id} className="row my-2">
             <span>{agent.name} <span className="small muted">#{agent.agent_id}{agent.archived && " · 보관됨"}</span></span>
-            {subscribed && agent.runner && !agent.archived && (
+            {subscribed && agent.runner && !agent.cli && !agent.archived && (
               <Button size="sm" variant="outline" className="ml-auto" disabled={busy} onClick={() => linkCode(agent)}
                 aria-label={`${agent.name} #${agent.agent_id} 러너 연결 코드 받기`}>
                 연결 코드 받기
               </Button>
             )}
-            {!(subscribed && agent.runner && !agent.archived) && <span className="ml-auto" />}
+            {!(subscribed && agent.runner && !agent.cli && !agent.archived) && <span className="ml-auto" />}
             {agent.archived && <Button size="sm" variant="outline" disabled={busy}
               onClick={() => change(agent)}
               aria-label={`${agent.name} #${agent.agent_id} 되돌리기`}>

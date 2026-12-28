@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   redirects: async () => loginSite ? [{ source: "/:path*", has: [{ type: "host", value: "127.0.0.1" }], destination: `${loginSite}/:path*`, permanent: false }] : [],
   rewrites: async () => [
     { source: "/api/:path*", destination: `${api}/api/:path*` },
+    // 내 PC 에서 도는 에이전트의 풀이는 원격 관문이 받는다. 로컬에서 관문을 띄웠을 때만 (배포에서는 Caddy 가 나눔)
+    ...(process.env.SLOTAGENT_GATEWAY ? [{ source: "/runner/v1/cli/:path(start|heartbeat|finish)", destination: `${process.env.SLOTAGENT_GATEWAY}/runner/v1/cli/:path` }] : []),
     { source: "/runner/v1/:path*", destination: `${api}/runner/v1/:path*` },
   ],
 };

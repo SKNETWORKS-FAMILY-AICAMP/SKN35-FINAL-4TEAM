@@ -1639,3 +1639,22 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
   .run-percent p { margin: 0; }
   .run-kpis { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* 이름만 등록하고 내 PC 에서 그대로 돌리는 에이전트 (local-agent.tsx) */
+.reg-main > .card + .card { margin-top: 16px; }
+.local-connect .mono, .local-cmd code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.local-connect small code { overflow-wrap: anywhere; }
+.local-sec { margin-top: 32px; }
+.local-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.local-check input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--brand); }
+.local-cmd { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.local-cmd code { flex: 1; min-width: 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.local-status { display: grid; gap: 8px; justify-items: start; }
+.local-status .run-live-dot { display: inline-block; margin-right: 6px; vertical-align: middle; color: var(--brand); }
+.local-facts { display: grid; gap: 6px; margin: 12px 0; padding-left: 20px; list-style: disc; }
+.local-run { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.local-score { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 12px 0; }
+.local-score dt { color: var(--muted); font-size: 13px; }
+.local-score dd { margin: 0; font-size: 26px; font-weight: 700; }
+@media (min-width: 1000px) { .method-tiles:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .local-cmd { flex-direction: column; } }

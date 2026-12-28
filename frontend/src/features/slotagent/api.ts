@@ -1,7 +1,7 @@
 // ① 실제 API 호출. 주소는 next.config 의 /api 프록시가 FastAPI(기본 127.0.0.1:8000)로 넘깁니다.
 import type {
   ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
-  RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, ResumeJobResponse, RunResponse, StatusResponse,
+  RegisterAgentRequest, RegisterAgentResponse, RegisterCliAgentRequest, RegisterCliAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, ResumeJobResponse, RunResponse, StatusResponse,
   TrialExplainResponse, GithubSpecRequest, GithubSpecResponse,
 } from "@/types/contracts";
 
@@ -37,6 +37,8 @@ export type RunQuote = { trials: number; estimated_krw: [number, number] | null;
 export const getRunQuote = (id: number) => call<RunQuote>(`${base(id)}/run-quote`, "GET", undefined, "no-store");
 export const runExperiment = (id: number, quoteId: string, budget: number) =>
   call<RunResponse>(`${base(id)}/run-approved`, "POST", { quote_id: quoteId, budget_krw: budget, confirmed: true });
+// 우리 쪽에서 나가는 비용이 없을 때만 (내 PC 에서 도는 에이전트를 규칙으로만 채점)
+export const runWithoutCost = (id: number) => call<RunResponse>(`${base(id)}/run`, "POST");
 export const continueGrading = (id: number, requestId: string, addKrw: number) =>
   call<StatusResponse>(`${base(id)}/grading/continue`, "POST", { request_id: requestId, add_krw: addKrw, confirmed: true });
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
@@ -69,9 +71,23 @@ export const resumeJob = (id: number, jobId: number) => call<ResumeJobResponse>(
 export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecResponse>("/api/agent-spec/github", "POST", req);
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
-export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean;
+export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean; cli?: boolean; // cli = 이름만 등록하고 내 PC 에서 그대로 돌리는 에이전트
   agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
+// 이름만 등록해 내 PC 에서 돌리는 에이전트. 서버가 열어 둔 곳에서만 쓴다
+export const isLocalAgentOpen = () => call<{ cli_open?: boolean }>("/api/agents").then((data) => data.cli_open === true);
+export const registerLocalAgent = (req: RegisterCliAgentRequest) => call<RegisterCliAgentResponse>("/api/agents/cli", "POST", req);
+export type LocalAgentState = { agent_id: number; name: string; waiting: boolean; linked: boolean;
+  version: { agent_version_id: number; version_no: number; slot_id: number; candidate_id: number; pack_version_id: number;
+    agent: { name: string; version: string }; models: string[] } | null;
+  versions: { agent_version_id: number; version_no: number; agent: { name: string; version: string }; models: string[] }[];
+  tool_slots: { slot_id: number; candidate_id: number; name: string; tools: number }[]; // 최신 버전에서 도구를 바꿔 볼 수 있는 자리
+  compare: { experiment_id: number; status: string } | null; // 가장 최근에 시작한 비교
+  run: { experiment_id: number; status: string; total: number; ended: number; running: number; passed: number; held: number; failed: number } | null };
+export const getLocalAgent = (id: number) => call<LocalAgentState>(`/api/agents/cli/${id}`, "GET", undefined, "no-store");
+// 기준 버전에 다른 버전을 비교 후보로 넣는다. 이미 있으면 그대로 돌려준다
+export const addVersionCandidate = (agent: number, version: number, other: number) =>
+  call<{ slot_id: number; baseline_candidate_id: number; candidate_id: number }>(`/api/agents/cli/${agent}/versions/${version}/against/${other}`, "POST");
 // 목록에서 없애는 삭제(①, 12/27). 되돌릴 수 없고, 지난 비교·결과는 남는다. 진행 중인 비교가 있으면 422 로 거절. 성공은 본문 없는 204
 export const deleteAgent = (id: number) => call<null>(`/api/agents/${id}`, "DELETE");
 export const setAgentArchived = (id: number, archived: boolean) =>
