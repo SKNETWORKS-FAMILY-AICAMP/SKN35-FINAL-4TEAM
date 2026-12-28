@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, ChevronDown, Download } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ChevronDown, Download } from "lucide-react";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { failureLabels, formatElapsed } from "@/features/slotagent/components/external-api-diagnostic-result";
+import { failureLabels, formatElapsed } from "@/features/slotagent/diagnostic-format";
 import { type ComparisonReport, type ComparisonSide, runReferenceComparison } from "@/features/slotagent/external-diagnostics";
 import { useGoBack } from "@/features/slotagent/use-go-back";
 import { ScrollTopButton } from "@/features/slotagent/components/scroll-top";
@@ -138,7 +137,6 @@ export default function CompareApiPage() {
           <h1>외부 API A/B 비교</h1>
           <p className="muted">두 API에 같은 질문을 보내 답변, 응답 시간, 오류를 나란히 봅니다. 어느 쪽이 낫다고 판정하지는 않습니다.</p>
         </div>
-        <Button asChild variant="outline" size="sm"><Link href="/api-diagnostics">기본 진단 <ArrowRight size={14} aria-hidden="true" /></Link></Button>
       </header>
 
       <form className="card diag-form" onSubmit={compare} aria-busy={loading}>

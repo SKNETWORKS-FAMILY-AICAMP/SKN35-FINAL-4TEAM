@@ -687,7 +687,7 @@ def retrieve(query: dict) -> dict:
             return {**data, "authoritative_guide": True, "answer":
                     "서버 지정 방식에서는 운영자가 API URL과 인증 정보를 준비하며, "
                     "A/B 비교에는 서로 다른 API A·B가 필요합니다.\n" + scope + "\n"
-                    "사용자는 로그인 후 API 진단 화면에서 읽기 전용 질문(최대 5개)을 입력하고 실행에 동의하세요. "
+                    "사용자는 로그인 후 API A/B 비교 화면에서 읽기 전용 질문(최대 5개)을 입력하고 실행에 동의하세요. "
                     "API 키나 비밀값은 챗봇에 입력하지 마세요. 참고용 진단은 정식 평가와 별개이며 "
                     "정식 외부 에이전트 평가는 Plus 전용입니다."}
         return {**data, "authoritative_guide": True, "answer": "\n\n".join(hit.section.text for hit in hits)}

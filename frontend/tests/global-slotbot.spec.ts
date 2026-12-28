@@ -29,7 +29,7 @@ async function mockApi(page: Page, getUser: () => number | null, requests: Recor
 test("signed-in SlotBot uses the same API on every page and preserves general thread", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
-  for (const [index, path] of ["/", "/?view=agents", "/?view=history", "/?view=test", "/pricing", "/method", "/faq", "/contact", "/live", "/api-diagnostics", "/api-diagnostics/compare"].entries()) {
+  for (const [index, path] of ["/", "/?view=agents", "/?view=history", "/?view=test", "/pricing", "/method", "/faq", "/contact", "/live", "/api-diagnostics/compare"].entries()) {
     await page.goto(path);
     const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
     await expect(opener).toHaveCount(1);
