@@ -23,6 +23,7 @@ from langgraph.graph import END, START, StateGraph
 from slotagent.chatbot.guide import (
     CLI_RUNNER_TOPIC,
     cli_runner_heading,
+    connection_workflow_headings,
     public_flow_topic,
     troubleshooting_heading,
     verdict_definition_question,
@@ -787,6 +788,31 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
             if cli:
                 return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
+        # Public operational questions may inherit only an immediately preceding
+        # connection guide topic. Never override explicit result/draft targets.
+        if (readers.guide is not None and mentioned_experiment(text) is None
+                and not _SCOPED.search(text) and not _COMPOUND.search(text)
+                and not _DRAFT_FINAL.search(text) and not latest_result_request(text)
+                and not is_access_policy_question(text) and not plan_comparison_question(text)
+                and not verdict_definition_question(text) and not public_flow_topic(text)
+                and "out_of_scope" not in found["intents"]):
+            explicit = _guide_topic(text)
+            previous_topic = topic if previous_intent == "guide" else None
+            selected_topic = explicit or previous_topic
+            if selected_topic in (_RUNNER_SEQUENCE, _RUNNER_DOCTOR):
+                selected_topic = "Runner"
+            # A concrete result/metric question must not inherit a previous API topic.
+            # Conceptual API comparison questions still describe the public diagnostic.
+            conceptual_api = selected_topic == "외부 API" and bool(re.search(
+                r"정식\s*(?:비교|평가).*차이|왜.*정식\s*(?:비교|평가)|어느\s*에이전트.*(?:더\s*좋|우수)", text
+            ))
+            if selected_topic in _GUIDE_TOPICS and (explicit or not _has_result_target(text) or conceptual_api):
+                # Contextual rewrites for auth, recap, and comparing methods are
+                # more precise than generic connection matching.
+                special = _context_guide(text, topic, state.get("last_connection"))
+                query = special or (text if explicit else f"{selected_topic}: {text}")
+                if connection_workflow_headings(query):
+                    return selected("guide", query=query)
         if verdict_definition_question(text):
             return selected("guide")
         if (readers.guide is not None and troubleshooting_heading(text)

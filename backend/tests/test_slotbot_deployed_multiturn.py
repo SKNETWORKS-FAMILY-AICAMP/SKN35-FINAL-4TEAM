@@ -64,7 +64,7 @@ def test_runner_context(conversation):
     data = recap["sections"][0]["data"]
     assert data["authoritative_guide"]
     answer = data["answer"]
-    assert all(word in answer for word in ("backend", "uv", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "작업이 배정되면 run"))
+    assert all(word in answer for word in ("설치 명령", "uv", "slotagent-runner agent", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "작업이 배정되면 run"))
     assert [line[0] for line in answer.splitlines() if line[0].isdigit()] == list("123456")
 
 

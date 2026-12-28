@@ -278,7 +278,7 @@ def search(index, question, scorer):
     # Exact public-workflow intent is stronger evidence than either lexical
     # or semantic rank. Keep the guarded search path above; do not allow an
     # embedding to replace the authoritative FAQ set for these questions.
-    if cli or guide.public_flow_topic(question):
+    if cli or guide.public_flow_topic(question) or guide.connection_workflow_headings(question):
         return index.search(question)
     if mode() == "C2":
         # New troubleshooting FAQs are appended to the public manual to keep the

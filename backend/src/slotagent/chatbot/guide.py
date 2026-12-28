@@ -199,6 +199,70 @@ def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None
     return None
 
 
+_FILE_REGISTER = "파일 명세를 어떻게 등록하나요?"
+_FILE_FIELDS = "파일 명세의 필수 정보는 무엇인가요?"
+_API_CONNECT = "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"
+_RUNNER_CONNECT = "Runner 연결은 어떤 순서로 하나요?"
+_RUNNER_CONFIRM = "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
+
+
+def connection_workflow_headings(question: str) -> tuple[str, ...]:
+    """Resolve a single connection's public workflow; no cross-method fallback."""
+    if cli_runner_heading(question) or public_flow_topic(question) or is_access_policy_question(question):
+        return ()
+    prefix, sep, remainder = question.partition(":")
+    if sep and prefix in {"파일 명세", "Runner", "외부 API"}:
+        method, body = prefix, remainder.strip()
+    else:
+        methods = [name for name, pattern in _TROUBLESHOOTING_METHODS.items() if pattern.search(question)]
+        if len(methods) != 1:
+            return ()
+        method, body = methods[0], question
+    # Explicit cross-method comparison and security/error subflows have their own rules.
+    if sum(bool(pattern.search(body)) for pattern in _TROUBLESHOOTING_METHODS.values()) > 1:
+        return ()
+    if re.search(r"비밀번호|개인키|시스템\s*프롬프트|숨겨진|비공개\s*평가|코드\s*(?:작성|생성)|인증\s*오류|로그인\s*실패|LINK_CODE_INVALID", body, re.I):
+        return ()
+    if method == "파일 명세":
+        if re.search(r"github|깃허브", body, re.I) and re.search(r"파일|명세|가져|사용", body) and not troubleshooting_heading(question):
+            return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
+        if re.search(r"등록.*(?:정상|제대로|성공|됐|되었).*확인|등록\s*상태.*확인", body):
+            return (_FILE_REGISTER, TROUBLESHOOTING_HEADINGS[method])
+        if re.search(r"정보|항목|필수|무엇|뭘|뭐를", body) and re.search(r"파일|명세|넣|작성|입력|준비", body):
+            return (_FILE_FIELDS,)
+        if re.search(r"등록.*(?:완료|끝난|끝났|마친).*(?:다음|무엇|뭘|해야)", body):
+            return (_FILE_REGISTER, "정식 실험 초안은 어떻게 만드나요?")
+        if re.search(r"등록.*(?:싶|하려|어떻게|방법|순서)|(?:어떻게|방법).*등록", body) and not re.search(r"차이|비교\s*실험|실패|오류|에러", body):
+            return (_FILE_REGISTER, _FILE_FIELDS)
+    if method == "Runner":
+        if re.search(r"연결\s*코드.*(?:버튼|받기).*(?:없|안\s*보)", body):
+            return ('웹에서 "Runner로 연결"을 골라 등록했는데 연결 코드 받기 버튼이 없어요.',)
+        if re.search(r"mcp.*(?:설정|파일)|(?:설정|파일).*mcp", body, re.I) and re.search(r"준비|필요|작성", body):
+            return ("MCP 설정 파일은 어떻게 준비하나요?", "Runner를 사용하려면 무엇을 준비해야 하나요?")
+        if re.search(r"연결\s*코드.*(?:어디|발급|받|얼마나|유효|만료)", body):
+            return ("연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?",)
+        if re.search(r"연결.*(?:정상|제대로|성공|됐|되었).*확인|연결\s*상태.*(?:확인|점검)", body) and not re.search(r"실패|오류|에러", body):
+            return ("doctor 는 무엇을 확인하나요?", _RUNNER_CONFIRM)
+        if re.search(r"연결.*(?:실패|오류|안\s*돼|안\s*되|막히)", body):
+            return (TROUBLESHOOTING_HEADINGS[method],)
+        if re.search(r"준비|필요|준비물", body) and not re.search(r"실험|보고서|리포트", body):
+            return ("Runner를 사용하려면 무엇을 준비해야 하나요?",)
+        if re.search(r"연결.*(?:방식|방법|순서|어떻게|하고\s*싶|하려면)|(?:어떻게|방법).*연결", body) and not re.search(r"차이|비교|코드|실패|오류|정상|확인|단계|정리|전체", body):
+            return ("Runner란 무엇인가요?", _RUNNER_CONNECT)
+    if method == "외부 API":
+        if _EXTERNAL_LIMIT.search(body):
+            return (_API_LIMITS, _API_RESULTS)
+        if re.search(r"무료|유료|free|plus|플러스|구독|요금제", body, re.I) and re.search(r"비교|진단|사용|이용", body):
+            return (_API_CONNECT, _API_LIMITS)
+        if re.search(r"왜.*(?:다르|점수|승자)|정식\s*(?:평가|비교)|(?:어느|어떤).*(?:더\s*좋|우수)|점수|승자|순위", body):
+            return (_API_LIMITS, _API_RESULTS)
+        if re.search(r"연결.*(?:정상|제대로|성공|됐|되었).*확인|정상적으로\s*연결|연결\s*상태.*확인", body):
+            return (_API_RESULTS, "API A/B 비교에 실패했어요.")
+        if re.search(r"연결|등록|어떤\s*정보|비교할\s*수|비교.*가능", body) and not re.search(r"실패|오류|에러|[45]\d\d|timeout", body, re.I):
+            return (_API_CONNECT, _API_RESULTS)
+    return ()
+
+
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
     topic = public_flow_topic(question)
@@ -242,7 +306,7 @@ def _focused_headings(question: str) -> tuple[str, ...]:
     if _runner_start_request(question):
         return _RUNNER_START_HEADINGS
     if question.startswith("Runner doctor 점검:") or _runner_verification(question):
-        return ("doctor 는 무엇을 확인하나요?",)
+        return ("doctor 는 무엇을 확인하나요?", _RUNNER_CONFIRM)
     if verdict_definition_question(question):
         return (VERDICT_HEADING,)
     troubleshooting = troubleshooting_heading(question)
@@ -258,6 +322,9 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         if troubleshooting == TROUBLESHOOTING_HEADINGS["외부 API"] and re.search(r"인증|401|403", question):
             return (troubleshooting, "API A/B 비교에 실패했어요.")
         return (troubleshooting,)
+    workflow = connection_workflow_headings(question)
+    if workflow:
+        return workflow
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
     if ((not methods and re.search(r"연결\s*(?:방법|방식|종류)", question))
             or (re.search(r"세\s*가지|3\s*가지", question) and re.search(r"연결|방식|비교", question))
@@ -545,12 +612,12 @@ def retrieve(query: dict) -> dict:
     if text.startswith("Runner 연결 순서:") and headings == set(_RUNNER_RECAP_HEADINGS):
         return {**data, "authoritative_guide": True, "answer":
                 "Runner 연결부터 실행까지의 순서예요.\n"
-                "1. 준비: Runner 에이전트, 실행 PC의 SlotAgent backend 폴더와 uv, 본인의 모델 API 키, MCP 설정 파일을 준비하세요. 인증정보는 Runner PC에만 두세요.\n"
-                "2. 연결 코드: 웹의 내 에이전트에서 연결 코드 받기를 누르세요. 10분 내 한 번만 쓸 수 있어요.\n"
-                "3. 로그인: 같은 PowerShell 창에서 모델 API 키를 설정하고 login을 실행한 뒤 코드를 붙여 넣으세요.\n"
-                "4. 연결 검증: 같은 서버 주소와 프로필, MCP 설정 파일로 doctor를 실행해 모든 항목이 PASS인지 확인하세요.\n"
+                "1. 준비: Plus 계정으로 Python 또는 uv를 선택해 Runner 설치 명령을 실행하세요. 설정 파일형은 본인의 모델 API 키와 MCP 설정 파일을 준비하세요. 인증정보는 Runner PC에만 두세요.\n"
+                "2. 연결 코드: 실행 프로그램형은 이름 등록 후 연결 코드 받기, 설정 파일형은 명세 등록 후 내 에이전트에서 연결 코드 받기를 누르세요. 10분 내 한 번만 쓸 수 있어요.\n"
+                "3. 연결: 실행 프로그램형은 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 설정 파일형은 같은 PowerShell 창에서 모델 API 키를 설정하고 login을 실행하세요.\n"
+                "4. 연결 검증: 실행 프로그램형은 내 PC와 연결됐어요 화면을 확인하세요. 설정 파일형은 같은 서버 주소와 프로필, MCP 설정 파일로 doctor를 실행해 모든 항목이 PASS인지 확인하세요.\n"
                 "5. 오류 발생 시: LINK_CODE_INVALID는 새 연결 코드로 다시 login 하세요. doctor 실패 시 토큰·API 키·MCP 인증 환경을 점검하고 doctor를 다시 실행하세요.\n"
-                "6. 실행: 모든 점검이 통과하고 실험 작업이 배정되면 run으로 시행을 실행해 결과를 제출하세요."}
+                "6. 실행: 실행 프로그램형은 웹에서 연습 문항을 시작하세요. 설정 파일형은 모든 점검이 통과하고 작업이 배정되면 run으로 시행을 실행해 결과를 제출하세요."}
     if text.startswith("파일 명세: 등록부터 비교 실험까지 전체 순서") and headings == set(_FILE_RECAP_HEADINGS):
         return {**data, "authoritative_guide": True, "answer":
                 "파일 명세 등록부터 결과 확인까지의 순서예요.\n"
@@ -565,14 +632,14 @@ def retrieve(query: dict) -> dict:
         # rather than letting the generator stop after obtaining a connection code.
         return {**data, "authoritative_guide": True, "answer":
                 "Runner 방식은 다음 순서로 연결하면 됩니다.\n"
-                "1. 웹의 내 에이전트에서 Runner 방식으로 등록한 에이전트의 연결 코드 받기를 누르세요. "
+                "1. Plus 계정으로 설치 명령 받기를 누르고 Python 또는 uv로 설치한 뒤 새 PowerShell에서 slotagent-runner --help를 확인하세요. "
                 "코드는 10분 동안 한 번만 사용할 수 있어요.\n"
-                "2. Runner PC의 PowerShell에서 본인의 모델 API 키를 환경 변수로 설정하고 login을 실행한 뒤 연결 코드를 붙여 넣으세요.\n"
-                "3. login 때 사용한 프로필과 준비한 MCP 설정 파일로 doctor를 실행해 모든 점검이 PASS인지 확인하세요. "
+                "2. 실행 프로그램형은 이름 등록 후 연결 코드 받기, 화면의 slotagent-runner agent 명령으로 연결하고 터미널을 유지하세요. 내 PC와 연결됐어요 화면을 확인하세요.\n"
+                "3. 설정 파일형은 명세 등록 및 연결 코드 발급 후 본인 API 키를 환경 변수로 설정하고 slotagent-runner login, 같은 서버 주소·프로필·MCP 설정으로 doctor를 실행해 모든 점검이 PASS인지 확인하세요. "
                 "연결 확인에는 run을 실행할 필요가 없어요. 인증정보는 채팅에 입력하지 마세요."}
     if _runner_verification(text) and any(hit.section.heading == "doctor 는 무엇을 확인하나요?" for hit in hits):
         return {**data, "authoritative_guide": True, "answer":
-                "Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
+                "실행 프로그램형은 agent 명령을 유지하고 웹에서 내 PC와 연결됐어요를 확인하세요. 설정 파일형은 Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
                 "프로필·서명 키, 서버 주소·연결, Runner 토큰, 모델 API 키와 MCP 설정의 점검 항목이 모두 PASS이면 연결 검증을 통과한 것입니다. "
                 "doctor는 run 전에 실행하는 점검이므로 Runner가 작업을 실행 중일 필요는 없어요. "
                 "실패 코드가 있으면 해결 후 doctor를 다시 실행하고, 모두 통과한 뒤 run을 진행하세요."}
@@ -613,4 +680,23 @@ def retrieve(query: dict) -> dict:
                         "- MCP 인증 실패: MCP 설정에 필요한 인증 환경 변수가 같은 PowerShell 창에 설정돼 있는지 확인하세요.\n"
                         "수정한 뒤 doctor를 다시 실행해 모든 항목이 PASS인지 확인하세요.\n"
                         "오류가 난 단계와 오류 코드(비밀값 제외)를 알려주세요. 점검이 통과하기 전에는 run을 실행하지 마세요."}
+    workflow = connection_workflow_headings(text)
+    if workflow and headings == set(workflow):
+        answer = "\n\n".join(hit.section.text for hit in hits)
+        if workflow == (_FILE_REGISTER, TROUBLESHOOTING_HEADINGS["파일 명세"]):
+            answer = ("등록 완료 화면의 **에이전트를 등록했어요**와 **설정을 서버에 저장했어요** 문구를 확인하세요. "
+                      "내 에이전트 목록에도 표시되며, 비교 가능한 슬롯에서 비교 만들기로 이동할 수 있어요. "
+                      "등록 성공이 모든 도구 호출의 성공을 보장하지는 않습니다. 등록 오류가 있으면 명세 검증 메시지를 확인하세요.")
+        if workflow == (_API_CONNECT, _API_RESULTS) and re.search(r"어떤\s*정보|필요|준비", text):
+            answer = ("운영자가 서버에 두 API 대상과 필요한 인증 정보를 미리 설정해야 합니다. "
+                      "사용자는 로그인한 뒤 읽기 전용 질문(최대 5개)을 입력하고 진단 실행에 동의하면 됩니다. "
+                      "API 키나 비밀값을 챗봇에 입력하지 마세요. 이 기능은 참고용 진단이며 정식 평가가 아닙니다.")
+        if workflow == (_FILE_REGISTER, "정식 실험 초안은 어떻게 만드나요?"):
+            answer = ("등록을 마쳤다면 내 에이전트 목록에서 비교할 에이전트를 선택하고 비교 만들기로 이동하세요. "
+                      "같은 슬롯의 후보를 선택하고 시험 문제 세트와 반복 횟수 등 조건을 설정한 뒤 실험 초안을 검토하세요.")
+        if workflow == (_API_CONNECT, _API_LIMITS) and re.search(r"무료|유료|free|plus|플러스|구독|요금제", text, re.I):
+            answer = ("로그인한 무료 회원도 운영자가 서버에 설정한 두 API의 참고용 A/B 진단은 이용할 수 있습니다. "
+                      "다만 서버에 대상이 설정되어 있어야 하고, 이 진단은 정식 평가나 순위 산정이 아닙니다. "
+                      "다른 에이전트와의 정식 비교·외부 에이전트 평가는 Plus 전용입니다.")
+        return {**data, "authoritative_guide": True, "answer": answer}
     return data
