@@ -172,9 +172,21 @@ _RECORDED_VERDICT_REASON = re.compile(
 )
 
 
+def _brief_verdict(text: str) -> bool:
+    """Keep mixed analysis requests and general policy questions on their own routes."""
+    return bool(
+        re.search(r"(?:이번|현재|이|해당|지금|최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text)
+        and re.search(r"판정|결론|기각|채택|보류", text)
+        and re.search(r"근거|사유|이유|왜|어째서", text)
+        and not re.search(r"개선|문제점|비교해|비교하고|상세|실행\s*기록|목록|이력|내역|요금제|기준은", text)
+        and not is_access_policy_question(text)
+    )
+
+
 def latest_result_request(text: str) -> bool:
     """An explicit latest-result request is not a subscription FAQ or list request."""
-    return bool((_LATEST_RESULT.search(text) or _LATEST_VERDICT.search(text)) and not _POLICY_PERIOD.search(text)
+    return bool((_LATEST_RESULT.search(text) or _LATEST_VERDICT.search(text)
+                 or (_brief_verdict(text) and re.search(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text))) and not _POLICY_PERIOD.search(text)
                 and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
 
 
@@ -318,6 +330,8 @@ def classify_rules(text: str, labels=()) -> dict:
         return _found(["guide"], [], [], "rules")
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
+    if _brief_verdict(body):
+        return _found(["result"], ["concise_summary", "verdict"], _labels(body, labels), "rules")
     if latest_result_request(body):
         return _found(["result"], _latest_aspects(body), [], "rules")
     if public_flow_topic(body):
@@ -819,6 +833,9 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         def selected(intent, aspects=(), query=text):
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
+
+        if _brief_verdict(text):
+            return selected("result", ["concise_summary", "verdict"])
 
         # Known public conceptual/next-step follow-ups are not experiment reads.
         # Only an immediately preceding method topic may fill in a missing subject.
