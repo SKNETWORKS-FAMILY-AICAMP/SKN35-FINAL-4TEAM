@@ -622,13 +622,19 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           if (section.kind !== "result" || !section.data) return null;
           const result = section.data;
           if ("message" in result) return <p key="result">{displayAnswerText(result.message)}</p>;
+          const header = "comparison_completed_at_kst" in result && <div className="mt-2">
+            <p><strong>실험 #{result.experiment_id}</strong></p>
+            {result.comparison_completed_at_kst && <p>비교 완료 일시: {result.comparison_completed_at_kst} (KST)</p>}
+          </div>;
           const download = result.report_ids?.[0] && <div className="slotbot-answer-actions"><ReportDownload reportId={result.report_ids[0]} experimentId={result.experiment_id} /></div>;
           if (result.report_only) return <div key="result">
-            <p>실험 #{result.experiment_id}의 기존 PDF 리포트가 준비되었습니다.</p>
+            {header}
+            <p>{header ? "기존 PDF 리포트가 준비되었습니다." : `실험 #${result.experiment_id}의 기존 PDF 리포트가 준비되었습니다.`}</p>
             {download}
           </div>;
           if (result.verdict_explanations?.length) return <div key="result">
-            <h3>실험 #{result.experiment_id} 최종 판정 근거</h3>
+            {header}
+            <h3>{header ? "최종 판정 근거" : `실험 #${result.experiment_id} 최종 판정 근거`}</h3>
             {result.metrics.find(line => line.startsWith("종합 판정:")) && <p><strong>{result.metrics.find(line => line.startsWith("종합 판정:"))}</strong></p>}
             {result.verdict_explanations.map((item, i) => <div key={i} className="mt-2">
               <h3>후보 {item.candidate} · {item.verdict}</h3>
@@ -664,7 +670,8 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             </li>)}</ol> : <p>저장된 실행 단계가 없습니다.</p>}
           </details>);
           if (latestOverview) return <div key="result">
-            <h3>실험 #{result.experiment_id} 핵심 결과</h3>
+            {header}
+            <h3>{header ? "핵심 결과" : `실험 #${result.experiment_id} 핵심 결과`}</h3>
             <p><strong>종합 판정</strong> {result.verdict ?? "리포트에 종합 판정이 없습니다."}</p>
             {overviewMetrics.length ? <ul className="slotbot-result-list">{overviewMetrics.map((line, i) =>
               <li key={i}><ResultLine text={line.replace(/ \(신뢰구간 산출 불가\)/g, "")} omitVerdict={singlePair ? result.verdict : null} /></li>)}</ul>
@@ -681,6 +688,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             </details>
           </div>;
           return <div key="result">
+            {header}
             {!result.diagnostic_only && <p><strong>판정</strong> {result.verdict ?? "리포트에 종합 판정이 없습니다."}</p>}
             <h3>{result.practice_insight ? "연습 문항 문제점 분석" : result.diagnostic_only ? "결과 해석" : "근거 수치"}</h3>
             {result.practice_insight && result.notes.map((note, i) => <p key={i}>{displayAnswerText(note)}</p>)}

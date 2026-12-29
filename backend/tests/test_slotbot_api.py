@@ -1,7 +1,7 @@
 import json
 import os
 from contextlib import contextmanager, nullcontext
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from urllib.parse import quote, urlencode
 from uuid import uuid4
 
@@ -88,6 +88,9 @@ class ExperimentStore:
             user, limit = params
             rows = sorted(self.experiments.get(user, []), key=lambda row: (row[2], row[0]), reverse=True)[:limit]
             return type("Rows", (), {"fetchall": lambda _: rows})()
+        if "SELECT min(a.created_at) FROM sa_analyses" in sql:
+            assert params == (7, 1)
+            return row((datetime(2026, 12, 29, 15, 30, tzinfo=UTC),))
         if "SELECT report_id, content FROM sa_reports" in sql:
             return type("Rows", (), {"fetchall": lambda _: [(99, {"premises": []})]})()
         assert "sa_experiment_candidates" in sql
@@ -342,6 +345,7 @@ def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
     assert set(calls[-1][0]) == {"cost_per_success", "verdict", "hold_reason", "failed_trials"}
     assert calls[-1][1] == ["B", "C"]
     assert body["sections"][0]["data"]["report_ids"] == [21]
+    assert body["sections"][0]["data"]["comparison_completed_at_kst"] == "2026-12-30 00:30"
     assert "user_id" not in body["sections"][0]["query"]
     thread = {"thread_id": body["thread_id"]}
 
@@ -409,6 +413,15 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     compound = ask("B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘", experiment_id=experiment_id)
     data = compound["sections"][0]["data"]
     assert (data["analysis_id"], data["report_ids"]) == (analysis_id, [report_id])
+    completed = conn.execute(
+        "SELECT min(created_at) FROM sa_analyses WHERE experiment_id=%s AND NOT is_interim", (experiment_id,),
+    ).fetchone()[0]
+    assert data["comparison_completed_at_kst"] == completed.astimezone(
+        timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+    conn.execute("UPDATE sa_experiments SET status='done' WHERE experiment_id=%s", (experiment_id,))
+    latest = ask("최근 비교 결과를 보여주세요.")
+    assert latest["sections"][0]["data"]["experiment_id"] == experiment_id
+    assert latest["sections"][0]["data"]["comparison_completed_at_kst"] == data["comparison_completed_at_kst"]
     assert any("후보 B 4.00원" in line for line in data["metrics"])
     # The readable label explicitly identifies the verdict; the stored reason remains exact.
     assert f"후보 B · 판단 보류: {hold_reason}" in data["metrics"]
