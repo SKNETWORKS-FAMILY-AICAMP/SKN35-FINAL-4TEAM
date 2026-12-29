@@ -20,7 +20,7 @@
 .hm h3 { font-size: 20px; font-weight: 700; }
 .hm button:focus-visible, .hm a:focus-visible, .hm input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .hm-sec { max-width: 1240px; margin: 0 auto; padding: 136px 40px 0; }
-.hm-foot, .hm-source { font-size: 14px; color: var(--soft); }
+.hm-foot { font-size: 14px; color: var(--soft); }
 .hm-foot { margin-top: 24px !important; }
 
 .hm-open { background: radial-gradient(ellipse 82% 88% at 50% 0, var(--sky) 0 46%, var(--lilac) 74%, transparent 100%); }
@@ -46,13 +46,12 @@
 .hm-tools .btn { min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600; }
 
 .hm-hero { max-width: 1240px; margin: auto; padding: 24px 40px 72px; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; align-items: center; }
-.hm-source { margin-top: 20px !important; font-size: 13px; }
 /* 첫 화면: 소개 글(왼쪽)과 흐름 장면·판정 화면(오른쪽). 장면은 hero-flow.tsx 의 1000×440 논리 좌표. */
 .hm-stage { position: relative; min-width: 0; isolation: isolate; } /* 판정 화면 z-index가 챗봇 창 위로 올라오지 않게 */
 
 .hm-lead h1 { font-size: clamp(40px, 4.8vw, 66px); }
 .hm-lead h1 span { display: block; }
-.hm-lead > p:not(.hm-source) { margin: 18px 0 28px; color: var(--soft); font-size: 18px; max-width: 28em; }
+.hm-lead > p { margin: 18px 0 28px; color: var(--soft); font-size: 18px; max-width: 28em; }
 .hm-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hm-btn { min-height: 52px; padding: 0 24px; border: 0; border-radius: 26px; background: var(--btn); color: var(--btn-text); font-weight: 600; font-size: 16px; white-space: nowrap; }
 a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
@@ -166,8 +165,7 @@ a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
   .hm-sec { padding: 88px 20px 0; }
   .hm-bar { padding: 0 20px; height: 64px; }
   .hm-hero { padding: 8px 20px 40px; }
-  .hm-source { font-size: 13px; letter-spacing: -.02em; text-align: left; margin-top: 12px !important; }
-  .hm-lead > p:not(.hm-source) { margin: 12px 0 20px; font-size: 16px; }
+  .hm-lead > p { margin: 12px 0 20px; font-size: 16px; }
   .hm-board th, .hm-board td { padding: 12px; }
   .hm-board thead th:nth-child(3), .hm-board tbody td:nth-child(3) { display: none; }
   .hm-meter { display: none; }

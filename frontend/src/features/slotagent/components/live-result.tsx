@@ -123,6 +123,20 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     const delta = b - a;
     return `${delta > 0 ? "+" : ""}${monthlyWon(delta)}원`;
   };
+  // The saved report may describe a different (e.g. 3,000-call) assumption.
+  // Replace only its monthly-cost premise for a live simulation; preserve other evaluation caveats.
+  const storedPremises = content?.premises ?? [];
+  const hasMonthlyCost = monthlyCandidates.some((candidate) => monthlyCost(candidate.label) !== undefined);
+  const premises = !simulated && hasMonthlyCost ? storedPremises : [
+    ...storedPremises.filter((premise) => !premise.startsWith("예상 월 비용") && !premise.startsWith("월 호출 수 미입력") && !premise.endsWith("월 비용 산출 불가")),
+    ...(monthlyCalls !== null
+      ? [hasMonthlyCost
+        ? `예상 월 비용 = 풀이 1회 평균 기록 비용 × 월 ${monthlyCalls.toLocaleString("ko-KR")}회 (입력한 가정, 비용 기록이 있는 구성 기준). 실제 청구액은 아닙니다.`
+        : `월 ${monthlyCalls.toLocaleString("ko-KR")}회 기준 예상 월 비용은 비용 기록을 확인할 수 있을 때 산출합니다. 실제 청구액은 아닙니다.`]
+      : simulated
+        ? ["월 호출 수가 올바르지 않아 예상 월 비용을 산출할 수 없습니다."]
+        : ["월 호출 수 미입력: 예상 월 비용을 계산하려면 월 호출 수를 입력하십시오."]),
+  ];
   // Use the same stored comparison rows as the PDF; never rank candidates or infer missing metrics.
   const pairs = content?.comparison_table ?? [];
   const nextAction = restrictRawScope || (content?.candidates ?? []).some((candidate) => /^V\d+$/.test(candidate.label))
@@ -256,7 +270,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             {candidates.length > 0 && <span>후보 {candidates.filter((c) => c.role !== "baseline").length}개 · 기준 1개</span>}
           </p>}
         </div>
-        {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" /></div>}
+        {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} monthlyCalls={monthlyCalls} label="리포트(PDF) 다운로드" /></div>}
       </header>
       {content ? <>
         <section className="result-verdict live-verdict lr-verdict" data-verdict={content.verdict} aria-label="종합 판정">
@@ -271,7 +285,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <div className="lr-monthly">
             <label htmlFor="monthly-calls">월 예상 호출 수 (회)</label>
             <input id="monthly-calls" className="mt-2 w-full max-w-xs rounded-md border bg-transparent px-3 py-2" type="number" min={1} step={1} placeholder="예: 10000" value={monthlyValue} onChange={(event) => setMonthlyInput({ experimentId, value: event.target.value })} aria-invalid={simulated && monthlyCalls === null} aria-describedby="monthly-calls-help" />
-            <p id="monthly-calls-help" className="small muted">한 달 사용 횟수를 입력하면 후보별 예상 비용을 다시 계산합니다. 실제 청구액이 아니며 PDF에는 반영되지 않습니다.</p>
+            <p id="monthly-calls-help" className="small muted">한 달 사용 횟수를 입력하면 후보별 예상 비용을 다시 계산하며 PDF 다운로드에도 반영합니다. 실제 청구액은 아닙니다.</p>
             {simulated && monthlyCalls === null && <p role="alert">1 이상의 정수 호출 수를 입력해 주십시오.</p>}
             {!costState && <p role="status" className="small muted">풀이 1회 평균 비용을 불러오고 있습니다.</p>}
             {costState?.error && <p role="status">평균 비용을 불러오지 못했습니다. 저장된 결과는 계속 확인할 수 있습니다. <Button variant="outline" size="sm" onClick={() => { setCostResult(null); setCostRetry((value) => value + 1); }}>비용 다시 불러오기</Button></p>}
@@ -421,10 +435,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             {content.risks?.length ? <ul>{content.risks.map((risk, index) => <li key={index}>{risk}</li>)}</ul>
               : <p>저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다.</p>}
           </section>
-          {content.premises?.length ? <section className="card lr-section" aria-labelledby="report-premises-title">
+          {premises.length ? <section className="card lr-section" aria-labelledby="report-premises-title">
             <h2 id="report-premises-title">평가 전제 및 해석 한계</h2>
             <p className="lr-sub">이 결과가 말해 주지 않는 것</p>
-            <ul>{content.premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
+            <ul>{premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
           </section> : null}
         </div>
 

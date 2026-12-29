@@ -5,8 +5,9 @@ import { useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { examplePdfHref } from "../example-backend";
 
-export function ReportDownload({ reportId, experimentId, variant, label }: { reportId: number; experimentId: number; variant?: "default" | "outline"; label?: string }) {
-  return <PdfDownload href={examplePdfHref(reportId) ?? `/api/reports/${reportId}/pdf`} filename={`slotagent-report-${experimentId}.pdf`} variant={variant} label={label} />;
+export function ReportDownload({ reportId, experimentId, variant, label, monthlyCalls }: { reportId: number; experimentId: number; variant?: "default" | "outline"; label?: string; monthlyCalls?: number | null }) {
+  const query = monthlyCalls != null && Number.isSafeInteger(monthlyCalls) && monthlyCalls > 0 ? `?monthly_calls=${monthlyCalls}` : "";
+  return <PdfDownload href={examplePdfHref(reportId) ?? `/api/reports/${reportId}/pdf${query}`} filename={`slotagent-report-${experimentId}.pdf`} variant={variant} label={label} />;
 }
 
 export function PdfDownload({ href, filename, label = "리포트 PDF 다운로드", variant = "default" }: { href: string; filename: string; label?: string; variant?: "default" | "outline" }) {

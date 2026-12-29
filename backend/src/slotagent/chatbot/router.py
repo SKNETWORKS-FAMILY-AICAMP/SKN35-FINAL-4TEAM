@@ -23,6 +23,7 @@ from langgraph.graph import END, START, StateGraph
 from slotagent.chatbot.guide import (
     CLI_RUNNER_TOPIC,
     cli_runner_heading,
+    no_install_connection_question,
     public_flow_topic,
     troubleshooting_heading,
     verdict_definition_question,
@@ -37,6 +38,7 @@ from slotagent.chatbot.policy_questions import SHORT_PLAN as _SHORT_POLICY_PLAN
 from slotagent.chatbot.policy_questions import TOPIC as _POLICY_TOPIC
 from slotagent.chatbot.policy_questions import is_access_policy_question
 from slotagent.chatbot.statistics import STATISTIC_PATTERNS
+from slotagent.chatbot.results import MONTHLY_COST_PATTERN, PER_SUCCESS_PATTERN
 from slotagent.common.llm import ChatModel, ModelError, Price
 from slotagent.grading.eng_rules import single_fence
 from slotagent.orchestrator import runtime
@@ -45,6 +47,7 @@ INTENTS = ("result", "status", "guide", "prep", "out_of_scope", "experiments")
 ASPECTS = (
     "success_rate",
     "cost_per_success",
+    "monthly_cost",
     "latency_p50",
     "verdict",
     "hold_reason",
@@ -134,6 +137,10 @@ _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부|후보별"
 _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:을|를|이|가)?\s*(?:더\s*)?(?:우선|중요)")
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
 _EXPERIMENT_LIST = re.compile(r"실험\s*(?:목록|리스트|이력|내역)|(?:최근|지난|내가\s*진행한|내가\s*만든|내)\s*실험(?:들)?\s*(?:을|를)?\s*(?:보여|알려|조회)")
+_LATEST_VERDICT = re.compile(
+    r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험(?:의|에서|은|이)?\s*(?:결과의?\s*)?"
+    r"(?:최종\s*|종합\s*)?(?:판정|결론)(?!\s*(?:기준|규칙|종류|방법))"
+)
 _LATEST_RESULT = re.compile(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험\s*(?:결과\s*)?(?:을|를|은|는|이|가)?\s*(?:보여|알려|조회|어떻게|확인|뭐)")
 _GUIDE_RECAP = re.compile(r"(?:지금까지|처음|앞서|아까|전체).*(?:정리|순서|과정|절차|돌아가)")
 _GUIDE_RETURN = re.compile(r"(?:아까|처음|앞서).*(?:연결\s*방식|연결\s*방법).*(?:돌아가|준비|절차|정리)")
@@ -161,15 +168,38 @@ _PERFORMANCE_COMPARE = re.compile(r"성능\s*(?:을|를|의)?\s*(?:비교|분석
 _IMPROVE_CANDIDATE = re.compile(r"(?:개선|수정|고친)\s*(?:후보|초안).*(?:만들|생성|작성|보여|해\s*줘)|(?:개선|수정)\s*해\s*(?:줘|줄래)|고쳐\s*(?:줘|줄래|볼까)")
 _INSIGHT_FOLLOWUP = re.compile(r"(?:먼저\s*)?(?:뭘|무엇을|어떤\s*부분을|어디를)\s*(?:확인|고치|개선)|왜\s*(?:그런|그랬|이런)|(?:도구|검색).*어떻게\s*달라|어떻게\s*(?:개선|수정|고치)")
 _FORBIDDEN_ACTION = re.compile(r"금지\s*행동|금지된\s*(?:행동|호출|작업)|forbidden\s*action", re.I)
+_RECORDED_VERDICT_REASON = re.compile(
+    r"왜\s*(?:이\s*실험(?:은|이)?\s*)?(?:판단\s*)?(?:보류|기각|조건부\s*채택|채택)(?:야|예요|에요|인가요|됐|되었|된\s*거|인\s*거|인\s*이유|이유|\s*\?)"
+    r"|(?:판단\s*)?(?:보류|기각|조건부\s*채택|채택)(?:된|한|된\s*것의)?\s*(?:이유|근거|사유)(?:가|는|를|은|을)?\s*(?:뭐|무엇|알려|설명|보여)"
+)
+
+
+def _brief_verdict(text: str) -> bool:
+    """Keep mixed analysis requests and general policy questions on their own routes."""
+    return bool(
+        (re.search(r"(?:이번|현재|이|해당|지금|최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text)
+         or mentioned_experiment(text) is not None
+         or re.search(r"최종\s*판정|종합\s*판정", text))
+        and re.search(r"판정|결론|기각|채택|보류", text)
+        and re.search(r"근거|사유|이유|왜|어째서", text)
+        and not re.search(r"개선|문제점|비교해|비교하고|상세|실행\s*기록|목록|이력|내역|요금제|기준은|일반적|보통|어떤\s*(?:경우|조건)|판정\s*기준|사용법|리포트|보고서", text)
+        and not _COMPOUND.search(text)
+        and not is_access_policy_question(text)
+    )
 
 
 def latest_result_request(text: str) -> bool:
     """An explicit latest-result request is not a subscription FAQ or list request."""
-    return bool(_LATEST_RESULT.search(text) and not _POLICY_PERIOD.search(text)
+    return bool((_LATEST_RESULT.search(text) or _LATEST_VERDICT.search(text)
+                 or ((_brief_verdict(text) or MONTHLY_COST_PATTERN.search(text)) and re.search(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text))) and not _POLICY_PERIOD.search(text)
                 and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
 
 
 def _latest_aspects(text: str) -> list[str]:
+    if _LATEST_VERDICT.search(text):
+        return ["concise_summary", "verdict"]
+    if MONTHLY_COST_PATTERN.search(text):
+        return ["monthly_cost"] + (["cost_per_success"] if PER_SUCCESS_PATTERN.search(text) else [])
     # A completed-experiment identification is not a request for its result cards.
     if re.search(r"완료한\s*실험", text) and not re.search(r"결과|요약|판정|지표|비용|성공률|응답\s*시간|리포트|상세|전체", text):
         return ["experiment_identity"]
@@ -238,6 +268,7 @@ _MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment
 _ASPECTS = {
     **STATISTIC_PATTERNS,
     "success_rate": re.compile(r"성공률|정확도|정답률|accuracy", re.I),
+    "monthly_cost": MONTHLY_COST_PATTERN,
     "cost_per_success": re.compile(r"비용|가격|절약|싼|싸|저렴|줄었|절감|cost", re.I),
     "latency_p50": re.compile(r"속도|(?:응답|풀이|처리)\s*시간|시간\s*(?:차이|구간|중앙값)|지연|빨라|느려|latency", re.I),
     "trial_records": re.compile(r"(?:도구\s*(?:호출|사용|실행)\s*(?:기록|시간|횟수)|시행\s*비용|실행\s*기록)"),
@@ -307,6 +338,8 @@ def classify_rules(text: str, labels=()) -> dict:
         return _found(["guide"], [], [], "rules")
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
+    if _brief_verdict(body):
+        return _found(["result"], ["concise_summary", "verdict"], _labels(body, labels), "rules")
     if latest_result_request(body):
         return _found(["result"], _latest_aspects(body), [], "rules")
     if public_flow_topic(body):
@@ -397,7 +430,7 @@ class LLMRouter:
                     "or a request to list experiments with a request to read one experiment. "
                     "SlotAgent 챗봇 질문의 의도를 분류하세요. JSON 객체 하나만 답하세요. "
                     '{"intents": ["result"|"status"|"guide"|"prep"|"out_of_scope"|"experiments", ...], '
-                    '"aspects": ["success_rate"|"cost_per_success"|"latency_p50"|"verdict"|"hold_reason"|'
+                    '"aspects": ["success_rate"|"cost_per_success"|"monthly_cost"|"latency_p50"|"verdict"|"hold_reason"|'
                     '"failed_trials"|"forbidden_actions"|"trial_records"|"paired_trials"|"cause"|"detectable"|"overview"|'
                     '"success_conclusion"|"next_experiment"|"isolation_unverified", ...]}. '
                     "result 는 완료된 실험의 판정·수치·근거를 묻는 질문, status 는 실행 진행, "
@@ -809,6 +842,19 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
 
+        if _brief_verdict(text):
+            return selected("result", ["concise_summary", "verdict"])
+        if (MONTHLY_COST_PATTERN.search(text)
+                and (experiment or mentioned_experiment(text) or (state.get("scope") or {}).get("experiment_id")
+                     or re.search(r"(?:최근|마지막|현재|이번)\s*(?:완료한\s*)?실험", text))
+                and not is_access_policy_question(text)
+                and not _DRAFT_FINAL.search(text)
+                and not re.search(r"계산\s*방법|산출\s*방법|설정\s*방법|무슨\s*뜻", text)):
+            aspects = [name for name, pattern in _ASPECTS.items() if pattern.search(text)]
+            if not PER_SUCCESS_PATTERN.search(text) and "cost_per_success" in aspects:
+                aspects.remove("cost_per_success")
+            return selected("result", aspects)
+
         # Known public conceptual/next-step follow-ups are not experiment reads.
         # Only an immediately preceding method topic may fill in a missing subject.
         if (readers.guide is not None and mentioned_experiment(text) is None
@@ -844,14 +890,27 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and not _DRAFT_FINAL.search(text) and not latest_result_request(text)
                 and not is_access_policy_question(text) and not plan_comparison_question(text)
                 and "out_of_scope" not in found["intents"]):
+            comparing_connections = previous_intent == "guide" and topic == _MULTIPLE_CONNECTIONS
+            if no_install_connection_question(text, contextual=comparing_connections):
+                subject = _MULTIPLE_CONNECTIONS if comparing_connections else "외부 API"
+                return selected("guide", query=f"{subject}: {text}")
             cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
             if cli:
                 return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
         if (experiment is not None and previous_intent == "result" and _ASPECTS["hold_reason"].search(text)
                 and (re.search(r"^(?:그럼|그러면)|이\s*실험", text) or _SCOPED.search(text))):
-            return selected("result", ["hold_reason"])
+            return selected("result", ["verdict", "hold_reason"])
         if verdict_definition_question(text):
             return selected("guide")
+        # A short question about why a verdict was assigned refers to the active
+        # experiment, even on the first turn. Keep public definitions and general
+        # policy/criteria questions separate; the reader verifies access.
+        active_experiment = mentioned_experiment(text) or experiment or (state.get("scope") or {}).get("experiment_id")
+        if (active_experiment is not None and _RECORDED_VERDICT_REASON.search(text)
+                and not _COMPOUND.search(text) and not is_access_policy_question(text)
+                and not re.search(r"일반적|보통|어떤\s*(?:경우|조건)|판정\s*기준(?:이|은|을)?\s*(?:뭐|무엇|알려)", text)):
+            aspects = [name for name, pattern in _ASPECTS.items() if pattern.search(text)]
+            return selected("result", _unique(["verdict", *aspects]))
         if (readers.guide is not None and troubleshooting_heading(text)
                 and not _has_result_target(text) and not _COMPOUND.search(text)
                 and "out_of_scope" not in found["intents"]):
@@ -957,7 +1016,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                         metrics.append("success_conclusion")
                     return selected("result", metrics)
                 if _ASPECTS["hold_reason"].search(text):
-                    return selected("result", ["hold_reason"])
+                    return selected("result", ["verdict", "hold_reason"])
                 if re.search(r"추가\s*실험.*필요|추가\s*실험.*해야", text):
                     return selected("result", ["next_experiment"])
                 if "result" in found["intents"] and not _CONNECTION_GUIDE.search(text):

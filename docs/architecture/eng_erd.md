@@ -1,6 +1,6 @@
 # DB 관계도 (ERD)
 
-`backend/db/migrations/` 0001~0028 을 빈 PostgreSQL 에 차례로 넣고 카탈로그에서 뽑았다(2026-12-28, 표 48개, 외래키 77개. 0029 는 새 표·칸·외래키가 없어 그림이 그대로임). 그림에는 PK 와 FK 만 있다. 나머지 칸은 마이그레이션과 [NAMES.md](../../backend/db/NAMES.md)를 본다.
+전체 48개 표, 외래키 77개로 이루어진다. 그림에는 주로 PK 와 FK 만 있다. 나머지 칸은 `backend/db/migrations/` 와 [NAMES.md](../../backend/db/NAMES.md)를 본다.
 
 영역마다 그림을 나눴다. 다른 영역의 표를 가리키는 외래키는 그 표의 이름만 상자로 나온다. 오케스트레이터 체크포인트(`orchestrator` 스키마)는 LangGraph 가 만드는 표라 넣지 않았다.
 
@@ -41,9 +41,12 @@ erDiagram
   sa_chat_conversation_metadata {
     bigint chat_conversation_metadata_id PK
     bigint user_id FK
+    uuid conversation_id
+    text title
+    timestamptz deleted_at
   }
-  sa_users ||--o{ sa_chat_audit_requests : user_id
   sa_users ||--o{ sa_chat_conversation_metadata : user_id
+  sa_users ||--o{ sa_chat_audit_requests : user_id
   sa_users ||--o{ sa_chat_messages : user_id
   sa_users ||--o{ sa_payments : user_id
   sa_users ||--o{ sa_user_consents : user_id
@@ -60,8 +63,8 @@ erDiagram
 | `sa_free_used_identities` | 탈퇴한 사람이 이미 쓴 무료 비교. 1년 뒤 지움. 사용자 번호와 이어지지 않음 |
 | `sa_payments` | 구독 결제 주문. 지금은 토스페이먼츠 테스트 키로만 (실제 돈 안 나감) |
 | `sa_chat_messages` | chatbot 대화 [추가만][확장]: chatbot 과 주고받은 말과 함수 호출. 실행 요청은 확인을 받은 기록이 남음 |
-| `sa_chat_audit_requests` | (DB 설명 없음) |
-| `sa_chat_conversation_metadata` | (DB 설명 없음) 사용자가 바꾼 대화 제목과 삭제 표시. 대화 원문은 그대로 둠 |
+| `sa_chat_audit_requests` | 대화 감사 요청 |
+| `sa_chat_conversation_metadata` | 사용자별 대화 제목 및 삭제 표시. `(user_id, conversation_id)` 는 유일하다. 원본 메시지·감사 기록·체크포인트는 유지한다. |
 
 ## 등록·후보
 
@@ -187,7 +190,7 @@ erDiagram
 | `sa_golden_trajectories` | 골든 궤적 [잠금]: 정답 판정이 미리 정해진 실행 기록 예시. 채점기를 바꿀 때마다 예상대로 판정되는지 시험 |
 | `sa_env_checks` | 평가팩 점검 기록 [추가만]: 연습 환경 검증 3가지, 대체 도구, 버전 변경, 골든 궤적 테스트 결과를 한 곳에 기록 |
 | `sa_task_exposures` | 문항 열람 기록 [추가만]: 개선하려고 실패 내용을 들여다본 문항. 이 문항은 효과 판정의 "새 문항"에서 빠짐 |
-| `sa_validation_runs` | 검증 실험·감시 -: 평가 방법 검증 E1~E6 과 매일 카나리아 감시 한 번 |
+| `sa_validation_runs` | 검증 실험·감시 -: 평가 방법 검증 E1–E6 과 매일 카나리아 감시 한 번 |
 
 ## 실험·실행
 

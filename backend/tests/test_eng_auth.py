@@ -308,7 +308,7 @@ def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
     client = browser()
     assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1", "subscription_krw": None}
     assert client.post("/api/auth/google/login", json={"consent_version": "old"}).status_code == 422
-    assert client.post("/api/diagnostics/external/basic", json={"questions": ["x"]}).status_code == 401
+    assert client.post("/api/diagnostics/external/compare", json={"questions": ["x"], "read_only_confirmed": True}).status_code == 401
     monkeypatch.delenv("SLOTAGENT_NAVER_CLIENT_SECRET")
     assert client.get("/api/auth/options").json()["providers"] == ["google", "github"]
     assert client.post("/api/auth/naver/login", json={}).status_code == 501

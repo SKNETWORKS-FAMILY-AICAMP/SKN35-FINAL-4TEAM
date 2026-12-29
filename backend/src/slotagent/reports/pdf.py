@@ -109,11 +109,14 @@ def _bar(value, maximum, width, color):
     return drawing
 
 
-def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
+def render_report_pdf(report: dict, *, demo: bool = False, hide_unavailable_monthly: bool = False) -> bytes:
     content = report["content"]
     candidates = content.get("candidates", [])
     by_label = {c["label"]: c for c in candidates}
     pairs = content.get("comparison_table") or []
+    if hide_unavailable_monthly:
+        pairs = [{**pair, "rows": [row for row in pair["rows"]
+                 if row["metric"] != "예상 월 비용" or row["change"] != _MISSING]} for pair in pairs]
     premises = content.get("premises") or []
     evidence = content["evidence"]
     risks = content.get("risks") or ["저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다."]
@@ -193,14 +196,17 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     def panel_grid(rows, *, height=71):
         gap = 13
         cell_width = (width - gap) / 2
-        cells = [[panel(left, cell_width, height=height, padding=13, vertical=7), "",
-                  panel(right, cell_width, height=height, padding=13, vertical=7)] for left, right in rows]
+        cells = [[panel(row[0], width if len(row) == 1 else cell_width, height=height, padding=13, vertical=7), "",
+                  panel(row[1], cell_width, height=height, padding=13, vertical=7) if len(row) > 1 else ""] for row in rows]
         result = Table(cells, colWidths=[cell_width, gap, cell_width], hAlign="LEFT", spaceAfter=4)
         result.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
                                     ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                     ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                     ("TOPPADDING", (0, 0), (-1, -1), 0),
                                     ("BOTTOMPADDING", (0, 0), (-1, -1), 9)]))
+        for index, row in enumerate(rows):
+            if len(row) == 1:
+                result.setStyle(TableStyle([("SPAN", (0, index), (2, index))]))
         return result
 
     def card(label, value, detail_text, *, warning=False):
@@ -240,6 +246,7 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     a, b = by_label.get(base, {}), by_label.get(challenger, {})
     ac, bc = a.get("monthly_cost_krw"), b.get("monthly_cost_krw")
     change = bc - ac if ac is not None and bc is not None else None
+    show_monthly_summary = change is not None or not hide_unavailable_monthly
     cost_pct = abs(change / ac) if change is not None and ac else None
     ca, _ = scope_rates(base)
     cb, outside = scope_rates(challenger)
@@ -286,10 +293,12 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     cost_value = _percent(cost_pct) if cost_pct is not None else (_MISSING if change is None else _money(abs(change)))
     common_value = "표시 제한" if hidden else f"{common_delta:+.1f}%p" if common_delta is not None else _MISSING
     scope_value = _percent(outside)
+    summary_cards = [card("전체 성공률 차이", success_value,
+              f"{base} {success['baseline']} → {challenger} {success['candidate']}" if success and not hidden else "저장 비교값 없음 또는 표시 제한")]
+    if show_monthly_summary:
+        summary_cards.append(card(cost_label, cost_value, f"월 기준 대비 {change:+,.2f}원 (추정)" if change is not None else "저장된 월 비용 없음"))
     story.append(panel_grid([
-        [card("전체 성공률 차이", success_value,
-              f"{base} {success['baseline']} → {challenger} {success['candidate']}" if success and not hidden else "저장 비교값 없음 또는 표시 제한"),
-         card(cost_label, cost_value, f"월 기준 대비 {change:+,.2f}원 (추정)" if change is not None else "저장된 월 비용 없음")],
+        summary_cards,
         [card("공통 범위 성공률 차이", common_value,
               f"{base} {_percent(ca)} → {challenger} {_percent(cb)}" if not hidden and ca is not None and cb is not None else "공통 범위 집계 없음 또는 표시 제한"),
          card(f"후보 {_short(challenger, 16) if challenger else ''} 범위 밖 비율", scope_value,
@@ -310,15 +319,16 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
                            and ("신뢰구간" in e["text"] or "% 구간" in e["text"])), None)
             if legacy:
                 add(_short(legacy, 140), small)
-    section("월 비용 영향 (예상)")
-    maximum = max((v for v in (ac, bc) if v is not None), default=0)
-    cost_rows = [[p(f"{'기준' if label == base else '후보'} {label}", label_style), _bar(value, maximum, width * .59 - 12, role_color(label)), p(_money(value), value_style)]
-                 for label, value in ((base, ac), (challenger, bc)) if label]
-    if cost_rows:
-        story.append(table(cost_rows, [.17, .59, .24], padding=3, border=False))
-    else:
-        add("저장된 후보별 비교 비용 없음", small)
-    add(_short(assumption, 150) if assumption else "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", small)
+    if show_monthly_summary:
+        section("월 비용 영향 (예상)")
+        maximum = max((v for v in (ac, bc) if v is not None), default=0)
+        cost_rows = [[p(f"{'기준' if label == base else '후보'} {label}", label_style), _bar(value, maximum, width * .59 - 12, role_color(label)), p(_money(value), value_style)]
+                     for label, value in ((base, ac), (challenger, bc)) if label]
+        if cost_rows:
+            story.append(table(cost_rows, [.17, .59, .24], padding=3, border=False))
+        else:
+            add("저장된 후보별 비교 비용 없음", small)
+        add(_short(assumption, 150) if assumption else "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", small)
     section("실험 전체 위험 요인" if multi_pair else "위험 요인")
     prioritized = sorted(risks, key=lambda v: 0 if "금지 행동 기록" in v else 1)
     story.append(panel([p(f"{i:02d}  {_short(risk, 100)}", body)
@@ -367,11 +377,12 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     if not pairs:
         add("저장된 통합 비교표 없음 · 비교 근거는 후속 페이지 참조")
     add("기준 대비 차이 = 후보 - 기준. 비교 가능 문항에 한하며 순위표가 아닙니다.", small)
-    show_cost_detail = len(pairs) != 1 or len(candidates) != 2 or not metric_row(pair, "예상 월 비용")
+    cost_candidates = [c for c in candidates if not hide_unavailable_monthly or c.get("monthly_cost_krw") is not None]
+    show_cost_detail = (len(pairs) != 1 or len(candidates) != 2 or not metric_row(pair, "예상 월 비용")) and bool(cost_candidates)
     if show_cost_detail:
         section("후보별 월 비용 상세")
     baseline_cost = next((c.get("monthly_cost_krw") for c in candidates if c["role"] == "baseline"), None)
-    for candidate in candidates:
+    for candidate in cost_candidates:
         value = candidate.get("monthly_cost_krw")
         delta = f" (기준 대비 {value - baseline_cost:+,.2f}원)" if value is not None and baseline_cost is not None and candidate["role"] != "baseline" else ""
         if show_cost_detail:

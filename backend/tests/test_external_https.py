@@ -21,7 +21,7 @@ from slotagent.api.external_https import HttpsDiagnosticError, HttpsTarget, reso
 
 KEY = "local-fixture-secret-key"
 TARGET = "https://diagnostic.example/v1/agent"
-ROUTE = "/api/diagnostics/external/basic"
+ROUTE = "/api/diagnostics/external/compare"
 
 
 @pytest.mark.parametrize("endpoint", [
@@ -175,35 +175,39 @@ def client(monkeypatch):
     monkeypatch.setenv("SLOTAGENT_BASIC_DIAGNOSTIC_MODE", "external_https")
     monkeypatch.setenv("SLOTAGENT_BASIC_DIAGNOSTIC_ENDPOINT", TARGET)
     monkeypatch.setenv("SLOTAGENT_BASIC_DIAGNOSTIC_KEY", KEY)
+    monkeypatch.setenv("SLOTAGENT_BASIC_DIAGNOSTIC_B_MODE", "external_https")
+    monkeypatch.setenv("SLOTAGENT_BASIC_DIAGNOSTIC_B_ENDPOINT", TARGET + "/variant")
+    monkeypatch.setenv("SLOTAGENT_BASIC_DIAGNOSTIC_B_KEY", KEY)
     monkeypatch.setattr(external_diagnostics, "_external_attempts", external_diagnostics.deque())
     with TestClient(create_app(lambda: pytest.fail("Must not use DB"))) as http:
         yield http
 
 
 def test_external_report_and_rate_limit(client, local_tls):
-    questions = {"questions": ["q1", "q2", "q3", "q4", "q5"]}
-    for _ in range(2):
-        response = client.post(ROUTE, json=questions)
-        assert response.status_code == 200
-        report = response.json()
-        assert report["scope"] == "external_https" and report["summary"]["succeeded"] == 5
-        assert KEY not in response.text
-    assert client.post(ROUTE, json={"questions": ["over limit"]}).status_code == 429
+    questions = {"questions": ["q1", "q2", "q3", "q4", "q5"], "read_only_confirmed": True}
+    response = client.post(ROUTE, json=questions)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["scope"] == {"A": "external_https", "B": "external_https"}
+    assert all(row[label]["status"] == "ok" for row in report["results"] for label in ("A", "B"))
+    assert KEY not in response.text
+    assert client.post(ROUTE, json=questions).status_code == 429
     assert len(local_tls) == 10
 
 
 def test_external_blocked_dns_stops_before_send(client, monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **kw: [answers("8.8.8.8"), answers("127.0.0.1")])
-    response = client.post(ROUTE, json={"questions": ["one", "two"]})
+    response = client.post(ROUTE, json={"questions": ["one", "two"], "read_only_confirmed": True})
     report = response.json()
-    assert report["summary"]["stopped_reason"] == "blocked_address" and report["summary"]["skipped"] == 1
-    assert report["results"][0]["error_code"] == "blocked_address"
+    for label in ("A", "B"):
+        assert report["results"][0][label]["error_code"] == "blocked_address"
+        assert report["results"][1][label]["status"] == "not_run"
 
 
 def test_external_disabled_without_mode_and_key_not_accepted(client, monkeypatch):
-    assert client.post(ROUTE, json={"questions": ["one"], "api_key": "client-secret"}).status_code == 422
+    assert client.post(ROUTE, json={"questions": ["one"], "api_key": "client-secret", "read_only_confirmed": True}).status_code == 422
     monkeypatch.delenv("SLOTAGENT_BASIC_DIAGNOSTIC_MODE")
-    assert client.post(ROUTE, json={"questions": ["one"]}).status_code == 503
+    assert client.post(ROUTE, json={"questions": ["one"], "read_only_confirmed": True}).status_code == 503
 
 def test_untrusted_tls_ca_stops_before_request(local_tls, monkeypatch):
     monkeypatch.setattr(ssl, "create_default_context", lambda: ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT))
@@ -214,7 +218,7 @@ def test_untrusted_tls_ca_stops_before_request(local_tls, monkeypatch):
 def test_only_one_external_batch_at_a_time(client):
     assert external_diagnostics._external_lock.acquire(blocking=False)
     try:
-        assert client.post(ROUTE, json={"questions": ["busy"]}).status_code == 429
+        assert client.post(ROUTE, json={"questions": ["busy"], "read_only_confirmed": True}).status_code == 429
         assert not external_diagnostics._external_attempts
     finally:
         external_diagnostics._external_lock.release()

@@ -7,10 +7,11 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/experiments/*/attempt-costs", route => route.fulfill({ status: 404, json: {} }));
 });
 
-for (const mode of ["complete", "missing", "zero", "unavailable"] as const) test(`monthly cost simulation: ${mode}`, async ({ page }) => {
+for (const mode of ["complete", "missing", "zero", "unavailable", "stored"] as const) test(`monthly cost simulation: ${mode}`, async ({ page }) => {
   const { kind: _kind, ...legacyReport } = example.report_content[0];
-  const candidates = legacyReport.candidates.map(({ monthly_cost_krw: _cost, ...candidate }) => candidate);
-  const content = { ...legacyReport, candidates, comparison_table: legacyReport.comparison_table.map(pair => ({ ...pair, rows: pair.rows.map(row => row.metric === "예상 월 비용" ? { ...row, baseline: "산출 불가", candidate: "산출 불가", change: "산출 불가" } : row) })) };
+  const candidates = legacyReport.candidates.map(({ monthly_cost_krw: _cost, ...candidate }) => mode === "stored" ? { ...candidate, monthly_cost_krw: 123 } : candidate);
+  const storedAssumption = "예상 월 비용 = 풀이 1회 평균 기록 비용 × 월 3,000회 (환경 오류 제외 최종 시행 기준). 실제 청구액은 아닙니다.";
+  const content = { ...legacyReport, candidates, premises: ["평가 한계(G0): 사용한 문항과 환경에 한정합니다.", storedAssumption], comparison_table: legacyReport.comparison_table.map(pair => ({ ...pair, rows: pair.rows.map(row => row.metric === "예상 월 비용" ? { ...row, baseline: "산출 불가", candidate: "산출 불가", change: "산출 불가" } : row) })) };
   await page.route("**/api/auth/options", route => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
   await page.route("**/api/experiments/96/comparison-summary", route => route.fulfill({ json: { kind: "standard", summary: null } }));
   await page.route("**/api/experiments/96/status", route => route.fulfill({ json: { status: "done", trials: { pending: 0, running: 0, finished: 20, error: 0, cancelled: 0 }, trials_total: 20, cost_krw: 0 } }));
@@ -25,8 +26,14 @@ for (const mode of ["complete", "missing", "zero", "unavailable"] as const) test
   // 후보 카드마다 "한 달 예상 비용" 칸이 있으므로, 카드 영역 전체에서 값을 찾는다
   const card = page.getByRole("region", { name: "핵심 비교 지표" });
   const row = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "예상 월 비용", exact: true }) });
-  await expect(card).toContainText("월 호출 수 입력 필요");
+  const premises = page.getByRole("region", { name: "평가 전제 및 해석 한계" });
+  await expect(card).toContainText(mode === "stored" ? "123원" : "월 호출 수 입력 필요");
+  await expect(premises).toContainText(mode === "stored" ? storedAssumption : "월 호출 수 미입력");
   await input.fill("3000");
+  await expect(premises).toContainText("월 3,000회");
+  await expect(premises).not.toContainText(storedAssumption);
+  await expect(premises).toContainText("평가 한계(G0): 사용한 문항과 환경에 한정합니다.");
+  for (const link of await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).all()) await expect(link).toHaveAttribute("href", "/api/reports/86/pdf?monthly_calls=3000");
   if (mode === "unavailable") {
     await expect(page.getByText("평균 비용을 불러오지 못했습니다.", { exact: false })).toBeVisible();
     await expect(card).toContainText("산출 불가");
@@ -39,13 +46,20 @@ for (const mode of ["complete", "missing", "zero", "unavailable"] as const) test
     const delta = mode === "missing" ? "산출 불가" : mode === "zero" ? "-41,055원" : "-10,680원";
     await expect(row).toContainText(delta);
     await input.fill("10000");
+    for (const link of await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).all()) await expect(link).toHaveAttribute("href", "/api/reports/86/pdf?monthly_calls=10000");
     for (const section of [card, row]) await expect(section).toContainText("136,850원");
   }
+  await input.fill("10000");
+  await expect(premises).toContainText("월 10,000회");
+  await expect(premises).not.toContainText("월 3,000회");
   await input.fill("-1");
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByText("1 이상의 정수 호출 수를 입력해 주십시오.")).toBeVisible();
+  await expect(premises).toContainText("월 호출 수가 올바르지 않아");
+  await expect(premises).not.toContainText("월 10,000회");
   await input.fill("");
-  await expect(card).toContainText("월 호출 수 입력 필요");
+  await expect(card).toContainText(mode === "stored" ? "123원" : "월 호출 수 입력 필요");
+  await expect(premises).toContainText(mode === "stored" ? storedAssumption : "월 호출 수 미입력");
   for (const link of await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).all()) await expect(link).toHaveAttribute("href", "/api/reports/86/pdf");
 });
 
@@ -257,13 +271,13 @@ test("draft run requires quote and budget before sending a single start request"
   await expect(approval.getByText("100원 이상이어야 시작할 수 있습니다.")).toBeVisible();
   await expect(start).toBeDisabled();
   expect(requests).toBe(0);
-  await approval.getByLabel("실행 예산 (원)").fill("1");
+  await approval.getByLabel("이번 실행에 쓸 예산 (원)").fill("1");
   await expect(approval.getByText("99원 더 넣어야 시작할 수 있습니다.")).toBeVisible();
   await expect(start).toBeDisabled();
-  await approval.getByRole("button", { name: "최소 금액 100원" }).click(); // 빠른 입력 버튼은 예산 칸을 채운다
-  await expect(approval.getByLabel("실행 예산 (원)")).toHaveValue("100");
+  await approval.getByRole("button", { name: "딱 맞게 100원" }).click(); // 빠른 입력 버튼은 예산 칸을 채운다
+  await expect(approval.getByLabel("이번 실행에 쓸 예산 (원)")).toHaveValue("100");
   await expect(start).toBeEnabled();
-  await approval.getByLabel("실행 예산 (원)").fill("1000");
+  await approval.getByLabel("이번 실행에 쓸 예산 (원)").fill("1000");
   await expect(approval.getByText("최대 예상 비용보다 900원 여유가 있습니다.")).toBeVisible();
   await expect(approval.getByRole("checkbox")).toHaveCount(0); // 실행 동의 체크박스 없이 버튼 승인만으로 시작한다
   expect(requests).toBe(0);

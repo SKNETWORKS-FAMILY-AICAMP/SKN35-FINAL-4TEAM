@@ -79,7 +79,7 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
   const account = owner(identity);
   // Keep the existing explicitly labelled example for non-members on demo screens.
   // A real experiment URL always uses the authenticated widget (or login prompt).
-  if (identity.kind === "checking" || (pathname === "/" && experimentId === undefined && identity.kind !== "member")) return null;
+  if (identity.kind === "checking" || (pathname === "/" && experimentId === undefined && (identity.kind !== "member" || query.get("view") === "result"))) return null;
 
   // One launcher per page: guests get the public example; authenticated users get the real API.
   if (identity.kind === "guest" && PUBLIC_DEMO_PATHS.has(pathname)) return <PublicBot />;

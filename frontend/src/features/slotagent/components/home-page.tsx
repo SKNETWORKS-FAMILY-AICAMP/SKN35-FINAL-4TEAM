@@ -27,7 +27,6 @@ type Props = {
 };
 
 const order: CandidateId[] = ["B", "C", "A"];
-const sourceNote = "연습용 GitHub 데이터로 46문제를 2번씩 푼 예시입니다 · 채점 확인 전";
 
 // 판정 구간은 규칙을 설명하려고 그린 값이며 측정 결과가 아닙니다. 축은 -15 ~ +15%p.
 const verdicts = [
@@ -151,9 +150,8 @@ export function HomePage({ account, dailyCalls, onNavigate, onStart, onExample, 
       <section className="hm-hero" aria-labelledby="hm-title">
         <div className="hm-lead">
           <h1 id="hm-title" tabIndex={-1}>바꾸기 전, <span>시험부터</span></h1>
-          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험합니다.<br />바꿔도 될지 판정해 드립니다.</p>
+          <p>에이전트의 자리 하나만 바꿔서 같은 문제로 시험합니다.<br />바꿔도 될지 판정해 드립니다.</p>
           <div className="hm-actions">{showsMenu(account) && <button type="button" className="hm-btn" onClick={onStart}>첫 비교 시작하기</button>}{register(showsMenu(account) ? "hm-btn quiet" : "hm-btn")}{account.status === "out" && <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
-          <p className="hm-source">{sourceNote}</p>
         </div>
         <div className="hm-stage flow">
           <HeroFlow inserted={inserted} reasons={heroReason} onInsert={setInserted} onSpinning={setSpinning} />

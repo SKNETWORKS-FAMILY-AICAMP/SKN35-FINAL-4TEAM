@@ -35,7 +35,7 @@ async function makeExample(page: Page, picks: string[]) {
   await expect(page.getByRole("heading", { name: "비교 실행 전 비용 확인" })).toBeVisible();
 }
 async function approveExample(page: Page) {
-  await page.getByRole("button", { name: /^최소 금액/ }).click();
+  await page.getByRole("button", { name: /^딱 맞게/ }).click();
   await page.getByRole("button", { name: "승인하고 비교 시작" }).click();
 }
 const verdictLabel = (page: Page) => page.locator(".live-verdict-label");
@@ -43,7 +43,7 @@ test("chosen focus metrics (performance, cost, speed) are optional and lead the 
   await page.goto("/");
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "새 비교", exact: true }).click();
   await openExample(page);
-  const focus = page.getByRole("button", { name: /무엇을 중요하게 보시겠습니까/ });
+  const focus = page.getByRole("button", { name: "중점 기준", exact: true });
   await expect(focus).toBeVisible();
   await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
   await page.getByRole("checkbox", { name: /필요한 것만/ }).check();
@@ -51,7 +51,7 @@ test("chosen focus metrics (performance, cost, speed) are optional and lead the 
   await focus.click();
   await page.getByRole("checkbox", { name: /^속도/ }).check();
   await page.getByRole("checkbox", { name: /^비용/ }).check();
-  await expect(page.locator(".lv-summary-pair")).toContainText("비용 · 속도");
+  await expect(page.locator(".lv-checklist")).toContainText("비용 · 속도");
   await page.screenshot({ path: `test-results/focus-setup-${test.info().project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "저장하고 실행 화면으로" }).click();
   await approveExample(page);
@@ -78,7 +78,7 @@ test("example comparison runs through the same screens as a real one and survive
   await expect(page.getByText("예시 기록을 다시 보여 주는 비교입니다.", { exact: false })).toBeHidden(); // 다 고르기 전에는 계획이 없다
   await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
   await page.getByRole("checkbox", { name: /필요한 것만/ }).check();
-  await expect(page.locator(".live-plan")).toContainText("46문제 × 2번 × 2개 구성");
+  await expect(page.locator(".live-plan")).toContainText("기준·후보 2 × 문제 46 × 반복 2");
   await expect(page.getByText("예시 기록을 다시 보여 주는 비교입니다.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "저장하고 실행 화면으로" }).click();
   await expect(page.getByRole("heading", { name: "비교 실행 전 비용 확인" })).toBeVisible();
@@ -168,10 +168,11 @@ test("example run needs an approved budget and can be stopped like a real one", 
   await openExample(page);
   await makeExample(page, ["필요한 것만"]);
   await page.screenshot({ path: `test-results/settings-${test.info().project.name}.png`, fullPage: true });
-  await page.getByLabel("실행 예산 (원)").fill("40");
+  await page.getByLabel("이번 실행에 쓸 예산 (원)").fill("40");
   await expect(page.getByRole("button", { name: "승인하고 비교 시작" })).toBeDisabled();
   await approveExample(page);
   await page.getByRole("button", { name: "비교 멈추기" }).click();
+  await page.getByRole("dialog", { name: "비교를 멈추시겠습니까?" }).getByRole("button", { name: "멈추기", exact: true }).click();
   await expect(page.getByText("직접 멈춘 비교입니다.", { exact: false })).toBeVisible();
   // 예시 결과 화면(주소로 여는 공개 예시)은 따로 남아 있다
   await page.goto("/?view=result&example=1");
@@ -224,7 +225,7 @@ test("API registration explains diagnosis and never enables replacement verdicts
   await openRegistration(page);
   await expect(page.getByRole("heading", { name: "API 주소만 있습니다" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "준비 중인 방식" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics");
+  await expect(page.getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await page.getByRole("button", { name: /API 주소 적어 두기/ }).click();
   await expect(page.getByRole("link", { name: "서버 지정 API A/B 비교 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
@@ -237,8 +238,8 @@ test("API registration explains diagnosis and never enables replacement verdicts
   await page.screenshot({ path: `test-results/registration-${test.info().project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "이 브라우저에 저장", exact: true }).click();
   await page.getByRole("button", { name: /비교 만들기로/ }).click(); // 브라우저에 둔 에이전트는 카드를 누르면 바로 다음 단계로 간다
-  await expect(page.getByText("서버 지정 API의 실제 응답 진단과 A/B 참고 비교는 가능하지만", { exact: false })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics");
+  await expect(page.getByText("서버 지정 API의 A/B 참고 비교는 가능하지만", { exact: false })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await expect(page.getByRole("button", { name: "저장하고 실행 화면으로" })).toHaveCount(0); // 교체 비교는 만들 수 없다
 });
 
@@ -380,7 +381,7 @@ test("example explains that it only has final evaluation questions", async ({ pa
   await page.goto("/?view=test&step=1");
   await openExample(page);
   await page.getByRole("radio", { name: /연습 문항/ }).check();
-  await page.getByRole("button", { name: /무엇과 비교하시겠습니까/ }).click();
+  await page.getByRole("button", { name: "비교 대상", exact: true }).click();
   await page.getByRole("checkbox", { name: /필요한 것만/ }).check();
   await expect(page.locator(".live-plan")).toContainText("예시 기록은 최종 평가 문항으로만 볼 수 있습니다.");
   await expect(page.getByRole("button", { name: "저장하고 실행 화면으로" })).toBeDisabled();

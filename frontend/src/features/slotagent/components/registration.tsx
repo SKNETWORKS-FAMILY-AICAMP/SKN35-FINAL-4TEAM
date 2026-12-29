@@ -264,12 +264,11 @@ export function Registration({ method, step, runnerLocked, signedIn, onPlace, on
       {gets}</>;
     // API 칸은 칸 안에서 할 일을 고른다. 칩(얻는 것)은 다른 칸처럼 맨 아래에 둬 세 칸의 줄을 맞춘다.
     if (id === "api") return <section className="select-card method-tile api-tile" key={id} aria-labelledby="api-tile-title">
-      <span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3 id="api-tile-title">{item.title}</h3><p>{item.description}</p>
+      <span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3 id="api-tile-title">{item.title}<span className="pill no-verdict">판정 없음</span></h3><p>{item.description}</p>
       <div className="api-tile-actions">
         <button type="button" className="api-tile-save" onClick={() => { setUploaded(null); setTools([]); setAccess([]); setFile(""); setDiscovery("pending"); setConfirmed(false); setWriteMode("mock"); setError(""); setMethod(id); }}><PencilLine size={16} aria-hidden="true" /><span className="api-tile-save-label">API 주소 적어 두기</span><span className="api-tile-save-sub">요청은 보내지 않습니다</span></button>
-        <p className="api-tile-note">응답 진단 · 참고용이라 채점·교체 판정은 하지 않습니다</p>
-        <Button size="sm" asChild><Link href="/api-diagnostics" aria-label="외부 API 기본 진단 시작하기">기본 진단</Link></Button>
-        <Button size="sm" variant="outline" asChild><Link href="/api-diagnostics/compare" aria-label="외부 API 비교 진단 시작하기">비교 진단</Link></Button>
+        <p className="api-tile-note">A/B 비교 · 참고용이라 채점·교체 판정은 하지 않습니다</p>
+        <Button size="sm" asChild><Link href="/api-diagnostics/compare" aria-label="외부 API 비교 진단 시작하기">비교 진단</Link></Button>
       </div>
       {gets}</section>;
     if (both && !runnerLocked) return <section className="select-card method-tile api-tile" key={id} aria-labelledby="runner-tile-title">
@@ -308,7 +307,7 @@ export function Registration({ method, step, runnerLocked, signedIn, onPlace, on
         {error && <p role="alert" className="err mt-4">{error}</p>}{leaveConfirm}
         <div className="page-actions"><Button variant="outline" onClick={leave}>취소</Button><Button onClick={saveApi}><Plus size={16} /> 이 브라우저에 저장</Button></div>
       </div>
-      <div className="api-memo-diag"><p><b>응답이 괜찮은지 실제로 보고 싶다면</b>서버에 정해 둔 API로 응답·걸린 시간·오류를 진단합니다.</p><span className="api-memo-links"><Link href="/api-diagnostics" aria-label="서버 지정 API로 기본 진단 시작하기">기본 진단</Link><Link href="/api-diagnostics/compare" aria-label="서버 지정 API A/B 비교 시작하기">A/B 비교</Link></span></div>
+      <div className="api-memo-diag"><p><b>두 에이전트의 응답을 비교하려면</b>서버에 정해 둔 두 API의 응답·걸린 시간·오류를 비교합니다.</p><span className="api-memo-links"><Link href="/api-diagnostics/compare" aria-label="서버 지정 API A/B 비교 시작하기">A/B 비교</Link></span></div>
     </div>;
   }
 

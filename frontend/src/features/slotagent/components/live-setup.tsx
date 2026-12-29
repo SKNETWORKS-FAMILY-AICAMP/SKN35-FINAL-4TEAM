@@ -367,7 +367,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
 
   // 화면 칸. 에이전트를 여기서 등록하는 경우에만 등록 칸이 1번이 된다
   const sections: { id: SectionId; title: string; short: string; value: string; done: boolean; optional?: boolean; body: () => ReactNode }[] = slot ? [
-    { id: "pack", title: "어떤 문제로 시험하시겠습니까?", short: "시험 문제", value: ownTools ? "내 도구로 만든 문제" : pack ? `${pack.name} ${pack.version}` : "", done: ownTools || (!!pack && packFits(fit)), body: () => <>
+    { id: "pack", title: "시험 문제", short: "시험 문제", value: ownTools ? "내 도구로 만든 문제" : pack ? `${pack.name} ${pack.version}` : "", done: ownTools || (!!pack && packFits(fit)), body: () => <>
       {registered && agent && <div className="field"><label htmlFor="practice-slot">바꿔 볼 부분</label>
         <select id="practice-slot" value={slotId ?? ""} disabled={locked} onChange={(e) => chooseSlot(agent.agent_version_id, Number(e.target.value))}>
           {agent.slots.filter((s) => s.comparable).map((s) => <option key={s.slot_id} value={s.slot_id}>{s.name}</option>)}
@@ -443,7 +443,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
         })}</div>}
       {opponent && extra.length > 0 && <p role="status" className="small muted mt-2">상대: {opponent.name} (후보 #{extra[0]})</p>}
       {externalAllowed && jsonField}
-    </> } : { id: "pick", title: "무엇과 비교하시겠습니까?", short: "비교할 후보", value: pickedNames.join(" · "), done: extra.length > 0 && countMatches, body: () => <>
+    </> } : { id: "pick", title: "비교 대상", short: "비교 대상", value: pickedNames.join(" · "), done: extra.length > 0 && countMatches, body: () => <>
       <p className="small muted lv-lead">지금 쓰는 구성을 기준으로, 고른 후보가 더 나은지 봅니다. {draft?.candidate_count ? `SlotBot 초안대로 후보 ${candidateLimit}개를 골라 주십시오.` : "최대 2개까지 고를 수 있습니다."}</p>
       {/* 기준과 후보를 같은 모양으로 나란히 두어 무엇과 무엇을 비교하는지 한눈에 보이게 한다 */}
       {(baseline || saved.length > 0) && <div className={`lv-vs${saved.length ? "" : " is-solo"}`}>
@@ -470,8 +470,8 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
       {jsonField}
       {candidateError && !registered && <p role="status">{candidateError}</p>}
     </> },
-    ...(ownTools ? [] : [{ id: "focus" as const, title: "무엇을 중요하게 보시겠습니까?", short: "중점", value: focusText, done: focusPick.length > 0, optional: true, body: () => <>
-      <p className="small muted lv-lead">결과 화면에서 고른 지표를 먼저 보여 드립니다. 여러 개를 고를 수 있고, 고르지 않아도 저장할 수 있습니다. 채택 판정 방식은 바뀌지 않습니다.</p>
+    ...(ownTools ? [] : [{ id: "focus" as const, title: "중점 기준", short: "중점 기준", value: focusText, done: focusPick.length > 0, optional: true, body: () => <>
+      <p className="small muted lv-lead">결과 화면에서 고른 지표를 먼저 보여 드립니다.<br />여러 개를 고를 수 있고, 고르지 않아도 저장할 수 있습니다. 채택 판정 방식은 바뀌지 않습니다.</p>
       <fieldset className="lv-choices lv-three" disabled={locked}>
         <legend className="sr-only">중요하게 볼 지표</legend>
         {FOCUS_OPTIONS.map((option) => <label key={option.id} className="lv-choice lv-check">
@@ -486,12 +486,9 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   const gated = wholeAgent && !externalAllowed;
   const autoOpen = gated ? "pick" : needsPracticeTools ? "pack" : sections.find((section) => !section.done && !section.optional)?.id ?? null;
   const openId = open === undefined ? autoOpen : open;
-  // 고르지 않아도 되는 칸은 저장 조건에 넣지 않는다
-  const required = sections.filter((section) => !section.optional);
-  const doneCount = required.filter((section) => section.done).length;
 
   return <>
-    <div className="screen-title"><h1 tabIndex={-1}>{wholeAgent ? "에이전트 비교 만들기" : "비교 만들기"}</h1><p className="muted">{wholeAgent ? "내 에이전트와 다른 에이전트에게 같은 문제를 풀게 해서 비교합니다." : "지금 쓰는 구성과 새 후보에게 같은 문제를 풀게 해서 어느 쪽이 나은지 봅니다."} 고른 칸은 접히고 다음 칸이 열립니다.</p></div>
+    <div className="screen-title"><h1 tabIndex={-1}>{wholeAgent ? "에이전트 비교 만들기" : "비교 만들기"}</h1></div>
     {!embedded && <ol className="live-steps" aria-label="진행 단계">
       <li className={registered || agent ? "done" : "on"}><i aria-hidden="true">{registered || agent ? "✓" : 1}</i>에이전트 등록</li>
       <li className={registered || agent ? "on" : ""} aria-current={registered || agent ? "step" : undefined}><i aria-hidden="true">2</i>비교 만들기</li>
@@ -542,7 +539,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
           <h2><button type="button" aria-expanded={isOpen} aria-controls={`lv-${section.id}`} onClick={() => setOpen(isOpen ? null : section.id)}>
             <span className="lv-n" aria-hidden="true">{done ? "✓" : firstNumber + index}</span>{section.title}
           </button></h2>
-          {!isOpen && <span className="lv-val">{section.value || <span className="muted">{section.optional ? "골라도 되고 안 골라도 됩니다" : "아직 안 골랐습니다"}</span>}<span className="lv-change" aria-hidden="true">{section.value ? "바꾸기" : "고르기"}</span></span>}
+          {!isOpen && <span className="lv-val">{section.value || <span className="muted">{section.optional ? "[선택]" : "[필수]"}</span>}<span className="lv-change" aria-hidden="true">{section.value ? "변경하기" : "선택하기"}</span></span>}
         </div>
         <div id={`lv-${section.id}`} className="lv-body" hidden={!isOpen}>{section.body()}</div>
       </section>;
@@ -555,32 +552,36 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
     </section>}
     </div>
     {slot && <aside className="card live-summary" aria-labelledby="live-summary-title">
-      <h2 id="live-summary-title">이번 비교</h2>
-      <div>
-        <div className="lv-meter" aria-hidden="true"><span style={{ width: `${required.length ? doneCount / required.length * 100 : 0}%` }} /></div>
-        <p className="small muted mt-1">{gated ? "Plus 구독 회원만 저장할 수 있습니다" : doneCount === required.length ? "다 골랐습니다" : `${required.length - doneCount}개 더 고르면 저장할 수 있습니다`}</p>
+      <div className="lv-sum-head">
+        <h2 id="live-summary-title">이번 비교</h2>
+        {gated && <p role="status" className="small muted">Plus 구독 회원만 저장할 수 있습니다</p>}
       </div>
       {ownTools ? <p className="small muted">결과는 왼쪽 아래에 바로 나옵니다. 저장되지 않으니 필요하면 따로 적어 두십시오.</p> : <>
+      {/* 왼쪽 칸 순서 그대로 한 줄씩 둔다. 체크 표시와 남은 개수가 진행 막대를 대신한다. 칸은 왼쪽에서 연다 */}
+      <ol className="lv-checklist">
+        {sections.map((section) => { const ok = section.done && !!section.value; return <li key={section.id} className={ok ? "is-done" : "is-todo"}>
+          <span className="lv-mark" aria-hidden="true">{ok ? "✓" : ""}</span>
+          <div><small>{section.short}</small>
+            {ok ? <b>{section.value}</b> : <b className="is-empty">{section.optional ? "선택 사항" : "미선택"}</b>}
+            {section.id === "pick" && <span className="lv-row-note">{wholeAgent ? "내 에이전트는 지금 구성 그대로 씁니다" : `기준: ${baselineName ?? "불러오고 있습니다"}`}</span>}
+          </div></li>; })}
+      </ol>
       <div className="live-plan" aria-live="polite">
-        <small>시험 규모</small>
         {proposal ? <>
-          <p className="lv-trials">총 {proposal.trials.toLocaleString("ko-KR")}번</p>
-          <p className="small">{proposal.n_tasks}문제 × {proposal.reps}번 × {request?.candidate_ids.length ?? extra.length + 1}개 구성{!smoke && ` · 문제 종류 ${proposal.n_templates}가지`}</p>
-          <p className="small">예상 비용 {totalCost ?? "실행 화면에서 확인합니다"}{totalCost && <span className="muted"> (지난 실행 기준)</span>}</p>
-        </> : planning ? <p role="status" className="small muted">시험 규모를 계산하고 있습니다.</p>
+          <dl className="live-plan-list">
+            <div><dt>풀이 횟수</dt><dd><b>{proposal.trials.toLocaleString("ko-KR")}번</b></dd></div>
+            <div><dt>계산</dt><dd>{wholeAgent ? "에이전트 2" : `기준·후보 ${request?.candidate_ids.length ?? extra.length + 1}`} × 문제 {proposal.n_tasks} × 반복 {proposal.reps}</dd></div>
+            {!smoke && <div><dt>문제 유형</dt><dd>{proposal.n_templates}가지</dd></div>}
+          </dl>
+          <p className="small muted">{totalCost ? `예상 비용 ${totalCost} (지난 실행 기준)` : "비용은 실행 전 승인 화면에서 확인합니다."}</p>
+        </> : planning ? <p role="status" className="small muted">몇 번 푸는지 계산하고 있습니다.</p>
           : plan?.error ? <p role="alert" className="err">{plan.error}</p>
           : !countMatches && extra.length > 0 ? <p className="small muted">요청한 후보 {candidateLimit}개를 골라 주십시오. 지금 {candidateCount}개 골랐습니다.</p>
-          : <p className="small muted">다 고르면 바로 계산해 드립니다.</p>}
+          : <p className="small muted">다 고르면 몇 번 푸는지 바로 계산해 드립니다.</p>}
       </div>
       <Button onClick={create} disabled={locked || !proposal || restrictedSelection || !countMatches}>{experimentId ? "실행 화면으로 가는 중" : "저장하고 실행 화면으로"}</Button>
-      <p role="status" className="small muted lv-save-note">{experimentId ? "저장했습니다. 실행 화면으로 이동합니다." : "여기서는 저장만 하고, 실행은 다음 화면에서 시작합니다."}</p>
+      {experimentId && <p role="status" className="small muted lv-save-note">저장했습니다. 실행 화면으로 이동합니다.</p>}
       </>}
-      {/* 시험 문제·목적은 접힌 칸에 이미 보이므로, 여기에는 무엇과 무엇을 비교하는지만 둔다 */}
-      <dl className="lv-summary-pair">
-        <div><dt>비교 기준</dt><dd>{baselineName ?? "불러오고 있습니다"}</dd></div>
-        {sections.filter((section) => section.id === "pick" || section.id === "focus").map((section) => <div key={section.id}><dt>{section.short}</dt>{section.done && section.value ? <dd>{section.value}</dd> : <dd className="is-empty">{section.optional ? "고르지 않음" : "아직 안 골랐습니다"}</dd>}</div>)}
-      </dl>
-      <details className="live-tech"><summary>기술 정보</summary><p>에이전트 버전 #{versionId ?? "-"} · 슬롯 #{slot.slot_id} · 기준 후보 #{slot.baseline_candidate_id}{extra.map((id) => ` · 후보 #${id}`).join("")}{packId && ` · 문제 세트 #${packId}`}{experimentId && ` · 비교 #${experimentId}`}</p></details>
     </aside>}
     </div>
   </>;
