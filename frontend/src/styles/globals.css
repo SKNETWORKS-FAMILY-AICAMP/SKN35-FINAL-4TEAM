@@ -1160,10 +1160,11 @@ body:has(.sticky-actions) .hm-top { bottom: 170px; } /* 아래 고정 버튼 줄
 .agent-card .agent-tools ul { padding: 6px 0 4px 18px; font-size: 13px; }
 .agent-card .agent-tools > p { padding: 4px 0 0; }
 .agent-card .agent-tools-note { margin: 4px 0 0; font-size: 13px; }
-/* 내 에이전트: 한 카드의 '등록된 도구'를 펼쳐도 같은 줄 옆 카드는 늘어나지 않게. 접힌 상태 높이는 설명 두 줄 자리로 맞춘다 */
-.agent-grid:has(> .agent-card) { align-items: start; }
+/* 내 에이전트: 같은 줄 카드는 가장 긴 카드 높이에 맞춘다(이름이 두 줄이어도 아래 줄이 나란히 선다).
+   '등록된 도구'는 카드 밖에 뜨는 패널이라 펼쳐도 옆 카드가 늘어나지 않는다 */
+.agent-grid:has(> .agent-card) { align-items: stretch; }
 .agent-grid .agent-card .agent-job { min-height: 2lh; }
-.agent-grid:has(> .agent-card) > .agent-add { align-self: start; min-height: 238px; } /* 접힌 카드 높이와 맞춤 */
+.agent-grid:has(> .agent-card) > .agent-add { align-self: stretch; min-height: 238px; }
 /* 내 에이전트 카드를 작게: 넓은 화면에선 한 줄에 3개, 여백·아이콘·글자를 줄인다 */
 .agent-grid:has(> .agent-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 1100px) { .agent-grid:has(> .agent-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1177,9 +1178,10 @@ body:has(.sticky-actions) .hm-top { bottom: 170px; } /* 아래 고정 버튼 줄
 .agent-card .agent-job { font-size: 13px; }
 .agent-grid .agent-card .agent-job { min-height: 2lh; } /* 설명이 한 줄이어도 두 줄 자리를 잡아 카드 높이를 맞춘다 */
 .agent-card .agent-tools summary { min-height: 24px; }
-.agent-card-foot { padding-top: 8px; margin-top: 6px; }
+.agent-card-foot { padding-top: 8px; margin-top: auto; } /* 남는 높이는 위에 두어 아래 줄이 옆 카드와 나란히 선다 */
+.agent-grid .agent-card .agent-job { margin-bottom: 6px; }
 .agent-card .agent-meta { font-size: 12.5px; }
-.agent-grid:has(> .agent-card) > .agent-add { min-height: 199px; gap: 8px; font-size: 14px; } /* 접힌 카드 높이와 맞춤 */
+.agent-grid:has(> .agent-card) > .agent-add { min-height: 199px; gap: 8px; font-size: 14px; } /* 카드가 없을 때의 최소 높이 */
 /* 펼친 도구 목록은 카드 아래로 겹쳐 띄워 카드 높이와 화면이 바뀌지 않게 한다 */
 .agent-grid .agent-card { position: relative; }
 .agent-grid .agent-card:has(.agent-tools[open]) { z-index: 20; }

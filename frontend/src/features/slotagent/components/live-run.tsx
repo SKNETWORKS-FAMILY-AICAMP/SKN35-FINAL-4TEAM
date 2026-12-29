@@ -26,6 +26,7 @@ function tileOrder(total: number, seed: number) {
 
 type Stage = 0 | 1 | 2 | 3 | 4; // 준비, 풀이, 채점, 분석, 끝
 const STAGES = [["실행 준비", "작업 줄 세우는 중"], ["풀이", "두 에이전트가 문제 풀기"], ["채점", "답이 맞는지 확인"], ["분석", "바꿔도 될지 판정"]] as const;
+const STAGE_SHARE = [5, 60, 30, 5]; // 전체 진행률에서 각 단계가 차지하는 몫(%): 준비, 풀이, 채점, 분석
 const NOW: Record<Stage, string> = {
   0: "실행할 작업을 줄 세우고 있습니다. 곧 풀이가 시작됩니다.",
   1: "두 에이전트가 같은 문제를 각각 풀고 있습니다. 한 번에 몇 개씩 동시에 돌아갑니다.",
@@ -271,13 +272,16 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const grading = progress?.grading ?? status?.grading_continue;
   const gradingFill = grading ? Math.round(grading.graded / Math.max(1, grading.total) * 100) : null;
   const fills = [100, percent, gradingFill, null]; // null 은 진행률을 알 수 없어 흐르는 막대로
+  // 전체 진행률: 단계마다 몫을 나눠 앞 단계 몫 + 지금 단계 몫 × 그 단계 진행률. 분석은 진행률을 몰라 시작 지점에 둔다
+  const overall = stage === 4 ? 100 : Math.min(99, Math.round(
+    STAGE_SHARE.slice(0, stage).reduce((a, b) => a + b, 0) + STAGE_SHARE[stage] * (stage === 0 ? 0 : (fills[stage] ?? 0)) / 100));
   const budgetUse = status?.budget_krw ? Math.min(100, Math.round(status.cost_krw / status.budget_krw * 100)) : null;
   const halted = !!status && (status.status === "stopped" || status.status === "failed");
   const allFailed = !!status && done > 0 && status.trials.finished === 0 && status.trials.error > 0;
   const failedJobs = active ? status?.failed_jobs ?? [] : []; // 서버는 진행 중일 때만 이 목록을 준다
   const tone = stage === 4 ? "done" : halted ? (status?.stop_reason === "job_failed" || status?.status === "failed" ? "bad" : "warn") : failedJobs.length ? "warn" : "info";
   const tile = total <= 40 ? 30 : total <= 150 ? 20 : 14;
-  const caption = stage === 4 ? "모두 끝났습니다" : halted ? "여기서 멈췄습니다" : waiting ? "러너를 기다리고 있습니다" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작합니다" : "풀이는 모두 끝났습니다";
+  const caption = stage === 4 ? "모두 끝났습니다" : halted ? "여기서 멈췄습니다" : waiting ? "러너를 기다리고 있습니다" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작합니다" : stage === 2 ? (grading ? `채점 ${grading.graded} / ${grading.total}` : "채점을 시작합니다") : "결과를 분석하고 있습니다";
 
   return <>
     <div className="screen-title live-run-head">
@@ -376,7 +380,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         <div className={`run-percent ${tone}`}>
           {halted
             ? <><strong>{status.trials.finished}<span>/{done}</span></strong><p>성공한 풀이</p></>
-            : <><strong>{percent}<span>%</span></strong><p>풀이 진행률</p></>}
+            : <><strong role="progressbar" aria-label="전체 진행률" aria-valuenow={overall} aria-valuemin={0} aria-valuemax={100}>{overall}<span>%</span></strong><p>전체 진행률</p></>}
           <small>{caption}</small>
         </div>
       </div>
