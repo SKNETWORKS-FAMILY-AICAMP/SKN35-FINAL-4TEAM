@@ -162,6 +162,9 @@ def create_app(connect: Callable | None = None) -> FastAPI:
     from slotagent.api.intake_runner_app import runner_router
 
     session.public_url()  # 주소가 잘못되면 첫 요청이 아니라 시작할 때 멈춤
+    # uvicorn 은 자기 로그만 켬. 다른 라이브러리의 INFO 에는 요청 주소가 들어갈 수 있어 우리 것만 켬
+    logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    logging.getLogger("slotagent").setLevel(logging.INFO)
     app = FastAPI(title="SlotAgent")
     app.state.connect = connect or partial(db.connect, autocommit=True)
     app.include_router(eng_auth.router)

@@ -1,5 +1,8 @@
 """① 실험 실행·중지·상태 API: HTTP 로 부르고 실제 임시 DB 를 확인합니다."""
 
+import os
+import subprocess
+import sys
 import uuid
 
 import psycopg
@@ -384,3 +387,19 @@ def test_budget_added_only_by_owner_and_only_when_grading_is_left(client, experi
                      (body["request_id"], data["experiment"]))
     monkeypatch.setenv("SLOTAGENT_USER_ID", "999999999")
     refused(client.post(url(data["experiment"], "grading/continue"), json=body), 404, "not_found")
+
+
+def test_server_prints_our_info_logs_only():
+    """pytest 가 로그 설정을 바꾸므로 서버처럼 새 프로세스에서 봅니다."""
+    code = """import logging
+from uvicorn.config import Config
+from slotagent.api.eng_app import create_app
+Config("x")
+create_app()
+create_app()
+logging.getLogger("slotagent.chatbot.guide_embeddings").info("ours")
+logging.getLogger("httpx").info("theirs")"""
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=120,
+                          env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path), "PYTHONUTF8": "1"})
+    assert done.returncode == 0, done.stderr
+    assert done.stderr.count("ours") == 1 and "theirs" not in done.stderr

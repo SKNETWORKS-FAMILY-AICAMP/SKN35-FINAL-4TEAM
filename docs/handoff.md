@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① api 의 slotagent INFO 로그 켜기 (dev 에 올림, AWS 자동 배포)
+
+- 챗봇 임베딩 검색의 성공 로그(`guide embedding artifact ready`·`guide query embedding available`)가 AWS api 로그에 0줄이었음. uvicorn 기본 설정은 우리 INFO 로그를 출력하지 않기 때문. `eng_app.create_app` 에서 `slotagent` 로그만 INFO 로 켬(다른 라이브러리는 WARNING 그대로).
+- AWS(`28fa1806`): 모드 `C2`. api 컨테이너의 별도 프로세스에서 문서 70개 읽기와 질문 임베딩 호출 성공. 실제 챗봇 요청의 로그는 아직 못 봄.
+- 확인: `test_eng_api.py::test_server_prints_our_info_logs_only`(고치기 전 실패, 고친 뒤 통과), api·로그인·CLI 관문·고객 화면 시험 통과. 전체 시험은 안 돌림.
+- 남은 것: 배포 뒤 챗봇에 설명서 질문을 하고 로그 확인. 정해진 FAQ 로 바로 가는 질문은 임베딩을 안 써서 로그가 안 남음.
+
 ## 2026-12-29 ① 실행 프로그램형 러너 연결 줄이기 (taemin)
 
 - 화면(`local-agent.tsx`)이 주는 명령을 `slotagent-runner agent --url … --code … --profile …` 하나로 줄임. 에이전트 파일·모델 회사·키는 러너가 PowerShell 에서 물어봄(`eng_runner_start.py` `agent`). 옆의 `.venv`/`venv` 를 먼저 쓰고, 버전 이름은 파일 내용으로 자동으로 붙임. 키는 저장하지 않음.
