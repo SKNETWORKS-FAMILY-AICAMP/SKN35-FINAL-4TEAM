@@ -126,3 +126,24 @@ def test_verdict_graph_uses_stored_reason(stored, monkeypatch, reason):
     reply = router.ask(graph, question, user_id=1, context={"experiment_id": 20, "labels": ["A", "B"]})
     assert reply["route"] == "result"
     assert "후보 B · 기각 근거: " + (reason or "저장된 판정 사유가 없어요.") in json.dumps(reply, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(("reason", "expected"), [
+    ("성공률 −60.0%p (95% 신뢰구간 −100.0~−20.0%p), 마진 5%p보다 나쁨, 금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)",
+     "성공률이 기준보다 60.0%p 낮아"),
+    ("금지 행동 4건(기준 3건 이상), 성공률 +10.0%p", "금지 행동이 4건 발생해"),
+])
+def test_rejection_summary_before_evidence(stored, monkeypatch, reason, expected):
+    stored.content.update(verdict="reject", premises=["연습용 서버 기준"])
+    row = results.comparisons_for_analysis()[0]
+    row.update(verdict="reject", reason=reason)
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [row])
+    answer = results.answer(stored, 20, 1, "최근 실험 판정 근거", aspects=["concise_summary", "verdict"], candidates=[])
+    lines = answer["metrics"]
+    assert len(lines) == 4 and expected in lines[2]
+    assert "성공률 A" in lines[3] and reason not in lines[3]
+    if reason.startswith("성공률"):
+        assert "95% 신뢰구간 −100.0~−20.0%p" in lines[3]
+        assert "금지 행동 1건(기각 기준 3건 미만)" in lines[3]
+    assert "금지 행동 1건" not in lines[2]
+    assert not results._reject_summary("저장된 판정 사유가 없어요.")
