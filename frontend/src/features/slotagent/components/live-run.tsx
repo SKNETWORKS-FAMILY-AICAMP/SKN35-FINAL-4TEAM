@@ -177,8 +177,9 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         if (next.status === "draft") {
           const preview = await getRunQuote(experimentId);
           if (!alive) return;
-          setQuote(preview);
-          setBudget(preview.budget_krw != null ? String(Math.ceil(preview.budget_krw)) : "");
+          // 2초마다 같은 견적이 와도 다시 그리지 않고, 쓰던 금액을 지우지 않는다. 서버가 준 예산은 빈 칸일 때만 채운다
+          setQuote((old) => old && JSON.stringify(old) === JSON.stringify(preview) ? old : preview);
+          if (preview.budget_krw != null) setBudget((old) => old.trim() === "" ? String(Math.ceil(preview.budget_krw!)) : old);
         } else {
           setQuote(null);
         }
@@ -294,7 +295,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
 
   return <>
     <div className="screen-title live-run-head">
-      <div><h1 tabIndex={-1}>비교 #{experimentId} 진행 상황</h1><p className="muted">2초마다 진행 상황을 새로 불러옵니다.</p></div>
+      <div><h1 tabIndex={-1}>평가 실행 및 예산 설정</h1><p className="muted">비교 ID #{experimentId}{started && " · 2초마다 진행 상황을 새로 불러옵니다."}</p></div>
       {started && <span className={`run-chip${stage === 4 ? " done" : halted ? " halted" : ""}`}>{stage === 4 ? "✓ 끝남" : halted ? "멈춤" : <><span className="run-live-dot" aria-hidden="true" />실시간</>}</span>}
     </div>
     {error && <p className="result-warning" role="alert">{error}</p>}
@@ -306,7 +307,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
     {local && (waiting || status?.status === "draft") && <RunnerConnect key={local.agent_id} state={local} started={waiting} />}
     {status?.status === "draft" && <section className="card mb-4 cost-approve" aria-label="비교 실행 승인">
-      <h2>비교 실행 전 비용 확인</h2>
+      <h2>예상 비용 및 예산 설정</h2>
       {quote ? (() => {
         const won = (n: number) => n.toLocaleString("ko-KR");
         const range = (r: [number, number]) => `${won(r[0])}~${won(r[1])}원`;
@@ -316,64 +317,52 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         // 모델 비용은 전체에서 채점 비용을 뺀 값. 서버는 전체와 채점만 준다
         const model: [number, number] | null = est && judge ? [Math.max(0, est[0] - judge[0]), Math.max(0, est[1] - judge[1])] : null;
         const nice = (n: number) => Math.ceil(n / (n >= 1000 ? 1000 : 10)) * (n >= 1000 ? 1000 : 10);
-        const presets = est ? [...new Map([["딱 맞게", need], ["여유 있게", nice(need * 1.2)], ["넉넉하게", nice(need * 1.6)]].map(([label, value]) => [value, label])).entries()] as [number, string][] : [];
+        const presets = est ? [...new Map([["최소 예산", need], ["권장 예산", nice(need * 1.2)], ["여유 예산", nice(need * 1.6)]].map(([label, value]) => [value, label])).entries()] as [number, string][] : [];
         const entered = budget.trim() !== "" && amount > 0;
-        const hint = !est ? "" : !entered ? `${won(need)}원 이상이어야 시작할 수 있습니다.` : validBudget ? `최대 예상 비용보다 ${won(amount - need)}원 여유가 있습니다.` : `${won(Math.max(0, need - amount))}원 더 넣어야 시작할 수 있습니다.`;
-        // 띠 전체 = 내 예산. 아직 없거나 모자라면 최대 예상 비용. 꽉 찬 색은 최소, 빗금은 최대까지 더 들 수 있는 폭
+        const hint = !est ? "" : !entered ? `${won(need)}원 이상이어야 시작할 수 있습니다.` : validBudget ? amount === need ? "최대 예상 비용과 같습니다. 시작할 수 있습니다." : `최대 예상 비용보다 ${won(amount - need)}원 여유가 있습니다.` : `${won(Math.max(0, need - amount))}원 더 넣어야 시작할 수 있습니다.`;
+        // 막대 두 줄: 윗줄은 다 최소로 나왔을 때, 아랫줄은 다 최대일 때. 막대 끝 = 내 예산(없거나 모자라면 최대 예상 비용)
         const scale = Math.max(entered ? amount : 0, need, 1);
         const pct = (n: number) => `${(Math.min(Math.max(n, 0), scale) / scale) * 100}%`;
         const seg = (from: number, to: number) => ({ left: pct(from), width: `calc(${pct(to)} - ${pct(from)})` });
         const room = entered && amount > need ? amount - need : 0;
         const short = entered && amount < need ? need - amount : 0;
-        const wide = (n: number) => n / scale >= 0.12;
-        const pieces = (est ? model && judge
-          ? [["m", 0, model[0]], ["mh", model[0], model[1]], ["j", model[1], model[1] + judge[0]], ["jh", model[1] + judge[0], est[1]]]
-          : [["m", 0, est[0]], ["mh", est[0], est[1]]] : []) as [string, number, number][];
-        const closeToEnd = entered && amount >= need && (scale - need) / scale < 0.14; // 최대 눈금이 "내 예산" 눈금과 겹치면 표의 합계에 맡긴다
-        const narrow = !!est && (est[1] - est[0]) / scale < 0.3; // 최소·최대 글자가 겹치면 하나로 합친다
+        const rows: { label: string; total: number; parts: [number, number][] }[] = !est ? [] : [
+          { label: "예상 최소 비용", total: est[0], parts: model && judge ? [[0, model[0]], [model[0], est[0]]] : [[0, est[0]]] },
+          { label: "예상 최대 비용", total: est[1], parts: model && judge ? [[0, model[1]], [model[1], est[1]]] : [[0, est[1]]] },
+        ];
         return <>
-          <div className="cost-grid">
-            <div>
-              <table className="cost-receipt"><tbody>
-                <tr><th>풀이</th><td>{won(quote.trials)}번</td></tr>
-                {model && <tr><th><i className="cost-dot" aria-hidden="true" />모델 비용<small>등록된 모델 단가 기준</small></th><td>{range(model)}</td></tr>}
-                {judge && <tr><th><i className="cost-dot is-judge" aria-hidden="true" />채점 비용<small>지난 채점 기록 기준</small></th><td>{range(judge)}</td></tr>}
-                <tr className="is-sum"><th>예상 비용<small>{est ? `최대 ${won(need)}원 이상 넣어야 시작합니다` : "모델 가격 정보가 없어 계산하지 못했습니다"}</small></th><td>{est ? range(est) : "산정 불가"}</td></tr>
-              </tbody></table>
-              {est && <div className="cost-strip" role="img" aria-label={`${entered ? `예산 ${won(amount)}원 중 ` : ""}예상 비용 ${range(est)}${room ? `, 여유 ${won(room)}원` : short ? `, ${won(short)}원 모자람` : ""}`}>
-                <div className="cost-bar">
-                  {pieces.map(([cls, a, b]) => <i key={cls} className={cls} style={seg(a, b)} />)}
-                  {room > 0 && <i className="r" style={seg(need, amount)}>{wide(room) && <b>여유 {won(room)}원</b>}</i>}
-                  {short > 0 && <i className="s" style={seg(amount, need)}>{wide(short) && <b>모자람 {won(short)}원</b>}</i>}
-                </div>
-                <div className="cost-ticks" aria-hidden="true">
-                  {est[0] / scale >= 0.16 && <span className="at-start">0원</span>}
-                  {narrow
-                    ? !closeToEnd && <span className={est[0] / scale < 0.16 ? "at-start" : short > 0 ? "at-end" : ""} style={{ left: pct(est[0]) }}>최소 ~ 최대<b>{range(est)}</b></span>
-                    : <>
-                      <span className={est[0] / scale < 0.16 ? "at-start" : ""} style={{ left: pct(est[0]) }}>최소<b>{won(est[0])}원</b></span>
-                      {!closeToEnd && <span className={est[1] / scale > 0.86 ? "at-end" : ""} style={{ left: pct(est[1]) }}>최대<b>{won(est[1])}원</b></span>}
-                    </>}
-                  {entered && (short > 0
-                    ? amount / scale >= 0.16 && amount / scale <= 0.84 && <span className="is-short" style={{ left: pct(amount) }}>내 예산<b>{won(amount)}원</b></span>
-                    : <span className="at-end">{amount === need ? "최대 = 내 예산" : "내 예산"}<b>{won(amount)}원</b></span>)}
-                </div>
-                <p className="cost-legend"><span><i className="cost-dot is-hatch" aria-hidden="true" />여기까지 더 들 수 있음</span><span><i className="cost-dot is-room" aria-hidden="true" />남는 여유</span></p>
-              </div>}
-              <p className="cost-fine">예산을 다 쓰면 멈추고, 더 넣어 이어서 할 수 있습니다. 재시도와 외부 도구 비용은 이 예산에 들어가지 않습니다.</p>
-              <details className="cost-why"><summary>비용은 어떻게 계산했습니까?</summary><p>등록된 모델 단가로 시행당 전체 입력 1만~3만·출력 2천~5천 토큰을 가정하고, 지난 채점 기록으로 잡은 채점 비용을 더한 참고 비용입니다. 재시도, 외부 도구 비용은 별도이며 실제 비용의 상한은 아닙니다. 예산 중단은 기록된 비용 기준이라 초과할 수 있습니다.</p></details>
-            </div>
-            <div className="cost-pay">
-              <label htmlFor="run-budget" className="cost-label">이번 실행에 쓸 예산 (원)</label>
-              <div className="cost-money"><input id="run-budget" type="number" inputMode="numeric" min={need || 1} step={1} value={budget} aria-describedby="run-budget-hint"
-                onChange={(e) => setBudget(e.target.value)} disabled={starting} /><span aria-hidden="true">원</span></div>
-              {presets.length > 0 && <div className="cost-quick" role="group" aria-label="예산 빠르게 넣기">{presets.map(([value, label]) =>
-                <button key={value} type="button" aria-pressed={amount === value} disabled={starting} onClick={() => setBudget(String(value))}>{label} {won(value)}원</button>)}</div>}
-              {hint && <p id="run-budget-hint" className={`cost-hint${entered ? (validBudget ? " is-ok" : " is-bad") : ""}`} aria-live="polite">{hint}</p>}
-              <Button onClick={start} disabled={!validBudget || starting}>{starting ? "실행 요청 중" : validBudget ? `${won(amount)}원 승인하고 비교 시작` : "승인하고 비교 시작"}</Button>
-              <button type="button" className="cost-recalc" onClick={() => { setQuote(null); setRevision((n) => n + 1); }} disabled={starting}>예상 비용 다시 계산</button>
-            </div>
+          <dl className="cost-kpis">
+            <div><dt>총 풀이 횟수</dt><dd>{won(quote.trials)}<small>회</small></dd></div>
+            <div><dt>예상 비용</dt><dd>{est ? <>{won(est[0])}~{won(est[1])}<small>원</small></> : <span className="cost-kpi-none">산정 불가</span>}</dd></div>
+          </dl>
+          {!est && <p className="cost-fine">모델 가격 정보가 없어 예상 비용을 계산하지 못했습니다.</p>}
+          <div className="cost-pay">
+            <label htmlFor="run-budget" className="cost-label">실행 예산<span className="sr-only"> (원)</span></label>
+            <div className="cost-money"><input id="run-budget" type="number" inputMode="numeric" min={need || 1} step={1} value={budget} aria-describedby="run-budget-hint"
+              onChange={(e) => setBudget(e.target.value)} disabled={starting} /><span aria-hidden="true">원</span></div>
+            {presets.length > 0 && <div className="cost-quick" role="group" aria-label="예산 빠르게 넣기">{presets.map(([value, label]) =>
+              <button key={value} type="button" aria-pressed={amount === value} disabled={starting} onClick={() => setBudget(String(value))}><small>{label} </small><b>{won(value)}원</b></button>)}</div>}
+            {hint && <p id="run-budget-hint" className={`cost-hint${entered ? (validBudget ? " is-ok" : " is-bad") : ""}`} aria-live="polite">{hint}</p>}
           </div>
+          {est && <div className="cost-rows" role="img" aria-label={`예상 최소 비용 ${won(est[0])}원, 예상 최대 비용 ${won(est[1])}원${entered ? `, 설정 예산 ${won(amount)}원` : ""}${room ? `, 여유 ${won(room)}원` : short ? `, ${won(short)}원 모자람` : ""}`}>
+            {rows.map((row, i) => <div className="cost-row" key={row.label}>
+              <span className="cost-row-k">{row.label}</span><span className="cost-row-v">{won(row.total)}원</span>
+              <div className="cost-bar">
+                {row.parts.map(([from, to], j) => <i key={j} className={j === 0 ? "m" : "j"} style={seg(from, to)} />)}
+                {i === 1 && room > 0 && <i className="r" style={seg(need, amount)} />}
+                {i === 1 && short > 0 && <i className="s" style={seg(amount, need)} />}
+              </div>
+            </div>)}
+            <p className="cost-legend">{judge && <><span><i className="cost-dot" />모델 비용</span><span><i className="cost-dot is-judge" />채점 비용</span></>}<span>막대 끝 = {entered && amount >= need ? `설정 예산 ${won(amount)}원` : "최대 비용"}</span></p>
+          </div>}
+          <div className="cost-actions">
+            <Button onClick={start} disabled={!validBudget || starting}>{starting ? "실행 요청 중" : "예산 승인 및 평가 시작"}</Button>
+            <button type="button" className="cost-recalc" onClick={() => { setQuote(null); setRevision((n) => n + 1); }} disabled={starting}>예상 비용 재계산</button>
+          </div>
+          <p className="cost-fine">예산을 다 쓰면 멈추고, 더 넣어 이어서 할 수 있습니다. 재시도와 외부 도구 비용은 이 예산에 들어가지 않습니다.</p>
+          <details className="cost-why"><summary>예상 비용 산정 방식</summary>
+            {model && judge && <dl className="cost-parts"><div><dt><i className="cost-dot" aria-hidden="true" />모델 비용 <small>등록된 모델 단가 기준</small></dt><dd>{range(model)}</dd></div><div><dt><i className="cost-dot is-judge" aria-hidden="true" />채점 비용 <small>지난 채점 기록 기준</small></dt><dd>{range(judge)}</dd></div></dl>}
+            <p>등록된 모델 단가로 시행당 전체 입력 1만~3만·출력 2천~5천 토큰을 가정하고, 지난 채점 기록으로 잡은 채점 비용을 더한 참고 비용입니다. 재시도, 외부 도구 비용은 별도이며 실제 비용의 상한은 아닙니다. 예산 중단은 기록된 비용 기준이라 초과할 수 있습니다.</p></details>
         </>;
       })() : <p>{error ? "아직 시작하지 않았습니다. 비용도 들지 않았습니다." : "실행 비용을 확인하고 있습니다. 아직 시작하지 않았습니다."}</p>}
     </section>}
@@ -419,7 +408,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         <div>
           <b>{tone === "done" ? "모두 끝났습니다" : halted ? "비교가 멈췄습니다" : failedJobs.length ? "끝내 실패한 작업이 있습니다" : "지금 하는 일"}</b>
           <p>{halted ? (status.stop_reason ? STOP_REASON[status.stop_reason] : "비교가 끝나지 못하고 멈췄습니다.")
-            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업입니다. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주십시오." : waiting ? "위의 안내대로 내 PC에서 러너를 켜면 풀이가 시작됩니다." : NOW[stage]}
+            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업입니다. 다시 시도하거나, 그만하려면 아래 '평가 중단'을 눌러 주십시오." : waiting ? "위의 안내대로 내 PC에서 러너를 켜면 풀이가 시작됩니다." : NOW[stage]}
             {halted && allFailed && " 풀이가 모두 오류로 끝났습니다. 에이전트 연결이나 설정에 문제가 있을 수 있으니 먼저 확인해 보십시오."}</p>
           {failedJobs.length > 0 && <ul className="run-failed">{failedJobs.map((job) =>
             <li key={job.job_id}><span>{JOB_KIND[job.kind] ?? job.kind} 작업 #{job.ref_id} · {job.attempts}번 시도{job.last_error ? <> · <code>{job.last_error}</code></> : null}</span>
@@ -443,7 +432,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
       <div className="card run-kpi"><p>다시 돌린 풀이</p><strong>{(status.env_reruns ?? 0).toLocaleString("ko-KR")}회</strong><small>환경 오류로 다시 돌린 횟수</small></div>
     </div>}
     {progress && <RunLog lines={log.id === experimentId ? log.lines : []} progress={progress} analyzed={status?.latest_analysis_id != null} extra={extra} />}
-    <div className="page-actions"><Button variant="outline" onClick={onBack}>설정으로</Button><Button variant="outline" className="stop-button" onClick={askStop} disabled={!active}>비교 멈추기</Button></div>
+    <div className="page-actions"><Button variant="outline" onClick={onBack}>이전 단계</Button><Button variant="outline" className="stop-button" onClick={askStop} disabled={!active}>평가 중단</Button></div>
     <dialog ref={stopDialog} className="confirm-dialog" aria-labelledby="stop-title" aria-describedby="stop-body"
       onCancel={(e) => { if (stopping) e.preventDefault(); }}
       onClick={(e) => { if (e.target === e.currentTarget) closeStop(); }}>

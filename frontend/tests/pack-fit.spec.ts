@@ -7,7 +7,7 @@ const pack = (pack_version_id: number, version: string) => ({ pack_version_id, n
 
 // 고른 칸은 접히므로 소개를 보려면 다시 편다
 const openPack = async (page: Page) => {
-  const button = page.getByRole("button", { name: "시험 문제", exact: true });
+  const button = page.getByRole("button", { name: "평가팩", exact: true });
   await expect(async () => {
     if (await button.getAttribute("aria-expanded") !== "true") await button.click();
     await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
@@ -28,10 +28,10 @@ test("explains each task set and says before planning whether my tools fit", asy
   await page.goto("/live?version=130&slot=31");
   const choose = async (version: RegExp) => { await openPack(page); await page.getByRole("radio", { name: version }).check(); await openPack(page); };
   const about = page.getByRole("group", { name: "고른 문제 세트 소개" });
-  const save = page.getByRole("button", { name: "저장하고 실행 화면으로" });
+  const save = page.getByRole("button", { name: "저장 및 실행 설정" });
   await page.route("**/api/experiments/plan-proposal", (route) => route.fulfill({ json: { n_templates: 1, n_tasks: 2, reps: 1, trials: 4, warnings: [] } }));
   await choose(/v0\.5/);
-  await page.getByRole("button", { name: "풀이 목적" }).click();
+  await page.getByRole("button", { name: "평가 목적" }).click();
   await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
   await page.getByRole("checkbox", { name: /도구 B/ }).check();
   await expect(save).toBeEnabled();
@@ -85,7 +85,7 @@ test("continues with practice tools when my tools differ", async ({ page }) => {
   await expect(page).toHaveURL(/version=131&slot=43/);
   await openPack(page);
   await part.selectOption("41");
-  await page.getByRole("button", { name: "비교 대상", exact: true }).click();
-  await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toBeEnabled();
+  await page.getByRole("button", { name: "비교 후보", exact: true }).click();
+  await expect(page.getByRole("button", { name: "후보 자동 생성" })).toBeEnabled();
   await page.screenshot({ path: `test-results/practice-after-${test.info().project.name}.png`, fullPage: true });
 });

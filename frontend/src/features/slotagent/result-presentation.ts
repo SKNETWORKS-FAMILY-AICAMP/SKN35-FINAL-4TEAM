@@ -10,12 +10,12 @@ const FAILURE_DESCRIPTION: Record<string, [string, string]> = {
   intent: ["사용자 요청 이해 실패", "요청 범위와 지시문을 확인하십시오."],
   plan_missing: ["필수 작업 단계 누락", "필수 확인 단계가 빠졌는지 확인하십시오."],
   tool_choice: ["잘못된 도구 선택", "도구 이름과 설명을 확인하십시오."],
-  argument: ["도구 입력값 오류", "필수 입력값과 형식을 확인하십시오."],
-  tool_error: ["도구 실행 오류", "오류 응답과 재시도 기록을 확인하십시오."],
+  argument: ["도구 인자 오류", "필수 입력값과 형식을 확인하십시오."],
+  tool_error: ["도구 실행 실패", "오류 응답과 재시도 기록을 확인하십시오."],
   info_missing: ["필수 정보 누락", "조회 기록과 최종 답변을 확인하십시오."],
   order: ["작업 순서 위반", "선행 확인 단계와 실행 순서를 확인하십시오."],
   forbidden: ["금지 행동 발생", "허용 도구·대상과 승인 기록을 확인하십시오."],
-  final_answer: ["최종 답변 요구조건 미충족", "제출 여부와 답변 내용·형식을 확인하십시오."],
+  final_answer: ["최종 응답 오류", "제출 여부와 답변 내용·형식을 확인하십시오."],
 };
 
 export const failureLabel = (kind: string) => FAILURE_DESCRIPTION[kind] ?? [kind, "저장된 시행 근거를 확인하십시오."];
@@ -41,5 +41,5 @@ export function metricInterpretation(row: {metric: string; change: string; inter
     if (interval && Number(interval[1]) <= 0 && Number(interval[2]) >= 0) return text + " 신뢰구간이 0을 포함해 우월하다고 확정하기 어렵습니다.";
     return text + " 신뢰구간과 사전 등록 조건을 함께 확인하십시오.";
   }
-  return text + " 통계적 개선 여부는 저장된 판정 근거를 확인하십시오.";
+  return text + " 통계적 개선 여부는 판정 결과 해석을 확인하십시오.";
 }

@@ -8,13 +8,14 @@ import { openSlotBot } from "./global-slotbot";
 import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
 import { VERDICT_DESCRIPTION, failureLabel, metricInterpretation } from "../result-presentation";
+import { MARGIN } from "../mocks/example-verdict"; // 허용 성능 저하 (%p). 판정 규칙 안내(method-page)와 같은 값
 import { FOCUS_OPTIONS, readFocus, type FocusMetric } from "../focus-metrics";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 const RESTRICTED_SUCCESS = "표시 제한";
 const UNAVAILABLE = "산출 불가";
 // 카드에 나란히 보이는 지표. 값은 저장된 비교표 문자열을 그대로 쓰고, 다시 계산하지 않는다.
-const CARD_METRICS = [["성공률", "정답률"], ["예상 월 비용", "한 달 예상 비용"], ["풀이 시간 중앙값", "답하는 시간(중앙값)"]] as const;
+const CARD_METRICS = [["성공률", "성공률"], ["예상 월 비용", "한 달 예상 비용"], ["풀이 시간 중앙값", "답하는 시간(중앙값)"]] as const;
 const MONTHLY_PROMPT = "월 호출 수 입력 필요";
 
 // Match the PDF comparison-evidence display policy without changing stored measurements.
@@ -34,21 +35,23 @@ function changeTone(metric: string, change?: string) {
 
 const percentOf = (k: number, n: number) => `${(k / n * 100).toFixed(1)}%`;
 
-/** 0을 지나는 가로축 위에 성공률 차이와 신뢰구간을 그린다. 축 범위는 모든 쌍이 함께 쓴다. */
-function RangeFigure({ diff, low, high, level, min, max, tone }: { diff: number; low: number; high: number; level: number; min: number; max: number; tone: string }) {
+/** 0을 지나는 가로축 위에 성공률 차이와 신뢰구간을 그린다. 축 범위는 모든 쌍이 함께 쓴다. 왼쪽의 허용 저하 기준(−margin%p)보다 왼쪽은 빗금 구역이다. */
+function RangeFigure({ diff, low, high, level, min, max, margin, tone }: { diff: number; low: number; high: number; level: number; min: number; max: number; margin: number; tone: string }) {
   const x = (value: number) => `${(value - min) / (max - min) * 100}%`;
   const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(1)}`;
   return <figure className="lr-range" data-tone={tone}>
     <div className="lr-axis" aria-hidden="true">
+      <span className="lr-axis-limit-zone" style={{ width: x(-margin) }} />
       <span className="lr-axis-line" />
-      <span className="lr-axis-zero" style={{ left: x(0) }} /><span className="lr-axis-zero-label" style={{ left: x(0) }}>0 차이 없음</span>
+      <span className="lr-axis-limit" style={{ left: x(-margin) }} /><span className="lr-axis-limit-label" style={{ left: x(-margin) }}><b>−{margin}%p</b>허용 저하 기준</span>
+      <span className="lr-axis-zero" style={{ left: x(0) }} /><span className="lr-axis-zero-label" style={{ left: x(0) }}><b>0%p</b>차이 없음</span>
       <span className="lr-axis-bar" style={{ left: x(low), width: `calc(${x(high)} - ${x(low)})` }} />
       <span className="lr-axis-end" style={{ left: x(low) }}>{signed(low)}</span>
       <span className="lr-axis-end" style={{ left: x(high) }}>{signed(high)}</span>
       <span className="lr-axis-point" style={{ left: x(diff) }} />
       <span className="lr-axis-value" style={{ left: x(diff) }}>{signed(diff)}%p</span>
     </div>
-    <figcaption>성공률 차이 {signed(diff)}%p · {(level * 100).toFixed(0)}% 신뢰구간 {signed(low)} ~ {signed(high)}%p</figcaption>
+    <figcaption className="sr-only">성공률 차이 {signed(diff)}%p · {(level * 100).toFixed(0)}% 신뢰구간 {signed(low)} ~ {signed(high)}%p · 허용 저하 기준 −{margin}%p</figcaption>
   </figure>;
 }
 
@@ -238,7 +241,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     c.label === pair.candidate_label && c.baseline_label === pair.baseline_label && c.metric === "success_rate"
     && [c.diff, c.ci_low, c.ci_high, c.ci_level].every((v) => typeof v === "number" && Number.isFinite(v)));
   const ranged = restrictRawScope ? [] : pairs.flatMap((pair) => { const c = successComparison(pair); return c ? [c] : []; });
-  const axisMin = Math.min(0, ...ranged.map((c) => c.ci_low * 100)) - 5;
+  const axisMin = Math.min(-MARGIN, ...ranged.map((c) => c.ci_low * 100)) - 5;
   const axisMax = Math.max(0, ...ranged.map((c) => c.ci_high * 100)) + 5;
   const evidence = (content?.evidence ?? []).filter((entry) => typeof entry.trial_id !== "number" && !String(entry.text).startsWith("판단 보류 · 추가 필요 유형/비용"));
 
@@ -248,12 +251,15 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const pilots = !restrictRawScope ? (detail?.pilot_comparisons ?? []).filter((item) => item.groups.length > 0) : [];
   const hasTrials = (content?.evidence ?? []).some((entry) => typeof entry.trial_id === "number");
   const tabs = [
-    ["templates", "문제 유형별"],
-    ["failures", "처음 막힌 곳"],
-    ["tools", "도구 사용"],
+    ["templates", "문항 유형별"],
+    ["failures", "최초 실패 원인"],
+    ["tools", "도구 사용 분석"],
     ...(pilots.length ? [["pilot", "보조 보고 단위"]] : []),
     ...(hasTrials ? [["trials", "문제별 기록"]] : []),
   ] as [string, string][];
+  const baselineLabel = candidates.find((c) => c.role === "baseline")?.label;
+  const roleOf = (label: string) => label === baselineLabel ? "기준" : candidates.find((c) => c.label === label)?.role === "variant" ? "변형 후보" : "후보";
+  const diffLabels = baselineLabel ? labels.filter((label) => label !== baselineLabel) : [];
   const heat = (k: number, n: number) => { const r = n ? k / n : 0; return r >= 0.99 ? 4 : r >= 0.8 ? 3 : r >= 0.5 ? 2 : r > 0 ? 1 : 0; };
 
   return (
@@ -261,7 +267,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
       <header className="result-page-header lr-head">
         <div>
           <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
-            : current?.data.kind === "tool" ? "도구 비교 · A/S" : "비교 결과"}</h1>
+            : current?.data.kind === "tool" ? "도구 비교 결과" : "비교 결과"}</h1>
           {content && <p className="lr-meta">
             <span data-tone={content.caveats.grader_validated ? undefined : "warn"}>{content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</span>
             {content.caveats.exploratory && <span data-tone="warn">탐색적 결과</span>}
@@ -270,14 +276,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             {candidates.length > 0 && <span>후보 {candidates.filter((c) => c.role !== "baseline").length}개 · 기준 1개</span>}
           </p>}
         </div>
-        {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} monthlyCalls={monthlyCalls} label="리포트(PDF) 다운로드" /></div>}
+        {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} monthlyCalls={monthlyCalls} label="PDF 리포트 다운로드" /></div>}
       </header>
       {content ? <>
         <section className="result-verdict live-verdict lr-verdict" data-verdict={content.verdict} aria-label="종합 판정">
           <h2 className="live-verdict-label">{VERDICT[content.verdict]}</h2>
           <p className="result-verdict-meaning">{VERDICT_DESCRIPTION[content.verdict]}</p>
           <p className="result-summary">{content.headline}</p>
-          <p className="lr-todo"><b>다음에 할 일</b><span>{nextAction}</span></p>
+          <p className="lr-todo"><b>권장 조치</b><span>{nextAction}</span></p>
         </section>
 
         <section className="lr-cards-section" aria-label="핵심 비교 지표">
@@ -297,7 +303,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             const scope = detail?.in_scope.by_candidate[candidate.label];
             const fails = Object.entries(detail?.fail_types[candidate.label] ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
             return <article key={candidate.label} className="lr-card" data-verdict={pair?.verdict} aria-label={named(candidate.label)}>
-              <p className="lr-role">{baseline ? "비교 기준" : candidate.role === "variant" ? "변형 후보" : "후보"} · {candidate.label}</p>
+              <p className="lr-role">{baseline ? "기준" : candidate.role === "variant" ? "변형 후보" : "후보"} {candidate.label}</p>
               <h3>{shown(candidate.label) === candidate.label ? candidate.name : shown(candidate.label)}</h3>
               <span className="lr-badge" data-verdict={baseline ? "baseline" : pair?.verdict}>{baseline ? "기준" : pair ? VERDICT[pair.verdict] : "판정 없음"}</span>
               {cardMetrics.map(([metric, title]) => {
@@ -310,26 +316,38 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
                 </div>;
               })}
               <dl className="lr-facts">
-                {!restrictRawScope && candidate.success?.n ? <div><dt>맞힌 횟수</dt><dd>{candidate.success.k ?? 0} / {candidate.success.n}</dd></div> : null}
+                {!restrictRawScope && candidate.success?.n ? <div><dt>성공 횟수</dt><dd>{candidate.success.k ?? 0} / {candidate.success.n}</dd></div> : null}
                 {scope?.n_all ? <div><dt>가진 도구로 못 푸는 문제</dt><dd data-tone={scope.out_of_scope ? "bad" : undefined}>{scope.out_of_scope}/{scope.n_all} ({percentOf(scope.out_of_scope, scope.n_all)})</dd></div> : null}
                 {scope?.n_common && !restrictRawScope ? <div><dt>공통 범위 성공률</dt><dd>{scope.k_common}/{scope.n_common} ({percentOf(scope.k_common, scope.n_common)})</dd></div> : null}
               </dl>
-              {detail && <p className="lr-note"><b>주로 막힌 곳</b>{fails.length ? fails.map(([type, count]) => `${failureLabel(type)[0]} ${count}건`).join(", ") : "기록된 첫 실패가 없습니다."}</p>}
+              {detail && <p className="lr-note"><b>주요 실패 원인</b>{fails.length ? fails.map(([type, count]) => `${failureLabel(type)[0]} ${count}건`).join(", ") : "기록된 첫 실패가 없습니다."}</p>}
             </article>;
           })}</div> : <p>저장된 후보 정보가 없습니다.</p>}
-          {candidates.length > 0 && <p className="lr-legend">막대는 정답률은 100%, 비용·시간은 후보 중 가장 큰 값을 기준으로 한 길이입니다. 월 비용은 실제 청구액이 아닌 추정값입니다.</p>}
+          {candidates.length > 0 && <p className="lr-legend">막대는 성공률은 100%, 비용·시간은 후보 중 가장 큰 값을 기준으로 한 길이입니다. 월 비용은 실제 청구액이 아닌 추정값입니다.</p>}
         </section>
 
         <section className="card lr-section" aria-label="통계적 판정 근거">
-          <h2>왜 이렇게 판정했습니까?</h2>
+          <h2>통계적 판정 근거</h2>
           <p className="lr-sub">기준과 후보를 1:1로 비교했습니다. 순위표가 아닙니다. 기준 대비 차이 = 후보 − 기준이고, 각 쌍의 비교 가능 문항에 한합니다.</p>
           {pairs.length ? pairs.map((pair) => {
             const range = successComparison(pair);
             const successRow = pair.rows.find((row) => row.metric === "성공률");
+            const tone = pair.verdict === "adopt" || pair.verdict === "conditional" ? "good" : pair.verdict === "reject" ? "bad" : "warn";
+            const sign = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(1)}`;
             return <article key={`${pair.baseline_label}-${pair.candidate_label}`} className="lr-pair">
-              <h3>{named(pair.baseline_label)} → {named(pair.candidate_label)} <span className="lr-badge" data-verdict={pair.verdict}>{VERDICT[pair.verdict]}</span></h3>
-              {range && !restrictRawScope && <RangeFigure diff={range.diff * 100} low={range.ci_low * 100} high={range.ci_high * 100} level={range.ci_level}
-                min={axisMin} max={axisMax} tone={pair.verdict === "adopt" || pair.verdict === "conditional" ? "good" : pair.verdict === "reject" ? "bad" : "warn"} />}
+              <h3><span>기준 {pair.baseline_label} 대비 후보 {pair.candidate_label}</span><span className="lr-badge" data-verdict={pair.verdict}>{VERDICT[pair.verdict]}</span></h3>
+              {range && !restrictRawScope && <>
+                <dl className="lr-pair-stats">
+                  <div><dt>성공률 차이</dt><dd data-tone={tone}>{sign(range.diff * 100)}%p</dd></div>
+                  <div><dt>{(range.ci_level * 100).toFixed(0)}% 신뢰구간</dt><dd>{sign(range.ci_low * 100)} ~ {sign(range.ci_high * 100)}%p</dd></div>
+                </dl>
+                <RangeFigure diff={range.diff * 100} low={range.ci_low * 100} high={range.ci_high * 100} level={range.ci_level} min={axisMin} max={axisMax} margin={MARGIN} tone={tone} />
+                <dl className="lr-pair-facts">
+                  <div><dt>기준 {pair.baseline_label} 성공률</dt><dd>{successRow?.baseline ?? "—"}</dd></div>
+                  <div><dt>후보 {pair.candidate_label} 성공률</dt><dd>{successRow?.candidate ?? "—"}</dd></div>
+                  <div><dt>예상 월 비용 차이</dt><dd>{monthlyChange(pair.baseline_label, pair.candidate_label)}</dd></div>
+                </dl>
+              </>}
               {successRow && <p className="lr-sub">{metricInterpretation(successRow, restrictRawScope)}</p>}
               <div className="overflow-x-auto">
                 <table className="lr-table">
@@ -349,7 +367,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             </article>;
           }) : <p>저장된 비교표 데이터가 없습니다.</p>}
           {evidence.length > 0 && <div className="lr-evidence">
-            <h3>저장된 판정 근거</h3>
+            <h3>판정 결과 해석</h3>
             <ul>{evidence.map((entry, index) => {
               const label = typeof entry.comparison_id === "number" ? comparisonLabels.get(entry.comparison_id) : undefined;
               const text = comparisonEvidenceText(String(entry.text), restrictRawScope && typeof entry.comparison_id === "number");
@@ -363,8 +381,8 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         </section>
 
         <section className="card lr-section" aria-labelledby={`${tabsId}-title`}>
-          <h2 id={`${tabsId}-title`}>어디에서 차이가 났습니까?</h2>
-          <p className="lr-sub">채점 완료 시행 기준 집계입니다. 정식 쌍 비교 판정과는 따로 봐 주십시오.</p>
+          <h2 id={`${tabsId}-title`}>상세 비교 분석</h2>
+          <p className="lr-sub">채점이 완료된 풀이를 기준으로 집계한 결과입니다. 정식 쌍 비교 판정과는 따로 봐 주십시오.</p>
           <div className="lr-tabs" role="tablist" aria-label="차이 살펴보기" onKeyDown={(event) => {
             const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
             if (!step) return;
@@ -379,20 +397,32 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
 
           <div role="tabpanel" id={`${tabsId}-templates`} aria-labelledby={`${tabsId}-templates-tab`} hidden={tab !== "templates"}>
             {templates.length ? <div className="overflow-x-auto"><table className="lr-heat">
-              <caption className="sr-only">문제 유형별 정답 횟수</caption>
-              <thead><tr><th scope="col">문제 유형{detail?.in_scope.common_templates ? ` (공통 범위 ${detail.in_scope.common_templates}개)` : ""}</th>{labels.map((label) => <th scope="col" key={label}>{named(label)}</th>)}</tr></thead>
-              <tbody>{templates.map((code) => <tr key={code}>
-                <th scope="row">{code}</th>
-                {labels.map((label) => {
-                  const row = detail?.by_template.find((item) => item.template_code === code && item.label === label);
-                  if (!row) return <td key={label} data-heat="none">—</td>;
-                  return <td key={label} data-heat={restrictRawScope ? "none" : heat(row.k, row.n)}>
-                    {restrictRawScope ? "표시 제한" : `${row.k}/${row.n}`}
-                    {row.out_of_scope ? <small>범위 밖 {row.out_of_scope}</small> : null}
-                  </td>;
-                })}
-              </tr>)}</tbody>
-            </table></div> : <p>문제 유형별 집계가 없습니다.</p>}
+              <caption className="sr-only">문항 유형별 성공 횟수</caption>
+              <thead><tr><th scope="col">문항 유형{detail?.in_scope.common_templates ? ` (공통 범위 ${detail.in_scope.common_templates}개)` : ""}</th>
+                {labels.map((label) => <th scope="col" key={label}>{roleOf(label)} {label}</th>)}
+                {!restrictRawScope && diffLabels.map((label) => <th scope="col" key={`d-${label}`} className="lr-heat-diff">{diffLabels.length > 1 ? `차이 ${label}` : "차이"}</th>)}</tr></thead>
+              <tbody>{templates.map((code) => {
+                const cell = (label: string) => detail?.by_template.find((item) => item.template_code === code && item.label === label);
+                const base = baselineLabel ? cell(baselineLabel) : undefined;
+                return <tr key={code}>
+                  <th scope="row">{code}</th>
+                  {labels.map((label) => {
+                    const row = cell(label);
+                    if (!row) return <td key={label} data-heat="none"><span>—</span></td>;
+                    return <td key={label} data-heat={restrictRawScope ? "none" : heat(row.k, row.n)}><span>
+                      {restrictRawScope ? "표시 제한" : `${row.k}/${row.n}`}
+                      {row.out_of_scope ? <small>범위 밖 {row.out_of_scope}</small> : null}
+                    </span></td>;
+                  })}
+                  {!restrictRawScope && diffLabels.map((label) => {
+                    const row = cell(label);
+                    const gap = row && base && row.n && base.n ? (row.k / row.n - base.k / base.n) * 100 : null;
+                    return <td key={`d-${label}`} className="lr-heat-diff" data-sign={gap === null ? undefined : gap > 0.05 ? "up" : gap < -0.05 ? "down" : "flat"}>{gap === null ? "—" : `${gap > 0 ? "+" : gap < 0 ? "−" : ""}${Math.abs(gap).toFixed(1)}%p`}</td>;
+                  })}
+                </tr>;
+              })}</tbody>
+            </table>
+            <p className="lr-heat-legend" aria-hidden="true">낮은 성공률 <i data-heat="0" /><i data-heat="1" /><i data-heat="2" /><i data-heat="3" /><i data-heat="4" /> 높은 성공률</p></div> : <p>문항 유형별 집계가 없습니다.</p>}
           </div>
 
           <div role="tabpanel" id={`${tabsId}-failures`} aria-labelledby={`${tabsId}-failures-tab`} hidden={tab !== "failures"}>

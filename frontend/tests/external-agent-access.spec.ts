@@ -20,7 +20,7 @@ for (const plan of ["free", "subscription", "expired"] as const) {
     ] } }));
     await page.goto("/live?version=130&slot=31");
     await expect(page.getByRole("heading", { name: "다른 에이전트와 비교" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0); // 도구 비교에서만 쓴다
+    await expect(page.getByRole("button", { name: "후보 자동 생성" })).toHaveCount(0); // 도구 비교에서만 쓴다
     const plusNote = page.getByText("다른 에이전트와 비교(내 다른 에이전트 포함)와 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있습니다.", { exact: false });
     if (paid) {
       await expect(plusNote).toHaveCount(0);

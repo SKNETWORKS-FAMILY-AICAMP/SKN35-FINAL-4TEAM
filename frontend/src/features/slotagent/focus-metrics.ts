@@ -4,9 +4,9 @@ import { draftMetricLabels } from "./slotbot-draft";
 export type FocusMetric = keyof typeof draftMetricLabels;
 
 export const FOCUS_OPTIONS: { id: FocusMetric; title: string; note: string; resultMetric: string }[] = [
-  { id: "success_rate", title: "성능", note: "문제를 얼마나 맞히는지(정답률)를 봅니다.", resultMetric: "성공률" },
+  { id: "success_rate", title: "성공률", note: "문항을 얼마나 성공적으로 수행하는지 봅니다.", resultMetric: "성공률" },
   { id: "cost_per_success", title: "비용", note: "한 달에 드는 예상 비용을 봅니다.", resultMetric: "예상 월 비용" },
-  { id: "latency_p50", title: "속도", note: "답하는 데 걸리는 시간을 봅니다.", resultMetric: "풀이 시간 중앙값" },
+  { id: "latency_p50", title: "응답 시간", note: "답하는 데 걸리는 시간을 봅니다.", resultMetric: "풀이 시간 중앙값" },
 ];
 
 // SlotBot 에 넘기는 이름

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowDown, BarChart3, CalendarDays, ChevronRight, Ellipsis, History, ListChecks, LoaderCircle, Pencil, Plug, Plus, Send, Trash2, TrendingUp } from "lucide-react";
+import { ArrowDown, BarChart3, Bot, ChartLine, ChevronRight, Ellipsis, History, ListChecks, LoaderCircle, Pencil, Plus, Send, Trash2, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
 import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
@@ -19,8 +19,8 @@ function conversationDate(value: string) {
   const compact = `${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
   return { full, compact };
 }
-const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 실험 결과를 보여줘", "무료 요금제에서 결과를 며칠 동안 볼 수 있어?"];
-const GENERAL_QUESTION_ICONS = [Plug, BarChart3, CalendarDays];
+const GENERAL_QUESTIONS = ["에이전트는 어떻게 등록하나요?", "최근 비교 결과를 보여주세요.", "평가 결과는 어떻게 해석하나요?"];
+const GENERAL_QUESTION_ICONS = [Bot, BarChart3, ChartLine];
 const RESULT_QUESTION_ICONS = [BarChart3, ListChecks, BarChart3, TrendingUp];
 const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
@@ -585,7 +585,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
         onClick={() => {
           if (!historyOpen) { setListBusy(true); setListError(""); }
           setHistoryOpen(!historyOpen);
-        }}><History size={14} aria-hidden="true" />대화 목록</Button>
+        }}><History size={14} aria-hidden="true" />대화 기록</Button>
       <Button type="button" variant="outline" size="sm" disabled={busy || manageBusy || (!historyOpen && !threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={14} aria-hidden="true" />새 대화</Button>
     </div>
     {historyOpen && listScope === storageKey && <div className="slotbot-history-list" aria-label="이전 대화 목록">
@@ -654,7 +654,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있습니다…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
       {active && !resumed && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
-      {showSuggestions && <p className="m b global-slotbot-greeting">반갑습니다, SlotBot입니다.<br />이용 방법이나 실험 결과에 대해 물어보십시오.</p>}
+      {showSuggestions && <div className="global-slotbot-greeting-row"><span className="slotbot-avatar" aria-hidden="true"><Bot size={14} /></span><p className="m b global-slotbot-greeting"><b>안녕하세요, SlotBot입니다!</b><br />에이전트 등록부터 평가 결과 분석까지 도와드릴게요. 무엇이 궁금하신가요?</p></div>}
       {turns.map(({ question, answer, restored }, index) => <article key={index} className={"mt-4" + (!restored && index === turns.length - 1 && !pending ? " slotbot-current-turn" : "")}>
         {question && <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>}
         <div className={floating ? "m b global-slotbot-answer" : undefined}>
@@ -797,7 +797,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
       <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
-      <input ref={input} id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready || historyOpen || olderBusy} placeholder="궁금한 점을 물어보십시오" onChange={(event) => setText(event.target.value)} />
+      <input ref={input} id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready || historyOpen || olderBusy} placeholder="SlotBot에게 질문해 보세요." onChange={(event) => setText(event.target.value)} />
       <Button type="submit" aria-label={busy ? "조회 중" : "질문 보내기"} disabled={busy || !ready || historyOpen || olderBusy || !text.trim()}>{floating ? <Send size={17} /> : busy ? "조회 중…" : "질문 보내기"}</Button>
     </form>
     {children}

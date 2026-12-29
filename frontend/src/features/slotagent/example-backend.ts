@@ -5,6 +5,8 @@ import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse,
 import { candidates as demo, sampleAgent, type CandidateId, type DemoComparison } from "./mocks/demo";
 import { exampleLimits, exampleRange, explainVerdict, rangeText, signed } from "./mocks/example-verdict";
 import { detailMetrics, taskTypes } from "./mocks/result-detail";
+// 예시 기록의 실패 이름 → 실제 결과와 같은 실패 종류 코드 (result-presentation 의 표기를 그대로 쓴다)
+const FAIL_KIND: Record<string, string> = { "도구가 실행 중 실패함": "tool_error", "도구에 잘못된 값을 넘김": "argument", "마지막 답을 잘못 씀": "final_answer", "필요한 도구가 없음": "tool_choice" };
 
 const BASE = 2_100_000_000; // 서버 번호와 겹치지 않게 아주 큰 번호를 쓴다
 export const EXAMPLE_VERSION = BASE + 1;
@@ -79,7 +81,7 @@ function report(id: number): ReportResponse {
   const detail = {
     by_template: all.flatMap((c) => taskTypes.map((t) => ({ template_code: t.name, label: LABEL[c], k: t[c], n: t.total }))),
     in_scope: { common_templates: 0, by_candidate: {} },
-    fail_types: Object.fromEntries(all.map((c) => [LABEL[c], Object.fromEntries(detailMetrics[c].failures)])),
+    fail_types: Object.fromEntries(all.map((c) => [LABEL[c], Object.fromEntries(detailMetrics[c].failures.map(([name, n]) => [FAIL_KIND[name] ?? name, n]))])),
     tool_time_top: [],
   };
   return { report_id: id, experiment_id: id, content: {
@@ -129,7 +131,7 @@ export function exampleAnswer(path: string, method: string, body: unknown): { da
     try { return { data: structuredClone(make()) }; } catch (e) { return { error: (e as Error).message, code: e instanceof ExampleError ? e.code : "invalid_spec" }; }
   };
   const [clean] = path.split("?");
-  if (clean === "/api/packs" && scope) return answer(() => ({ packs: [{ pack_version_id: PACK, name: "GitHub 조회 예시 문제", version: "예시 기록", held_tasks: TASKS, dev_tasks: 0,
+  if (clean === "/api/packs" && scope) return answer(() => ({ packs: [{ pack_version_id: PACK, name: "GitHub 조회 예시 평가팩", version: "", held_tasks: TASKS, dev_tasks: 0,
     task_types: taskTypes.length, services: ["github"], examples: taskTypes.slice(0, 3).map((t) => t.name) }] }));
   const slot = clean.match(/^\/api\/slots\/(\d+)\/(.+)$/);
   if (slot && Number(slot[1]) === EXAMPLE_SLOT) return answer(() => {

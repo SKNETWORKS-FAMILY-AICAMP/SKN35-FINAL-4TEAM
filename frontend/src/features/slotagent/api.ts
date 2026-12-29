@@ -62,6 +62,20 @@ export const getComparisonSummary = (id: number) => call<{
   } | null;
 }>(`${base(id)}/comparison-summary`);
 
+// 내 비교 목록(①, 12/29). 새로 만든 비교가 먼저 온다. 다음 쪽은 next_before 를 before 에 넣고, null 이면 끝.
+// 판정은 비교 전체가 아니라 후보마다 있다. 기한이 지난 비교(expired)는 판정을 null 로 가리고, 결과를 열면 403 subscription_required 가 난다
+export type ExperimentVerdict = "adopt" | "conditional" | "hold" | "reject";
+export type ExperimentSummary = {
+  experiment_id: number; agent_name: string; agent_version: number; slot_name: string;
+  candidates: { label: string; name: string; role: "baseline" | "candidate"; verdict: ExperimentVerdict | null }[];
+  status: "locked" | "running" | "done" | "stopped" | "failed"; stop_reason: string | null;
+  created_at: string; finished_at: string | null;
+  view_expires_at: string | null; // Free 이고 끝난 비교에만 있다
+  expired: boolean;
+};
+export const listExperiments = (before: number | null = null, limit = 20) =>
+  call<{ experiments: ExperimentSummary[]; next_before: number | null }>(`/api/experiments?limit=${limit}${before === null ? "" : `&before=${before}`}`, "GET", undefined, "no-store");
+
 export async function getFinalReport(experimentId: number) {
   const results = await call<ResultsResponse>(`${base(experimentId)}/results?final=true`);
   const reportId = results.primary_report_id;
@@ -84,7 +98,7 @@ export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecRespo
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
 export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean; cli?: boolean; // cli = 이름만 등록하고 내 PC 에서 그대로 돌리는 에이전트
-  model_provider?: string | null; mcp_servers?: string[]; agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
+  model_provider?: string | null; mcp_servers?: string[]; agent_version_id?: number | null; slots?: { id: number; name: string }[]; tools?: string[] }; // 최신 버전과 비교할 수 있는 자리
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
 // 이름만 등록해 내 PC 에서 돌리는 에이전트. 서버가 열어 둔 곳에서만 쓴다
 export const isLocalAgentOpen = () => call<{ cli_open?: boolean }>("/api/agents").then((data) => data.cli_open === true);

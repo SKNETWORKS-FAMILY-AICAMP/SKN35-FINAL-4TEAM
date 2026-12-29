@@ -53,10 +53,10 @@ export function ImproveDrafts({ experimentId, chatMode = false, authorize }: { e
   });
 
   return <section className={`${chatMode ? "mt-4" : "card mt-4"} improve-drafts`} aria-labelledby={titleId}>
-    <h2 id={titleId}>고친 후보 만들기</h2>
+    <h2 id={titleId}>후보 개선</h2>
     <p className="small muted">연습 문항에서 틀린 기록을 보고 후보의 도구 설정을 고칩니다. 확인하고 등록한 것만 다음 비교에 쓸 수 있습니다.</p>
     {chatMode && !result && <p>모델 호출 비용이 발생합니다. 이 실험의 지원 대상 후보 전체에 대한 초안을 만들며, 등록은 별도로 확인해야 합니다.</p>}
-    {!result && <Button variant="outline" disabled={busy} onClick={make}>{busy ? "만드는 중입니다" : chatMode ? "비용에 동의하고 개선 초안 생성" : "틀린 문항으로 고친 후보 만들기"}</Button>}
+    {!result && <Button variant="outline" disabled={busy} onClick={make}>{busy ? "만드는 중입니다" : chatMode ? "비용에 동의하고 개선 초안 생성" : "개선 후보 생성"}</Button>}
     {busy && !result && <p role="status" className="small muted mt-2">1~2분 걸릴 수 있습니다.</p>}
     {error && <p role="alert" className="err">{error}</p>}
     {result?.drafts.map((draft) => <div key={`${draft.label}-${draft.method}`} className="improve-draft">

@@ -2,7 +2,7 @@
 
 import { usePageFade } from "@/features/slotagent/page-fade";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, Bot, Laptop, Link2, Lock, Sparkles, Check, ChevronDown, CircleCheck, CirclePause, ClipboardList, FileText, GitCompareArrows, History, Home, Moon, PanelLeft, Plus, Search, Settings, ShieldCheck, Sun } from "lucide-react";
+import { ArrowRight, Bot, Laptop, Link2, Lock, Sparkles, Check, ChevronDown, ChevronRight, Wrench, CircleCheck, CirclePause, ClipboardList, FileText, GitCompareArrows, History, Home, Moon, PanelLeft, Plus, Search, Settings, ShieldCheck, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger } from "@/components/ui/stepper";
 import { Registration, type RegistrationMethod } from "@/features/slotagent/components/registration";
@@ -27,7 +27,7 @@ import { bestCandidate, candidates, percent, sampleAgent, steps, won, defaultDes
 import { exampleLimits, exampleRange, explainVerdict, rangeText, slowAnswers, verdictFor } from "@/features/slotagent/mocks/example-verdict";
 import { RangeFigure } from "./range-figure";
 import { readAgents, readDemo, readHistory, saveAgents, saveDemo, saveHistory } from "@/features/slotagent/storage";
-import { type Agent, listAgents } from "../api";
+import { type Agent, type ExperimentSummary, type ExperimentVerdict, listAgents, listExperiments } from "../api";
 import { ScrollTopButton } from "./scroll-top";
 
 type View = "home" | "test" | "agents" | "history" | "account";
@@ -61,10 +61,14 @@ function CompareLinks({ agent, versionId, slots, locked, plusOnly = false }: { a
   if (locked) return <p className="small muted">러너 연결은 Plus 요금제에서 쓸 수 있습니다. <Link className="underline" href="/pricing">요금제 보기</Link></p>;
   if (!versionId || !slots?.length) return <p className="small muted">이 에이전트에는 바꿔서 비교할 수 있는 부분이 없습니다.</p>;
   // "에이전트 전체" 자리는 도구가 아니라 에이전트끼리 겨루는 비교로 간다
-  const text = (slot: { name: string }) => slot.name === "에이전트 전체" ? "다른 에이전트와 비교하기" : `${slot.name} 비교 만들기`;
+  const text = (slot: { name: string }) => slot.name === "에이전트 전체" ? "에이전트 전체 비교" : `${slotLabel(slot.name)} 새 비교`;
   if (slots.length === 1) return <SingleCompare agent={agent} versionId={versionId} slot={slots[0]} text={text} plusOnly={plusOnly} />;
   return <CompareMenu agent={agent} versionId={versionId} slots={slots} text={text} plusOnly={plusOnly} />;
 }
+
+/** 서버가 주는 자리 이름의 서비스 표기를 화면용으로 맞춘다 (github 조회 → GitHub 조회). 모르는 이름은 그대로 둔다. */
+const brandCase: Record<string, string> = { github: "GitHub", slack: "Slack", slotagent: "SlotAgent" };
+const slotLabel = (name: string) => name.split(" ").map((w) => brandCase[w.toLowerCase()] ?? w).join(" ");
 
 /** 바꿀 자리가 하나뿐이면 버튼 하나. Free 에서 에이전트끼리 비교면 이동 대신 Plus 안내를 연다. */
 function SingleCompare({ agent, versionId, slot, text, plusOnly }: { agent: string; versionId: number; slot: { id: number; name: string }; text: (slot: { name: string }) => string; plusOnly: boolean }) {
@@ -75,7 +79,7 @@ function SingleCompare({ agent, versionId, slot, text, plusOnly }: { agent: stri
     {gated && <PlusCompareDialog open={upsell} onClose={() => setUpsell(false)} />}</>;
 }
 
-/** 바꿀 자리가 여럿이면 버튼을 늘어놓지 않고 "비교 만들기" 메뉴 하나로 모은다. */
+/** 바꿀 자리가 여럿이면 버튼을 늘어놓지 않고 "새 비교" 메뉴 하나로 모은다. */
 function CompareMenu({ agent, versionId, slots, text, plusOnly }: { agent: string; versionId: number; slots: { id: number; name: string }[]; text: (slot: { name: string }) => string; plusOnly: boolean }) {
   const [open, setOpen] = useState(false);
   const [upsell, setUpsell] = useState(false); // Free 에서 에이전트끼리 비교를 누르면 Plus 안내
@@ -91,13 +95,22 @@ function CompareMenu({ agent, versionId, slots, text, plusOnly }: { agent: strin
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [open]);
   const tools = slots.filter((slot) => slot.name !== "에이전트 전체"), whole = slots.filter((slot) => slot.name === "에이전트 전체");
-  const link = (slot: { id: number; name: string }) => <a key={slot.id} href={compareHref(versionId, slot.id)} aria-label={`${agent} ${text(slot)}`}
-    onClick={(e) => { if (plusOnly && slot.name === "에이전트 전체") { e.preventDefault(); setOpen(false); setUpsell(true); } }}>{slot.name === "에이전트 전체" ? "다른 에이전트와 비교하기" : slot.name}<small className={slot.name === "에이전트 전체" && plusOnly ? "plus-lock" : undefined}>{slot.name === "에이전트 전체" ? plusOnly ? <><Lock size={12} aria-hidden="true" /> Plus 전용</> : "에이전트 전체" : "비교 만들기"}</small></a>;
+  // 도구 줄은 이름만, 에이전트 전체 줄은 굵은 제목과 한 줄 설명(Free 는 Plus 전용 표시)
+  const link = (slot: { id: number; name: string }) => {
+    const isWhole = slot.name === "에이전트 전체", gated = isWhole && plusOnly;
+    return <a key={slot.id} href={compareHref(versionId, slot.id)} aria-label={`${agent} ${text(slot)}`} className={isWhole ? "compare-menu-whole" : undefined}
+      onClick={(e) => { if (gated) { e.preventDefault(); setOpen(false); setUpsell(true); } }}>
+      {isWhole ? <Bot size={18} aria-hidden="true" /> : <Wrench size={15} aria-hidden="true" />}
+      <span className="compare-menu-text">{isWhole ? <b>에이전트 전체 비교</b> : slotLabel(slot.name)}{isWhole && <small className={gated ? "plus-lock" : undefined}>{gated ? <><Lock size={12} aria-hidden="true" /> Plus 전용</> : "다른 에이전트와 성능 비교"}</small>}</span>
+      <ChevronRight size={16} aria-hidden="true" />
+    </a>;
+  };
   return <div className="compare-menu" ref={box}>
-    <Button ref={trigger} aria-expanded={open} aria-controls={menuId} aria-label={`${agent} 비교 만들기 메뉴`} onClick={() => setOpen(!open)}>비교 만들기 <ChevronDown size={16} aria-hidden="true" /></Button>
+    <Button ref={trigger} aria-expanded={open} aria-controls={menuId} aria-label={`${agent} 새 비교 메뉴`} onClick={() => setOpen(!open)}>새 비교 <ChevronDown size={16} aria-hidden="true" /></Button>
     {open && <div id={menuId} className="compare-menu-list">
-      {tools.length > 0 && <><p>어떤 도구를 바꿔 보시겠습니까? <span>{tools.length}곳</span></p>{tools.map(link)}</>}
-      {whole.length > 0 && <>{tools.length > 0 && <hr />}{whole.map(link)}</>}
+      <p className="compare-menu-title">비교 대상 선택</p>
+      {tools.length > 0 && <div className="compare-menu-tools"><p className="compare-menu-head"><span>Tool 비교</span><span>{tools.length}개</span></p>{tools.map(link)}</div>}
+      {whole.length > 0 && <div className="compare-menu-foot">{whole.map(link)}</div>}
     </div>}
     {plusOnly && whole.length > 0 && <PlusCompareDialog open={upsell} onClose={() => { setUpsell(false); trigger.current?.focus(); }} />}
   </div>;
@@ -150,66 +163,164 @@ function keepUntil(h: DemoComparison): Date | null {
   }
   return new Date(done.getTime() + FREE_KEEP_DAYS * 86_400_000);
 }
-function KeepUntil({ h, plus }: { h: DemoComparison; plus: boolean }) {
+
+const verdictTone = (v: string) => v === "채택" ? "go" : v === "조건부 채택" ? "think" : v === "판단 보류" ? "watch" : v === "진행 중" ? "run" : v === "기각" ? "keep" : "off";
+const VERDICT_NAME: Record<ExperimentVerdict, string> = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" };
+const inProgress = (x: ExperimentSummary) => x.status === "locked" || x.status === "running";
+/** 서버 비교의 판정 이름표. 끝난 비교는 후보마다 받은 판정(①: 비교 전체가 아니라 후보마다 있다), 그 밖에는 상태를 보여 준다 */
+function serverVerdicts(x: ExperimentSummary): string[] {
+  if (inProgress(x)) return ["진행 중"];
+  if (x.status === "stopped") return ["중단"];
+  if (x.status === "failed") return ["실패"];
+  if (x.expired) return ["기한 지남"];
+  const names = [...new Set(x.candidates.filter((c) => c.role !== "baseline" && c.verdict).map((c) => VERDICT_NAME[c.verdict!]))];
+  return names.length ? names : ["판정 없음"];
+}
+/** 서버 비교의 시각을 예시 기록과 같은 글꼴로("12월 24일 14:30") */
+const whenText = (iso: string) => new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const daysLeft = (end: Date) => Math.ceil((end.getTime() - Date.now()) / 86_400_000);
+/** 완료일 칸의 둘째 줄: 조회 기한. end 가 없으면 기한 없음(Plus), state 로 진행 중·기한 지남·알 수 없음을 나타낸다 */
+function KeepCell({ end, state }: { end: Date | null; state?: "pending" | "expired" | "unknown" }) {
   // 칸 안 두 줄을 "완료 / 기한" 이름표로 나눈다. 이름표는 화면용이라 읽기 도구에서는 숨긴다(칸 이름이 완료일로 시작하도록)
   const tag = <i className="h-date-label" aria-hidden="true">기한</i>;
-  if (plus) return <span className="keep-until">{tag}<span>제한 없음</span></span>;
-  const end = keepUntil(h);
-  if (!end) return <span className="keep-until">{tag}<span className="muted">-</span></span>;
-  const left = Math.ceil((end.getTime() - Date.now()) / 86_400_000);
+  if (state === "pending") return <span className="keep-until">{tag}<span className="muted">끝난 뒤 정해짐</span></span>;
+  if (state === "unknown") return <span className="keep-until">{tag}<span className="muted">-</span></span>;
+  if (!end) return state === "expired" ? <span className="keep-until gone">{tag}<span>기한 지남</span></span> : <span className="keep-until">{tag}<span>제한 없음</span></span>;
+  const left = daysLeft(end);
   const day = end.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" });
-  if (left <= 0) return <span className="keep-until gone">{tag}<span>{day}</span><small className="keep-left">기한 지남</small></span>;
+  if (left <= 0 || state === "expired") return <span className="keep-until gone">{tag}<span>{day}</span><small className="keep-left">기한 지남</small></span>;
   return <span className={`keep-until${left <= 2 ? " soon" : ""}`}>{tag}<span>{day}까지</span><small className="keep-left">{left}일 남음</small></span>;
 }
-
-const verdictTone = (v: string) => v === "채택" ? "go" : v === "조건부 채택" ? "think" : v === "판단 보류" ? "watch" : "keep";
-function HistoryView({ history, plus, onNew, onShow, onRemove }: { history: DemoComparison[]; plus: boolean; onNew: () => void; onShow: (h: DemoComparison) => void; onRemove: (id: string) => void }) {
-  // 비교 기록 · 2안: 요약 숫자 + 검색·판정 필터·정렬이 있는 표. 숫자는 예시 결과(지금 도구 ↔ 고른 후보)에서 계산한다
+/** 기한이 지난 Free 비교의 '결과 다시 보기'. 결과 API 가 403 subscription_required 를 내므로 열지 않고 구독 안내로 잇는다(①, 12/29) */
+function ExpiredDialog({ item, onClose }: { item: ExperimentSummary | null; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const open = item !== null;
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return <dialog ref={dialog} className="confirm-dialog limit-dialog" aria-labelledby={id} aria-describedby={`${id}-body`}
+    onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+    <h2 id={id}>조회 기한이 지난 비교입니다</h2>
+    <div id={`${id}-body`}>
+      <p>Free 요금제는 비교 결과를 최초 최종 분석 완료일부터 {FREE_KEEP_DAYS}일 동안 볼 수 있습니다.{item && <><br />‘{item.agent_name}’ 비교(#{item.experiment_id})는 기한이 지나 결과와 리포트를 열 수 없습니다.</>}</p>
+      <p className="small muted">Plus로 구독하면 기한이 지난 비교도 다시 볼 수 있습니다. 비교 자체는 지워지지 않았습니다.</p>
+    </div>
+    <div className="confirm-actions">
+      <Button variant="outline" autoFocus onClick={() => dialog.current?.close()}>닫기</Button>
+      <Button asChild><Link href="/pricing">Plus 구독 안내</Link></Button>
+    </div>
+  </dialog>;
+}
+type HistoryRow = {
+  key: string; kind: "example" | "server"; agent: string; at: number; // at: 최신순 정렬용(만든·끝낸 시각)
+  verdicts: string[]; left: number | null; // left: 조회 기한까지 남은 일. 기한이 없으면 null
+  example?: DemoComparison; server?: ExperimentSummary;
+};
+/** 비교 기록: 서버의 실제 비교(로그인한 계정 것, 20건씩)와 이 브라우저에 남긴 예시 비교를 한 표에 보여 준다.
+ *  위쪽 요약 숫자는 실제 비교만 센다. 정답률·한 번 비용은 목록 API 에 없어 실제 비교 줄에는 두지 않는다(①, 12/29). */
+function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove }: { history: DemoComparison[]; plus: boolean; signedIn: boolean; onNew: () => void; onShow: (h: DemoComparison) => void; onOpen: (search: string) => void; onRemove: (id: string) => void }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
-  const [sort, setSort] = useState<"new" | "gain" | "keep">("new");
-  if (!history.length) return <section className="card"><div className="empty"><History size={40} /><h3>아직 비교 기록이 없습니다</h3><p>첫 비교를 끝내면 이 브라우저에 기록이 남습니다.</p><Button onClick={onNew}>새 비교 시작하기</Button></div></section>;
+  const [sort, setSort] = useState<"new" | "keep">("new");
+  const [server, setServer] = useState<ExperimentSummary[] | null>(null); // 아직 못 받았으면 null
+  const [nextBefore, setNextBefore] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [round, setRound] = useState(0);
+  const [expired, setExpired] = useState<ExperimentSummary | null>(null);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const load = useCallback((before: number | null) => {
+    setLoading(true); setFailed(false);
+    listExperiments(before).then((data) => {
+      if (!alive.current) return;
+      setServer((prev) => before === null ? data.experiments : [...(prev ?? []), ...data.experiments.filter((x) => !prev?.some((p) => p.experiment_id === x.experiment_id))]);
+      setNextBefore(data.next_before);
+    }).catch(() => { if (alive.current) setFailed(true); }).finally(() => { if (alive.current) setLoading(false); });
+  }, []);
+  useEffect(() => { if (signedIn) load(null); }, [signedIn, round, load]);
   const base = candidates.B;
-  const rows = history.map((h, order) => {
-    const pick = candidates[bestCandidate(h.candidates)];
-    const before = base.correct / base.total * 100, after = pick.correct / pick.total * 100;
-    const end = keepUntil(h); const left = end ? Math.ceil((end.getTime() - Date.now()) / 86_400_000) : null;
-    return { h, order, pick, before, after, gain: after - before, cost: Math.round((pick.perRun - base.perRun) / base.perRun * 100), verdict: verdictFor(h), left };
+  const exampleRows: HistoryRow[] = history.map((h) => {
+    const end = plus ? null : keepUntil(h);
+    const at = h.doneAt ? new Date(h.doneAt).getTime() : end ? end.getTime() - FREE_KEEP_DAYS * 86_400_000 : 0;
+    return { key: `example-${h.id}`, kind: "example", agent: h.agent.name, at, verdicts: [verdictFor(h)], left: end ? daysLeft(end) : null, example: h };
   });
-  const verdicts = [...new Set(rows.map((r) => r.verdict))];
-  const changed = rows.filter((r) => r.verdict.includes("바꾸")).length;
-  const avgGain = rows.reduce((sum, r) => sum + r.gain, 0) / rows.length;
-  const soon = plus ? 0 : rows.filter((r) => r.left !== null && r.left > 0 && r.left <= 3).length;
-  let shown = rows.filter((r) => (filter === "all" || r.verdict === filter) && r.h.agent.name.toLowerCase().includes(query.trim().toLowerCase()));
-  if (sort === "gain") shown = [...shown].sort((x, y) => y.gain - x.gain);
+  const serverRows: HistoryRow[] = (server ?? []).map((x) => {
+    const end = x.view_expires_at ? new Date(x.view_expires_at) : null;
+    return { key: `server-${x.experiment_id}`, kind: "server", agent: x.agent_name, at: new Date(x.created_at).getTime(), verdicts: serverVerdicts(x), left: end && !x.expired && !inProgress(x) ? daysLeft(end) : null, server: x };
+  });
+  const rows = [...serverRows, ...exampleRows].sort((a, b) => b.at - a.at);
+  const firstLoading = signedIn && server === null && !failed;
+  if (!rows.length) {
+    if (firstLoading) return <section className="card"><p role="status" className="muted history-loading">비교 기록을 불러오고 있습니다.</p></section>;
+    if (failed) return <section className="card"><div role="alert" className="banner history-alert">서버의 비교 기록을 불러오지 못했습니다.<Button variant="outline" size="sm" onClick={() => setRound((n) => n + 1)}>다시 불러오기</Button></div></section>;
+    return <section className="card"><div className="empty"><History size={40} /><h3>아직 비교 기록이 없습니다</h3><p>첫 비교를 끝내면 여기에 기록이 남습니다.</p><Button onClick={onNew}>새 비교 시작하기</Button></div></section>;
+  }
+  // 요약 숫자는 실제 비교만 센다. 다음 쪽이 더 있으면 지금까지 받은 수에 + 를 붙인다
+  const real = server ?? [];
+  const more = nextBefore !== null;
+  const changed = real.filter((x) => !x.expired && x.candidates.some((c) => c.role !== "baseline" && (c.verdict === "adopt" || c.verdict === "conditional"))).length;
+  const running = real.filter(inProgress).length;
+  const soon = plus ? 0 : serverRows.filter((r) => r.left !== null && r.left > 0 && r.left <= 3).length;
+  const verdicts = [...new Set(rows.flatMap((r) => r.verdicts))];
+  let shown = rows.filter((r) => (filter === "all" || r.verdicts.includes(filter)) && r.agent.toLowerCase().includes(query.trim().toLowerCase()));
   if (sort === "keep") shown = [...shown].sort((x, y) => (x.left ?? Infinity) - (y.left ?? Infinity));
-  const sign = (n: number, unit: string) => `${n > 0 ? "+" : ""}${n.toFixed(unit === "%p" ? 1 : 0)}${unit}`;
+  const plain = (e: React.MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   return <>
-    <div className="history-kpis" aria-label="비교 기록 요약">
-      <div><small>비교한 횟수</small><b>{rows.length}번</b></div>
+    {real.length > 0 && <div className="history-kpis" aria-label="비교 기록 요약 (실제 비교만)">
+      <div><small>비교한 횟수</small><b>{real.length}{more ? "+" : ""}번</b></div>
       <div><small>바꾸기를 권한 비교</small><b>{changed}번</b></div>
-      <div><small>평균 정답률 변화</small><b className={avgGain >= 0 ? "up" : "down"}>{sign(avgGain, "%p")}</b></div>
+      <div><small>진행 중</small><b className={running ? "run" : ""}>{running}건</b></div>
       <div><small>{plus ? "조회 기한" : "3일 안에 기한 끝남"}</small><b className={soon ? "down" : ""}>{plus ? "제한 없음" : `${soon}건`}</b></div>
-    </div>
+    </div>}
     <section className="card history-card" aria-labelledby="history-list-title">
-      <div className="history-head"><h2 id="history-list-title">최근 비교 <span className="pill">{history.length}건</span></h2><span className="pill a">예시 데이터</span></div>
+      <div className="history-head"><h2 id="history-list-title">최근 비교 <span className="pill">{rows.length}{more ? "+" : ""}건</span></h2>{exampleRows.length > 0 && real.length > 0 && <span className="small muted">예시 {exampleRows.length}건 포함</span>}</div>
+      {failed && <div role="alert" className="banner history-alert">서버의 비교 기록을 불러오지 못했습니다. 지금은 이 브라우저의 예시 기록만 보입니다.<Button variant="outline" size="sm" onClick={() => setRound((n) => n + 1)}>다시 불러오기</Button></div>}
       <div className="history-tools">
         <label className="sr-only" htmlFor="history-search">에이전트 이름으로 찾기</label>
         <input id="history-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="에이전트 이름으로 찾기" />
         <div className="history-filters" role="group" aria-label="판정으로 거르기">{["all", ...verdicts].map((v) => <button key={v} type="button" className={`history-filter${filter === v ? " on" : ""}`} aria-pressed={filter === v} onClick={() => setFilter(v)}>{v === "all" ? "전체" : v}</button>)}</div>
         <label className="sr-only" htmlFor="history-sort">정렬</label>
-        <select id="history-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="new">최신순</option><option value="gain">정답률 많이 오른 순</option><option value="keep">기한 임박순</option></select>
+        <select id="history-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="new">최신순</option><option value="keep">기한 임박순</option></select>
       </div>
-      {!shown.length ? <p className="history-none">조건에 맞는 기록이 없습니다.</p> : <div className="tw"><table className="history-table" role="table">{/* 휴대폰에서는 CSS 로 줄마다 카드처럼 보인다. 표의 뜻은 role 로 지킨다 */}<thead role="rowgroup"><tr role="row"><th role="columnheader">에이전트</th><th role="columnheader">바꿔 본 것</th><th role="columnheader">정답률 (지금 → 후보)</th><th role="columnheader">한 번 비용</th><th role="columnheader">판정</th><th role="columnheader">완료일 · 조회 기한</th><th role="columnheader"><span className="sr-only">결과</span></th></tr></thead><tbody role="rowgroup">{shown.map(({ h, pick, before, after, cost, verdict }) => <tr role="row" key={h.id}>
-        <td role="cell" className="h-agent">{h.agent.name}</td>
-        <td role="cell" data-label="바꿔 본 것">GitHub {base.size} → {pick.size}개</td>
-        <td role="cell" data-label="정답률"><div className="h-acc"><span><i>지금</i><span className="h-track"><span style={{ width: `${before}%` }} /></span>{before.toFixed(1)}%</span><span><i>후보</i><span className={`h-track ${verdictTone(verdict)}`}><span style={{ width: `${after}%` }} /></span>{after.toFixed(1)}%</span></div></td>
-        <td role="cell" data-label="한 번 비용">{pick.perRun.toFixed(2)}원 <b className={cost <= 0 ? "up" : "down"}>{sign(cost, "%")}</b></td>
-        <td role="cell" data-label="판정"><span className={`verdict-tag ${verdictTone(verdict)}`}>{verdict}</span></td>
-        <td role="cell" data-label="완료일 · 조회 기한"><span className="h-date"><span className="h-date-done"><i className="h-date-label" aria-hidden="true">완료</i><span>{h.date}</span></span><KeepUntil h={h} plus={plus} /></span></td>
-        <td role="cell" className="h-actions"><div className="history-actions"><Button size="sm" variant="outline" onClick={() => onShow(h)}>결과 다시 보기</Button><DeleteConfirm label={`${h.date} ${h.agent.name} 비교 기록 삭제`} title="이 비교 기록을 삭제하시겠습니까?" onDelete={() => onRemove(h.id)}><p>{h.agent.name} · {h.date} 비교 기록을 이 브라우저에서 지웁니다. 지우면 되돌릴 수 없습니다.</p></DeleteConfirm></div></td>
-      </tr>)}</tbody></table></div>}
+      {!shown.length ? <p className="history-none">조건에 맞는 기록이 없습니다.</p> : <div className="tw"><table className="history-table" role="table">{/* 휴대폰에서는 CSS 로 줄마다 카드처럼 보인다. 표의 뜻은 role 로 지킨다 */}<thead role="rowgroup"><tr role="row"><th role="columnheader">에이전트</th><th role="columnheader">바꿔 본 것</th><th role="columnheader">판정</th><th role="columnheader">완료일 · 조회 기한</th><th role="columnheader"><span className="sr-only">결과</span></th></tr></thead><tbody role="rowgroup">{shown.map((r) => {
+        if (r.example) {
+          const h = r.example, pick = candidates[bestCandidate(h.candidates)];
+          const before = base.correct / base.total * 100, after = pick.correct / pick.total * 100;
+          return <tr role="row" key={r.key}>
+            <td role="cell" className="h-agent"><span className="h-agent-name">{h.agent.name}</span><span className="pill a">예시 데이터</span></td>
+            <td role="cell" data-label="바꿔 본 것"><span className="h-change"><span>GitHub {base.size} → {pick.size}개</span><small>정답률 {before.toFixed(1)}% → {after.toFixed(1)}% · 한 번 {pick.perRun.toFixed(2)}원</small></span></td>
+            <td role="cell" data-label="판정"><span className={`verdict-tag ${verdictTone(r.verdicts[0])}`}>{r.verdicts[0]}</span></td>
+            <td role="cell" data-label="완료일 · 조회 기한"><span className="h-date"><span className="h-date-done"><i className="h-date-label" aria-hidden="true">완료</i><span>{h.date}</span></span><KeepCell end={plus ? null : keepUntil(h)} state={plus || keepUntil(h) ? undefined : "unknown"} /></span></td>
+            <td role="cell" className="h-actions"><div className="history-actions"><Button size="sm" variant="outline" onClick={() => onShow(h)}>결과 다시 보기</Button><DeleteConfirm label={`${h.date} ${h.agent.name} 비교 기록 삭제`} title="이 비교 기록을 삭제하시겠습니까?" onDelete={() => onRemove(h.id)}><p>{h.agent.name} · {h.date} 비교 기록을 이 브라우저에서 지웁니다. 지우면 되돌릴 수 없습니다.</p></DeleteConfirm></div></td>
+          </tr>;
+        }
+        const x = r.server!;
+        const picks = x.candidates.filter((c) => c.role !== "baseline");
+        const multi = r.verdicts.length > 1; // 후보마다 다른 판정이면 후보 글자(B·C)로 묶어 보여 준다
+        const pending = inProgress(x);
+        const done = x.status === "done";
+        const search = `?experiment=${x.experiment_id}${done ? "&step=5" : ""}`; // 완료는 결과(5단계), 진행 중·중단·실패는 진행 화면
+        return <tr role="row" key={r.key}>
+          <td role="cell" className="h-agent"><span className="h-agent-name">{x.agent_name}</span><small className="muted">비교 #{x.experiment_id}{x.agent_version > 1 && ` · v${x.agent_version}`}</small></td>
+          <td role="cell" data-label="바꿔 본 것"><span className="h-change"><span>{x.slot_name}</span><small>{picks.length ? picks.map((c) => multi ? `${c.label} ${c.name}` : c.name).join(" · ") : "후보 없음"}</small></span></td>
+          <td role="cell" data-label="판정"><span className="h-verdicts">{multi
+            ? picks.filter((c) => c.verdict).map((c) => <span key={c.label} className={`verdict-tag ${verdictTone(VERDICT_NAME[c.verdict!])}`}>{c.label} {VERDICT_NAME[c.verdict!]}</span>)
+            : <span className={`verdict-tag ${verdictTone(r.verdicts[0])}`}>{r.verdicts[0]}</span>}</span></td>
+          <td role="cell" data-label={pending ? "시작일 · 조회 기한" : "완료일 · 조회 기한"}><span className="h-date"><span className="h-date-done"><i className="h-date-label" aria-hidden="true">{x.status === "done" ? "완료" : x.status === "stopped" ? "중단" : x.status === "failed" ? "실패" : "시작"}</i><span>{whenText(x.finished_at ?? x.created_at)}</span></span><KeepCell end={x.view_expires_at ? new Date(x.view_expires_at) : null} state={pending ? "pending" : x.expired ? "expired" : undefined} /></span></td>
+          <td role="cell" className="h-actions"><div className="history-actions">{x.expired
+            ? <Button size="sm" variant="outline" onClick={() => setExpired(x)}>결과 다시 보기</Button>
+            : <Button asChild size="sm" variant="outline"><a href={`/${search}`} onClick={(e) => { if (plain(e)) { e.preventDefault(); onOpen(search); } }}>{done ? "결과 다시 보기" : "진행 화면 보기"}</a></Button>}</div></td>
+        </tr>;
+      })}</tbody></table></div>}
+      {loading && <p role="status" className="muted history-loading">비교 기록을 불러오고 있습니다.</p>}
+      {more && !loading && <div className="history-more"><Button variant="outline" onClick={() => load(nextBefore)}>이전 비교 더 보기</Button></div>}
     </section>
+    <ExpiredDialog item={expired} onClose={() => setExpired(null)} />
   </>;
 }
 
@@ -255,6 +366,7 @@ export function SlotAgentApp() {
   const [liveId, setLiveId] = useState<number | null>(null); // ?experiment=번호 면 3단계를 실제 API 로 돌림
   // 등록한 에이전트로 실제 비교를 만드는 중(?view=test&version=&slot=). 2단계 자리에 비교 만들기 화면을 그린다
   const [setup, setSetup] = useState<{ version: number; slot: number } | null>(null);
+  const [setupRound, setSetupRound] = useState(0); // 같은 자리로 새 비교를 열 때 비교 만들기 화면을 새로 만들기 위한 번호
   const showLiveResult = useCallback(() => { setStep(4); setReached(4); }, []);
   const current = agents.find((a) => a.id === selected) || sampleAgent;
   const capable = current.method !== "api" && !current.serverVersionId && current.tools.includes("GitHub");
@@ -298,13 +410,14 @@ export function SlotAgentApp() {
   // 화면마다 주소를 준다: 뒤로 가기, 새로고침, 예시 결과 링크가 동작한다.
   const url = screenUrl();
   const minRestored = useRef(0); // 뒤로 가기 직전에 밀려 있던 주소 맞추기는 이미 지난 화면의 것이라 버린다
+  const pushed = useRef(0); // 앱 안에서 쌓은 방문 기록 수. 0이면 '이전으로'가 브라우저 밖으로 나가므로 뒤로 가기 대신 비교 기록으로 보낸다
   useEffect(() => {
     if (!ready || restored < minRestored.current) return;
     const now = window.location.search;
     const push = !replaceNext.current && !reviewSlot.current && screenKey(now) !== screenKey(url);
     replaceNext.current = false;
     if (!running) reviewSlot.current = false;
-    if (now !== url) window.history[push ? "pushState" : "replaceState"](null, "", window.location.pathname + url);
+    if (now !== url) { window.history[push ? "pushState" : "replaceState"](null, "", window.location.pathname + url); if (push) pushed.current += 1; }
   }, [ready, url, restored]);
   // 리스너는 한 번만 붙인다. 그릴 때마다 다시 붙이면 Next 가 먼저 화면을 갱신하는 사이에 뒤로 가기를 놓친다.
   const onPop = useRef<() => void>(() => {});
@@ -314,6 +427,7 @@ export function SlotAgentApp() {
       // 이미 비교 조건 정하기 기록으로 돌아왔으면 같은 기록을 또 쌓지 않는다.
       if (running) { if (screenKey(window.location.search) !== screenKey(url)) window.history.pushState(null, "", window.location.pathname + url); stopRun(); return; }
       minRestored.current = restored + 1;
+      pushed.current = Math.max(0, pushed.current - 1);
       restore(window.location.search, agents, history, dailyCalls);
     };
   });
@@ -328,7 +442,7 @@ export function SlotAgentApp() {
   useEffect(() => {
     onCompareLink.current = (search) => {
       if (running) return false; // 예시 재생 중에는 앱 이동 확인을 거치도록 보통 링크처럼 둔다
-      window.history.pushState(null, "", "/" + search);
+      window.history.pushState(null, "", "/" + search); pushed.current += 1;
       minRestored.current = restored + 1;
       restore(search, agents, history, dailyCalls);
       return true;
@@ -372,8 +486,10 @@ export function SlotAgentApp() {
   const isRunner = (id?: number) => id !== undefined && runnerIds.has(id);
   // 새 비교 1단계에 예시와 함께 보여 줄, 서버에 등록한 에이전트
   const registered = [
-    ...knownAgents.filter((a) => a.serverVersionId).map((a) => ({ key: a.id, name: a.name, agentId: a.serverAgentId, versionId: a.serverVersionId, slots: a.serverSlots, runner: isRunner(a.serverAgentId), cli: false })),
-    ...serverOnly.map((s) => ({ key: `server-${s.agent_id}`, name: s.name, agentId: s.agent_id, versionId: s.agent_version_id, slots: s.slots, runner: s.runner, cli: s.cli ?? false })),
+    ...knownAgents.filter((a) => a.serverVersionId).map((a) => ({ key: a.id, name: a.name, agentId: a.serverAgentId, versionId: a.serverVersionId, slots: a.serverSlots, runner: isRunner(a.serverAgentId), cli: false,
+      model: a.model && a.model !== "미지정" ? a.model : null, toolCount: a.toolAccess?.length ?? a.tools.length, how: agentMethod[a.method]?.label ?? a.method })),
+    ...serverOnly.map((s) => ({ key: `server-${s.agent_id}`, name: s.name, agentId: s.agent_id, versionId: s.agent_version_id, slots: s.slots, runner: s.runner, cli: s.cli ?? false,
+      model: s.model_provider ?? null, toolCount: s.tools?.length ?? null, how: s.cli ? "내 PC 실행" : s.runner ? "Runner" : "설정 파일" })),
   ];
   // 이름 검색: 띄어쓰기·대소문자를 무시하고 이름에 들어 있으면 보여 준다. 고른 에이전트는 걸러져도 선택이 그대로다.
   const nameKey = (name: string) => name.replace(/\s+/g, "").toLowerCase();
@@ -467,8 +583,8 @@ export function SlotAgentApp() {
     if (registering) return `?view=register${regPlace.method ? `&method=${regPlace.method}&rstep=${regPlace.step + 1}` : ""}`;
     if (view === "home") return "";
     if (view !== "test") return `?view=${view}`;
-    if (liveId) return `?experiment=${liveId}${step === 3 ? "" : `&step=${step + 1}`}`;
     if (setup && step === 1) return compareHref(setup.version, setup.slot).slice(1);
+    if (liveId) return `?experiment=${liveId}${step === 3 ? "" : `&step=${step + 1}`}`;
     if (step === 4 && comparison) return `${comparison.id === "example" ? "?view=result&example=1" : `?view=result&id=${comparison.id}`}`;
     const shown = Math.min(step, 2); // 예시 비교 재생은 따로 주소를 두지 않는다
     return `?view=test&step=${shown + 1}${selected === "sample" ? "" : `&agent=${encodeURIComponent(selected)}`}${shown ? `&pick=${selectedCandidates.join("")}` : ""}`;
@@ -485,7 +601,7 @@ export function SlotAgentApp() {
     const experiment = Number(query.get("experiment"));
     if (Number.isSafeInteger(experiment) && experiment > 0) {
       const next = asked ?? 3;
-      setRegistering(false); setSetup(null); setLiveId(experiment); setView("test"); setStep(next); setReached((prev) => Math.max(prev, next, 3));
+      setRegistering(false); setLiveId(experiment); setView("test"); setStep(next); setReached((prev) => Math.max(prev, next, 3)); // 숨겨 둔 비교 만들기(setup)는 그대로 둔다: 뒤로 갔다가 앞으로 와도 값이 남는다
       return;
     }
     setLiveId(null); setSetup(null); setRegistering(wanted === "register");
@@ -534,7 +650,7 @@ export function SlotAgentApp() {
   // 예시 에이전트(와 이 브라우저에만 둔 에이전트)는 실제 비교와 같은 '비교 만들기' 화면을 예시 기록으로 연다 (example-backend)
   const canCompare = (agent: DemoAgent) => agent.method !== "api" && !agent.serverVersionId && agent.tools.includes("GitHub");
   function openExampleSetup(id = "sample") {
-    setSelected(id); setLiveId(null); setComparison(null); setSetup({ version: EXAMPLE_VERSION, slot: EXAMPLE_SLOT });
+    setSelected(id); setLiveId(null); setComparison(null); setSetup({ version: EXAMPLE_VERSION, slot: EXAMPLE_SLOT }); setSetupRound((n) => n + 1);
     setView("test"); setStep(1); setReached(1);
   }
   function leaveRun() {
@@ -544,15 +660,20 @@ export function SlotAgentApp() {
     if (next === "test") { setStep(0); setReached(0); setComparison(null); }
     setToast("예시 재생을 중단하고 이동했습니다.");
   }
+  // 실행 화면의 '이전으로': 앱 안에서 온 길이 있으면 그대로 뒤로 간다. 주소로 바로 들어왔으면 비교 기록으로 보낸다(실제 비교는 저장 뒤 설정을 못 바꾼다)
+  function goBack() { if (pushed.current > 0) window.history.back(); else navigate("history"); }
+  // 비교 기록의 실제 비교 줄(?experiment=번호)을 페이지를 새로 불러오지 않고 앱 안에서 연다. 못 열면(예시 재생 중) 보통 링크처럼 간다
+  function openSearch(search: string) { if (!onCompareLink.current(search)) window.location.assign("/" + search); }
   function go(next: number) {
     if (running) return;
     if (next === 2 && !liveId) next = 1;
-    if (next === 1 && !setup && (isExampleExperiment(liveId) || (!liveId && canCompare(current)))) { openExampleSetup(selected); return; }
+    if (next === 1 && (isExampleExperiment(liveId) || (!setup && !liveId && canCompare(current)))) { openExampleSetup(selected); return; } // 예시 결과에서 비교 만들기로 가면 새 비교다
     if (setup && next === 0) { setSetup(null); setReached(0); } // 비교 만들기 중에 1단계로 가면 에이전트를 다시 고른다
     setStep(next); setReached((prev) => Math.max(prev, next));
   }
   // 저장하면 앱 안에서 그대로 실행 단계로 넘어간다(주소는 ?experiment=번호)
-  const savedSetup = useCallback((experimentId: number) => { setSetup(null); setLiveId(experimentId); setStep(3); setReached(3); }, []);
+  // 비교 만들기 화면(setup)은 내리지 않고 숨겨 둔다. '이전으로'로 돌아오면 고른 값이 그대로 보인다
+  const savedSetup = useCallback((experimentId: number) => { setLiveId(experimentId); setStep(3); setReached(3); }, []);
   // 새 비교 1단계에 보이는 에이전트. 예시 에이전트는 '예시 에이전트' 버튼으로 불러왔을 때만 목록에 있다.
   const testAgents = agents.filter((a) => !a.serverVersionId);
   // 예시 에이전트는 카드로 보여 주지 않는다. 실제로 등록한 에이전트가 아니라 위의 '예시 에이전트' 버튼으로만 쓴다.
@@ -628,8 +749,9 @@ export function SlotAgentApp() {
       {account.status === "in" && <ProfileMenu me={account.me} onSettings={() => navigate("account")} theme={theme} onTheme={setTheme} />}
     </nav>
     {/* 위쪽 흰 머리글은 없앴다. 비교 단계만 화면 바탕색 위에 둔다. 테마·로그아웃은 왼쪽 아래 프로필 메뉴와 설정에 있다 */}
+    {/* 실제 비교(?experiment=)는 저장한 뒤 설정을 못 바꾸므로 1·2단계 버튼은 보기만 하고 누르지 못한다 */}
     {!onHome && showSteps && <header className="top">
-      {showSteps && <Stepper className="steps" label="비교 단계" value={step} onValueChange={go}>{steps.map((label, index) => index === 2 ? null : <StepperItem key={label} step={index}><StepperTrigger disabled={running || index > reached || (index === 4 && !liveId && !comparison) || (index === 3 && !liveId && step !== 3)}><StepperIndicator>{index > 2 ? index : index + 1}</StepperIndicator><StepperTitle>{label}{index < step && stepValues[index] && <small className="step-value">{stepValues[index]}</small>}</StepperTitle></StepperTrigger>{index < steps.length - 1 && <StepperSeparator />}</StepperItem>)}</Stepper>}
+      {showSteps && <Stepper className="steps" label="비교 단계" value={step} onValueChange={go}>{steps.map((label, index) => index === 2 ? null : <StepperItem key={label} step={index}><StepperTrigger disabled={running || index > reached || (!!liveId && !isExampleExperiment(liveId) && index < 3) || (index === 4 && !liveId && !comparison) || (index === 3 && !liveId && step !== 3)}><StepperIndicator>{index > 2 ? index : index + 1}</StepperIndicator><StepperTitle>{label}{index < step && stepValues[index] && <small className="step-value">{stepValues[index]}</small>}</StepperTitle></StepperTrigger>{index < steps.length - 1 && <StepperSeparator />}</StepperItem>)}</Stepper>}
     </header>}
     <div className={onHome ? "home-wrap" : "wrap"}><main ref={main} id="main-content">
       {storageWarning && <div className="banner" role="status">브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경 내용이 사라질 수 있습니다.</div>}
@@ -642,20 +764,22 @@ export function SlotAgentApp() {
           {!agents.some((a) => a.method !== "example") && !serverOnly.length ? !agentsLoading && !agentsFailed && <div className="card empty"><Bot size={44} /><h2>첫 에이전트를 등록해 보시겠습니까?</h2><p>API, 설정 파일, Runner 중 편한 방식으로 시작합니다.</p><Button onClick={startRegistration}>에이전트 등록하기</Button><Button variant="outline" className="ml-3" onClick={() => { ensureSample(); navigate("test", "sample"); }}>예시로 비교해 보기</Button></div> : <div className="agent-grid">{knownAgents.filter((a) => a.method !== "example").map((a) => { const state = a.method === "example" ? "ex" : a.serverVersionId ? "srv" : "local"; const how = agentMethod[a.method] ?? agentMethod.file; return <article className="select-card agent-card" key={a.id}><div className="agent-card-top"><span className={`agent-method ${a.method}`} title={how.label} aria-hidden="true"><how.icon size={18} /></span><span className={`pill agent-state ${state}`}>{agentState[state]}</span>{a.serverVersionId ? <>{a.serverAgentId && <AgentServerDelete name={a.name} serverAgentId={a.serverAgentId} onDeleted={() => deletedAgent(a.id, a.name, a.serverAgentId!)} />}</> : <AgentDelete name={a.name} onDelete={() => removeAgent(a.id, a.name)} />}</div><h2 className="card-name">{a.name}</h2><p className="agent-job">{a.job}</p><div className="agent-card-foot"><p className="agent-meta">{how.label} · {a.model}</p><AgentTools tools={a.tools} pending={a.discovery === "pending"} /></div></article>; })}{serverOnly.map((a) => <article className="select-card agent-card" key={`server-${a.agent_id}`}><div className="agent-card-top"><span className={`agent-method ${a.runner ? "runner" : "file"}`} aria-hidden="true">{a.runner ? <Laptop size={18} /> : <FileText size={18} />}</span><span className="pill agent-state srv">{agentState.srv}</span><AgentServerDelete name={a.name} serverAgentId={a.agent_id} onDeleted={() => deletedAgent(`server-${a.agent_id}`, a.name, a.agent_id)} /></div><h2 className="card-name">{a.name}</h2><p className="agent-job">{a.cli ? a.agent_version_id ? "내 PC와 연결했던 에이전트입니다." : "아직 내 PC와 연결하지 않았습니다." : "다른 곳에서 등록한 에이전트입니다."}</p><div className="agent-card-foot"><p className="agent-meta">{a.cli ? "러너로 내 에이전트 그대로 실행" : a.runner ? "Runner 연결" : "서버 등록"} · 에이전트 #{a.agent_id}</p>{a.cli ? !free && <Button size="sm" variant="outline" aria-label={`${a.name} ${a.agent_version_id ? "연습 문항 풀기" : "이어서 연결하기"}`} onClick={() => openLocalAgent(a.agent_id)}>{a.agent_version_id ? "연습 문항 풀기" : "이어서 연결하기"}</Button> : <AgentTools slots={a.slots} />}</div></article>)}<button className="agent-add" onClick={startRegistration}><Plus size={24} /> 새 에이전트 등록</button></div>}</>}
 
         {view === "test" && <>
-          {step === 0 && <div className="flow-main"><div className="heading-row"><ScreenTitle title="에이전트 고르기">시험할 에이전트를 골라 주십시오. 실제 설정은 바뀌지 않습니다. 처음이라면 예시 에이전트로 결과까지 먼저 볼 수 있습니다.</ScreenTitle><Button variant="outline" onClick={() => { ensureSample(); openExampleSetup("sample"); setToast("예시 에이전트로 비교 만들기를 시작합니다."); }}><Bot size={16} /> 예시 에이전트</Button></div>{noAgents && <section className="card agent-none"><div className="empty"><Bot size={40} aria-hidden="true" /><h2>아직 등록한 에이전트가 없습니다</h2><p>비교하려면 먼저 에이전트를 등록해 주십시오. 설정 파일이나 API 주소로 등록할 수 있습니다.<br />등록 전에 둘러보고 싶다면 위의 ‘예시 에이전트’로 시작해 보십시오.</p><div className="agent-none-actions"><Button onClick={openRegistration}><Plus size={16} /> 에이전트 등록하러 가기</Button></div></div></section>}{(testAgents.filter((a) => a.id !== "sample").length + registered.length > 1) && <div className="agent-search"><Search size={18} aria-hidden="true" /><input type="search" value={agentQuery} onChange={(e) => setAgentQuery(e.target.value)} placeholder="에이전트 이름으로 찾기" aria-label="에이전트 이름 검색" /></div>}{agentQuery.trim() && <p className="sr-only" role="status">{shownTestAgents.length + shownRegistered.length ? `에이전트 ${shownTestAgents.length + shownRegistered.length}개를 찾았습니다.` : "찾는 에이전트가 없습니다."}</p>}<div className="agent-grid">{agentQuery.trim() && !shownTestAgents.length && !shownRegistered.length && <p className="agent-empty muted">‘{agentQuery.trim()}’ 이름의 에이전트가 없습니다. 다른 이름으로 찾아보십시오.</p>}{shownTestAgents.map((a) => <button key={a.id} className={`select-card ${selected === a.id ? "selected" : ""}`} onClick={() => { chooseAgent(a.id); if (canCompare(a)) openExampleSetup(a.id); else go(1); }}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className={`pill ${a.method === "example" ? "b" : ""}`}>{a.method === "example" ? "예시 에이전트" : "등록한 에이전트"}</span></div><h2 className="card-name">{a.name}</h2><p>{a.job}</p><p className="small muted mt-4">쓰는 도구</p><div className="service-tags mt-2">{a.tools.slice(0, 8).map((tool, i) => <span className="pill" key={`${tool}-${i}`}>{tool}</span>)}{a.tools.length > 8 && <span className="pill tool-rest">외 {a.tools.length - 8}개</span>}{!a.tools.length && <span className="pill">아직 도구를 확인하지 못했습니다</span>}</div><span className="agent-go">비교 만들기로 <ArrowRight size={14} aria-hidden="true" /></span></button>)}{shownRegistered.map((a) => <article className="select-card reg-pick" key={a.key}><div className="reg-pick-head"><span className="service-icon"><Bot size={18} /></span><div className="reg-pick-text"><h2 className="card-name">{a.name}</h2><p className="small muted">{a.agentId ? `에이전트 #${a.agentId}` : `버전 #${a.versionId}`}{a.cli ? " · 내 PC에서 실행" : a.runner && " · 러너 연결"}</p></div></div><div className="agent-actions">{a.cli ? free ? <CompareLinks agent={a.name} locked /> : <Button aria-label={`${a.name} 연습 문항 풀기`} onClick={() => openLocalAgent(a.agentId!)}>{a.versionId ? "연습 문항 풀기" : "이어서 연결하기"}</Button> : <CompareLinks agent={a.name} versionId={a.versionId} slots={a.slots} locked={free && a.runner} plusOnly={free} />}<span className="pill b">등록 완료</span></div></article>)}</div>{agentsLoading && <p role="status" className="muted mt-4">등록한 에이전트를 불러오고 있습니다.</p>}{agentsFailed && <div role="alert" className="banner mt-4">서버에 등록된 에이전트를 불러오지 못했습니다.<Button variant="outline" size="sm" onClick={() => { setAgentsFailed(false); setAgentsRound((n) => n + 1); }}>다시 불러오기</Button></div>}{registered.length > 0 && <p className="small muted mt-4">서버에 등록한 에이전트는 ‘비교 만들기’를 누르면 실제 비교 화면으로 갑니다. 이 브라우저에만 둔 에이전트는 카드를 누르면 예시 흐름으로 이어집니다.</p>}</div>}
+          {step === 0 && <div className="flow-main"><div className="heading-row"><ScreenTitle title="에이전트 선택">시험할 에이전트를 골라 주십시오. 실제 설정은 바뀌지 않습니다. 처음이라면 예시 에이전트로 결과까지 먼저 볼 수 있습니다.</ScreenTitle><Button variant="outline" onClick={() => { ensureSample(); openExampleSetup("sample"); setToast("예시 에이전트로 비교 만들기를 시작합니다."); }}><Bot size={16} /> 예시 에이전트 체험</Button></div>{noAgents && <section className="card agent-none"><div className="empty"><Bot size={40} aria-hidden="true" /><h2>아직 등록한 에이전트가 없습니다</h2><p>비교하려면 먼저 에이전트를 등록해 주십시오. 설정 파일이나 API 주소로 등록할 수 있습니다.<br />등록 전에 둘러보고 싶다면 위의 ‘예시 에이전트 체험’으로 시작해 보십시오.</p><div className="agent-none-actions"><Button onClick={openRegistration}><Plus size={16} /> 에이전트 등록하러 가기</Button></div></div></section>}{(testAgents.filter((a) => a.id !== "sample").length + registered.length > 1) && <div className="agent-search"><Search size={18} aria-hidden="true" /><input type="search" value={agentQuery} onChange={(e) => setAgentQuery(e.target.value)} placeholder="에이전트 이름 검색" aria-label="에이전트 이름 검색" /></div>}{agentQuery.trim() && <p className="sr-only" role="status">{shownTestAgents.length + shownRegistered.length ? `에이전트 ${shownTestAgents.length + shownRegistered.length}개를 찾았습니다.` : "찾는 에이전트가 없습니다."}</p>}<div className="agent-grid">{agentQuery.trim() && !shownTestAgents.length && !shownRegistered.length && <p className="agent-empty muted">‘{agentQuery.trim()}’ 이름의 에이전트가 없습니다. 다른 이름으로 찾아보십시오.</p>}{shownTestAgents.map((a) => <button key={a.id} className={`select-card ${selected === a.id ? "selected" : ""}`} onClick={() => { chooseAgent(a.id); if (canCompare(a)) openExampleSetup(a.id); else go(1); }}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className={`pill ${a.method === "example" ? "b" : ""}`}>{a.method === "example" ? "예시 에이전트" : "등록한 에이전트"}</span></div><h2 className="card-name">{a.name}</h2><p>{a.job}</p><p className="small muted mt-4">쓰는 도구</p><div className="service-tags mt-2">{a.tools.slice(0, 8).map((tool, i) => <span className="pill" key={`${tool}-${i}`}>{tool}</span>)}{a.tools.length > 8 && <span className="pill tool-rest">외 {a.tools.length - 8}개</span>}{!a.tools.length && <span className="pill">아직 도구를 확인하지 못했습니다</span>}</div><span className="agent-go">비교 만들기로 <ArrowRight size={14} aria-hidden="true" /></span></button>)}{shownRegistered.map((a) => <article className="select-card reg-pick" key={a.key}><div className="reg-pick-head"><span className="service-icon"><Bot size={18} /></span><div className="reg-pick-text"><h2 className="card-name">{a.name}</h2><p className="small muted">{a.agentId ? `에이전트 #${a.agentId}` : `버전 #${a.versionId}`}{a.cli ? " · 내 PC에서 실행" : a.runner && " · 러너 연결"}</p></div></div><dl className="reg-pick-facts"><div><dt>모델</dt><dd>{a.model ?? "–"}</dd></div><div><dt>전체 도구</dt><dd>{a.toolCount != null ? `${a.toolCount}개` : "–"}</dd></div><div><dt>등록 방식</dt><dd>{a.how}</dd></div></dl><div className="agent-actions">{a.cli ? free ? <CompareLinks agent={a.name} locked /> : <Button aria-label={`${a.name} 연습 문항 풀기`} onClick={() => openLocalAgent(a.agentId!)}>{a.versionId ? "연습 문항 풀기" : "이어서 연결하기"}</Button> : <CompareLinks agent={a.name} versionId={a.versionId} slots={a.slots} locked={free && a.runner} plusOnly={free} />}</div></article>)}</div>{agentsLoading && <p role="status" className="muted mt-4">등록한 에이전트를 불러오고 있습니다.</p>}{agentsFailed && <div role="alert" className="banner mt-4">서버에 등록된 에이전트를 불러오지 못했습니다.<Button variant="outline" size="sm" onClick={() => { setAgentsFailed(false); setAgentsRound((n) => n + 1); }}>다시 불러오기</Button></div>}{registered.length > 0 && <p className="small muted mt-4">서버에 등록한 에이전트는 ‘새 비교’를 누르면 실제 비교 화면으로 갑니다. 이 브라우저에만 둔 에이전트는 카드를 누르면 예시 흐름으로 이어집니다.</p>}</div>}
 
-          {step === 1 && setup && <LiveSetup key={`${setup.version}-${setup.slot}`} target={setup} embedded onCreated={savedSetup} />}
           {step === 1 && !setup && !liveId && <><ScreenTitle title="비교 만들기">이 에이전트는 아직 도구 교체 비교를 만들 수 없습니다.</ScreenTitle><div className="banner">{current.method === "api" ? "입력한 API 주소는 기본 정보만 저장합니다. 서버 지정 API의 A/B 참고 비교는 가능하지만, 도구 교체 평가·판정은 제공하지 않습니다." : "이 에이전트가 GitHub를 읽는 도구를 쓰는지 아직 확인하지 못해 비교할 수 없습니다."} {current.method === "api" && <Link className="underline" href="/api-diagnostics/compare">외부 API 비교 진단 시작하기</Link>} <button type="button" className="underline" onClick={() => { ensureSample(); openExampleSetup("sample"); }}>예시 에이전트로 전환하기</button></div><div className="page-actions"><Button variant="outline" onClick={() => go(0)}>이전</Button></div></>}
 
           {step === 2 && <TrialSettings agentName={current.name} ids={allCandidates} preference={preference} targets={targets} design={design} locked={settingsLocked} onResult={() => go(4)} onStartOver={startOver} onPreference={(v) => changeSetting(() => setPreference(v))} onTargets={(v) => changeSetting(() => setTargets(v))} onDesign={(v) => changeSetting(() => setDesign(v))} onBack={() => go(1)} onStart={startComparison} />}
 
-          {step === 3 && liveId && <LiveRun experimentId={liveId} onBack={() => go(2)} onComplete={reached < 4 ? showLiveResult : undefined} onHistory={() => navigate("history")} onNewComparison={() => navigate("test")} />}
+          {step === 3 && liveId && <LiveRun experimentId={liveId} onBack={goBack} onComplete={reached < 4 ? showLiveResult : undefined} onHistory={() => navigate("history")} onNewComparison={() => navigate("test")} />}
 
           {step === 4 && liveId && <LiveResult key={liveId} experimentId={liveId} />}
           {step === 4 && !liveId && comparison && <Results comparison={comparison} />}
+
+          {/* 비교 만들기는 저장한 뒤에도 내리지 않고 숨겨 둔다. 뒤로 가기로 돌아오면 고른 값과 저장 상태가 그대로 보인다 */}
+          {setup && <div className="lv-keep" hidden={step !== 1}><LiveSetup key={`${setup.version}-${setup.slot}-${setupRound}`} target={setup} embedded onCreated={savedSetup} /></div>}
         </>}
 
-        {view === "history" && <><ScreenTitle title="비교 기록">어떤 선택을 했는지, 그 이유까지 남깁니다.</ScreenTitle><HistoryView history={history} plus={plus} onNew={() => navigate("test")} onShow={showComparison} onRemove={removeHistory} /><p className="note mt-5 history-note">예시 비교는 이 브라우저에만 최근 50건을 남깁니다. 실제 비교 결과와 리포트는 Free 최초 최종 분석 완료일부터 7일, Plus 구독 활성 기간에는 조회 기한 제한 없이 볼 수 있습니다. ‘예시 결과 바로 보기’로 연 화면은 기록에 남지 않습니다.</p></>}
+        {view === "history" && <><ScreenTitle title="비교 기록">어떤 선택을 했는지, 그 이유까지 남깁니다.</ScreenTitle><HistoryView history={history} plus={plus} signedIn={signedIn} onNew={() => navigate("test")} onShow={showComparison} onOpen={openSearch} onRemove={removeHistory} /><p className="note mt-5 history-note">실제 비교는 서버에서 불러오며 다른 브라우저에서 돌린 것도 보입니다. 예시 비교는 이 브라우저에만 최근 50건을 남깁니다. 실제 비교 결과와 리포트는 Free 최초 최종 분석 완료일부터 7일, Plus 구독 활성 기간에는 조회 기한 제한 없이 볼 수 있습니다. ‘예시 결과 바로 보기’로 연 화면은 기록에 남지 않습니다.</p></>}
 
         {view === "account" && account.status === "in" && <div className="settings-page"><ScreenTitle title="설정">계정 정보와 연결된 로그인을 관리합니다.</ScreenTitle><AccountSettings me={account.me} /></div>}
       </>}
@@ -693,7 +817,7 @@ function Results({ comparison }: { comparison: DemoComparison }) {
     ? "아직은 바꾸지 말고, 문제를 더 풀어 본 뒤에 정하는 게 좋습니다."
     : `${after.name} ${after.size}개로 바꿔도 괜찮습니다. 다만 아래 조심할 점은 꼭 확인해 주십시오.`;
   return <><div className="demo-result-screen">
-    <header className="result-page-header"><p className="result-intro"><span className="pill a">예시 결과</span><span>{agentName}가 쓰는 GitHub 도구 {candidates.B.size}개를 후보 {comparison.candidates.length}개와 같은 문제로 비교했습니다.</span></p><div className="result-header-download"><PdfDownload href={demoPdfHref} filename="slotagent-demo-report.pdf" label="리포트(PDF) 다운로드" /></div></header>
+    <header className="result-page-header"><p className="result-intro"><span className="pill a">예시 결과</span><span>{agentName}가 쓰는 GitHub 도구 {candidates.B.size}개를 후보 {comparison.candidates.length}개와 같은 문제로 비교했습니다.</span></p><div className="result-header-download"><PdfDownload href={demoPdfHref} filename="slotagent-demo-report.pdf" label="PDF 리포트 다운로드" /></div></header>
     <section className="result-verdict single-result-summary">
       <div className="result-answer">
         <h1 tabIndex={-1} className={held ? "verdict-hold" : "verdict-cond"}>{held ? <CirclePause aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}{verdict}</h1>
@@ -704,7 +828,7 @@ function Results({ comparison }: { comparison: DemoComparison }) {
     </section>
     <div className="section-row"><h2>숫자로 보면</h2><small>지금 쓰는 도구 → {after.name}</small></div>
     <div className="grid g3 result-kpis">{kpis.map((kpi, i) => <article className={`card result-kpi ${i === 1 ? "money" : ""}`} key={kpi.name}><p>{kpi.name}</p><strong>{kpi.value}</strong><small>{kpi.hint}</small></article>)}</div>
-    <section className="card single-result-action"><h2>다음에 할 일</h2><p>{held ? need || summary : caution.body}</p></section>
+    <section className="card single-result-action"><h2>권장 조치</h2><p>{held ? need || summary : caution.body}</p></section>
     <div className="section-row"><h2>비교한 도구 묶음</h2><small>같은 46문제를 2번씩 · 도구마다 92번 답함</small></div>
     <CandidateBars ids={["B", ...comparison.candidates] as CandidateId[]} best={best} />
     <div className="grid g3">{(["B", ...comparison.candidates] as CandidateId[]).map((id) => <article key={id} className={`result-candidate ${id === best ? "best" : ""}`}><h3>{candidates[id].name} {candidates[id].size}개</h3><span className={`result-label ${id === "B" ? "" : (id === best ? verdict : candidates[id].label) === "판단 보류" ? "hold" : "cond"}`}>{id === best ? verdict : candidates[id].label}</span><dl className="result-stats"><div><dt>정답률</dt><dd>{percent(id)}</dd></div><div><dt>월 비용</dt><dd>{won(monthly(id))}</dd></div></dl>{id !== "B" && <p className="small muted">지금보다 정답률 {rangeText(exampleRange(id === "C" ? comparison.candidates : ["A"]))} 사이로 달라질 수 있습니다</p>}<small>{id === "B" ? "지금 쓰는 그대로입니다" : id === best ? "아래 실패 사례와 유의사항도 확인해 주십시오" : "아래 실패 분석에서 확인할 수 있습니다"}</small></article>)}</div>

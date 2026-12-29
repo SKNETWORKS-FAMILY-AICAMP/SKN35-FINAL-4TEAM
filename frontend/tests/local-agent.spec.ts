@@ -21,7 +21,7 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   const sent: unknown[] = [];
   await page.route("**/api/agents/cli", (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { agent_id: 12, connection_code: "code-1", expires_at: soon() } }); });
   await page.goto("/?view=register");
-  await page.getByText("방식별로 무엇까지 테스트됩니까?").click();
+  await page.getByText("연결 방식별 평가 범위").click();
   await expect(page.getByRole("columnheader", { name: "Runner · 실행 프로그램" })).toBeVisible();
   await tile(page).click();
   await page.getByRole("button", { name: "연결 코드 받기" }).click();
@@ -142,7 +142,7 @@ test("continues from my agents instead of offering a comparison", async ({ page 
     state: { ...empty, waiting: false, linked: true, version } });
   await page.goto("/?view=test&step=1");
   await expect(page.getByRole("button", { name: "고객 문의 봇 연습 문항 풀기" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /다른 에이전트와 비교하기/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /에이전트 전체 비교/ })).toHaveCount(0);
   await page.goto("/?view=agents");
   await page.getByRole("button", { name: "고객 문의 봇 연습 문항 풀기" }).click();
   await expect(page.getByRole("heading", { name: "내 PC와 연결됐습니다" })).toBeVisible();

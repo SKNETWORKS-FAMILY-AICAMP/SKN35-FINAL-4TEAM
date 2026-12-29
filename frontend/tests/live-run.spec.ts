@@ -72,7 +72,7 @@ test("shows elapsed time, a growing log and the grading stage", async ({ page })
   expect(await log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(2);
   await page.screenshot({ path: `test-results/live-run-grading-${test.info().project.name}.png`, fullPage: true });
 
-  await page.getByRole("button", { name: "비교 멈추기" }).click();
+  await page.getByRole("button", { name: "평가 중단" }).click();
   await page.getByRole("dialog", { name: "비교를 멈추시겠습니까?" }).getByRole("button", { name: "멈추기", exact: true }).click();
   await expect(page.getByText("마지막 기록까지")).toBeVisible();
   await expect(timer).toHaveText("1:02:05");

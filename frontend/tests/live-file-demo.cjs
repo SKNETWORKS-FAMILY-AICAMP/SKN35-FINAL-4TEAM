@@ -24,24 +24,24 @@ async function main() {
     await page.locator("#config-file").setInputFiles(path.resolve("../backend/tests/data/minimal_file_spec.json"));
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 시험 방식을 확인했어요." }).check();
-    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("button", { name: "최종 확인", exact: true }).click();
     const registration = page.waitForResponse((r) => r.url().endsWith("/api/agents") && r.request().method() === "POST");
-    await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+    await page.getByRole("button", { name: "에이전트 등록", exact: true }).click();
     const saved = await registration;
     assert.equal(saved.status(), 200, await saved.text());
     const agent = await saved.json();
     const slot = agent.slots.find((row) => row.comparable);
-    await page.getByRole("link", { name: /비교 만들기/ }).click();
+    await page.getByRole("link", { name: /새 비교/ }).click();
     await page.waitForURL(new RegExp(`/\\?view=test&version=${agent.agent_version_id}&slot=${slot.slot_id}$`)); // 앱 안에서 비교 만들기가 열린다
     await page.locator(`input[name="pack"][value="${process.env.SLOTAGENT_DEMO_PACK}"]`).check(); // 고르면 후보 칸이 열린다
-    await page.getByText("직접 만든 후보가 있다면 JSON으로 넣기").click();
+    await page.getByText("사용자 정의 후보 등록 (JSON)").click();
     await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
     await page.getByRole("button", { name: "후보 추가" }).click();
-    const save =page.getByRole("button", { name: "저장하고 실행 화면으로" });
+    const save =page.getByRole("button", { name: "저장 및 실행 설정" });
     await save.waitFor({ state: "visible" });
-    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent === "저장하고 실행 화면으로" && !b.disabled));
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent === "저장 및 실행 설정" && !b.disabled));
     await save.click();
-    const pdf = page.locator(".result-header-download").getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
+    const pdf = page.locator(".result-header-download").getByRole("link", { name: "PDF 리포트 다운로드", exact: true });
     await pdf.waitFor({ state: "visible", timeout: 90000 });
     const experimentId = new URL(page.url()).searchParams.get("experiment");
     const status = await page.request.get(`/api/experiments/${experimentId}/status`);

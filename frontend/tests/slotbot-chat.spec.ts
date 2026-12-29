@@ -185,7 +185,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     expect(body.experiment_id).toBeUndefined();
     return route.fulfill({json: oldAnswer});
   });
-  await chat.getByRole("button", {name: "대화 목록"}).click();
+  await chat.getByRole("button", {name: "대화 기록"}).click();
   await expect(input).toBeDisabled();
   await chat.getByRole("button", {name: "이전 대화 더 보기"}).click();
   await chat.getByRole("button", {name: /^Runner 연결 방법(?! 대화 관리)/}).click(); // 옆의 "… 대화 관리" 버튼은 빼고 대화 항목만

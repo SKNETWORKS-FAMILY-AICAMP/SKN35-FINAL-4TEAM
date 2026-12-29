@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { Bot, X } from "lucide-react";
 import { getAccount } from "../auth";
 import { ChatPanel } from "./chat-panel";
 import { PublicBot } from "./public-bot";
@@ -88,7 +88,7 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
     <SlotBotLauncher buttonRef={opener} className="global-slotbot-fab" open={open} controls="global-slotbot" onClick={() => open ? close() : show()} />
     {started && <aside id="global-slotbot" className="chat open global-slotbot" hidden={!open}
       aria-label="SlotBot 채팅" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
-      <header><div><b>SlotBot</b>{account && experimentId !== undefined && <p className="small muted">실험 #{experimentId}</p>}</div>
+      <header><div className="slotbot-head"><span className="slotbot-avatar is-lg" aria-hidden="true"><Bot size={20} /></span><div><b>SlotBot</b><p className="small muted">{account && experimentId !== undefined ? `실험 #${experimentId}` : "AI 평가 어시스턴트"}</p></div></div>
         <button aria-label="SlotBot 닫기" onClick={close}><X size={20} /></button></header>
       {account ? <>
         {setup && <div className="slotbot-mode" role="group" aria-label="챗봇 기능 선택">
