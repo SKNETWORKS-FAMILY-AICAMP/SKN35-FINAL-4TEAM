@@ -138,10 +138,10 @@ _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:�
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
 _EXPERIMENT_LIST = re.compile(r"실험\s*(?:목록|리스트|이력|내역)|(?:최근|지난|내가\s*진행한|내가\s*만든|내)\s*실험(?:들)?\s*(?:을|를)?\s*(?:보여|알려|조회)")
 _LATEST_VERDICT = re.compile(
-    r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험(?:의|에서|은|이)?\s*(?:결과의?\s*)?"
+    r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?(?:실험|시험)(?:의|에서|은|이)?\s*(?:결과의?\s*)?"
     r"(?:최종\s*|종합\s*)?(?:판정|결론)(?!\s*(?:기준|규칙|종류|방법))"
 )
-_LATEST_RESULT = re.compile(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험\s*(?:결과\s*)?(?:을|를|은|는|이|가)?\s*(?:보여|알려|조회|어떻게|확인|뭐)")
+_LATEST_RESULT = re.compile(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?(?:실험|시험)\s*(?:결과\s*)?(?:을|를|은|는|이|가)?\s*(?:보여|알려|조회|어떻게|확인|뭐)")
 _GUIDE_RECAP = re.compile(r"(?:지금까지|처음|앞서|아까|전체).*(?:정리|순서|과정|절차|돌아가)")
 _GUIDE_RETURN = re.compile(r"(?:아까|처음|앞서).*(?:연결\s*방식|연결\s*방법).*(?:돌아가|준비|절차|정리)")
 _PLAN_COMPARE = re.compile(r"(?:무료|free).*(?:유료|plus|플러스)|(?:유료|plus|플러스).*(?:무료|free)", re.I)
@@ -177,7 +177,7 @@ _RECORDED_VERDICT_REASON = re.compile(
 def _brief_verdict(text: str) -> bool:
     """Keep mixed analysis requests and general policy questions on their own routes."""
     return bool(
-        (re.search(r"(?:이번|현재|이|해당|지금|최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text)
+        (re.search(r"(?:이번|현재|이|해당|지금|최근|마지막)(?:에)?\s*(?:완료한\s*)?(?:실험|시험)", text)
          or mentioned_experiment(text) is not None
          or re.search(r"최종\s*판정|종합\s*판정", text))
         and re.search(r"판정|결론|기각|채택|보류", text)
@@ -191,7 +191,7 @@ def _brief_verdict(text: str) -> bool:
 def latest_result_request(text: str) -> bool:
     """An explicit latest-result request is not a subscription FAQ or list request."""
     return bool((_LATEST_RESULT.search(text) or _LATEST_VERDICT.search(text)
-                 or ((_brief_verdict(text) or MONTHLY_COST_PATTERN.search(text)) and re.search(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text))) and not _POLICY_PERIOD.search(text)
+                 or ((_brief_verdict(text) or MONTHLY_COST_PATTERN.search(text)) and re.search(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?(?:실험|시험)", text))) and not _POLICY_PERIOD.search(text)
                 and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
 
 
@@ -266,7 +266,7 @@ def _context_guide(text: str, topic: str | None, last_connection: str | None) ->
     if _REPORT_CONTENT.search(text):
         return f"정식 리포트 항목: {text}"
     return None
-_MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment)\s*(\d{1,18})\s*번", re.I)
+_MENTION = re.compile(r"(?:실험|시험|experiment)\s*#(\d{1,18})|(?:실험|시험|experiment)\s*(\d{1,18})\s*번", re.I)
 _ASPECTS = {
     **STATISTIC_PATTERNS,
     "success_rate": re.compile(r"성공률|정확도|정답률|accuracy", re.I),

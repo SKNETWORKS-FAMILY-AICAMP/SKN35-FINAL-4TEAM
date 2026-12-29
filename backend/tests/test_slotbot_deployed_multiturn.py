@@ -273,3 +273,37 @@ def test_latest_result_http_access_and_thread_scope(monkeypatch):
     denied = client.post("/api/chat/ask", json={"text": "최근 완료한 실험을 알려줘"}).json()
     assert denied["next_action"]["href"] == "/pricing" and denied["sections"] == []
     assert len(calls) == 2
+
+@pytest.mark.parametrize("question,body,latest,expected_calls", [
+    ("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", {"experiment_id": 7}, None, []),
+    ("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", {"experiment_id": 7}, 99, []),
+    ("시험 7번의 최종 판정을 어떤 근거로 내렸어?", {"experiment_id": 99}, None, []),
+    ("최근 시험 결과의 최종판정을 어떤 근거로 내렸어?", {}, 7, [1]),
+    ("최근 시험의 최종 판정을 어떤 근거로 내렸어?", {"experiment_id": 7}, None, []),
+    ("시험 7번의 최종 판정을 어떤 근거로 내렸어?", {}, None, []),
+    ("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", {}, 7, [1]),
+])
+def test_verdict_scope_http_request(monkeypatch, question, body, latest, expected_calls):
+    from contextlib import nullcontext
+    from fastapi.testclient import TestClient
+    from test_slotbot_api import ExperimentStore
+    from slotagent.api import eng_app
+
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    latest_calls, result_calls = [], []
+    monkeypatch.setattr(chat, "_latest_completed_experiment", lambda conn, uid: latest_calls.append(uid) or latest)
+    monkeypatch.setattr(chat.results, "answer", lambda conn, eid, uid, text, **kw: (
+        result_calls.append((eid, uid, kw["aspects"])) or {"experiment_id": eid, "metrics": [], "report_ids": [1]}))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    response = client.post("/api/chat/ask", json={"text": question, **body})
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    assert answer["route"] == "result", answer
+    assert answer["sections"][0]["data"]["experiment_id"] == 7
+    assert latest_calls == expected_calls
+    assert result_calls == [(7, 1, ["concise_summary", "verdict"])]
+    assert next(iter(store.audit_records.values()))[2]["experiment_id"] == body.get("experiment_id")

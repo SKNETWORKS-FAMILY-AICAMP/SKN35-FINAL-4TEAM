@@ -195,6 +195,17 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await input.fill("그 다음 단계는?");
   await send.click();
   await expect(chat.getByText("그 다음 단계는?", {exact: true})).toBeVisible();
+  // The explicitly scoped verdict question must carry the visible experiment
+  // even after resuming a general conversation from the history list.
+  await page.route("**/api/chat/ask", route => {
+    const body = route.request().postDataJSON();
+    expect(body.thread_id).toBe(olderThread);
+    expect(body.experiment_id).toBe(7);
+    return route.fulfill({json: {...oldAnswer, message: "현재 화면 실험 #7 판정 근거"}});
+  });
+  await input.fill("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?");
+  await send.click();
+  await expect(chat.getByText("현재 화면 실험 #7 판정 근거", {exact: true})).toBeVisible();
   await page.reload();
   await openChat.click();
   await expect(chat.getByLabel("추천 질문")).toBeVisible();
