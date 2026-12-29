@@ -137,6 +137,12 @@ _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부|후보별"
 _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:을|를|이|가)?\s*(?:더\s*)?(?:우선|중요)")
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
 _EXPERIMENT_LIST = re.compile(r"(?:실험|비교)\s*(?:목록|리스트|이력|내역)|(?:최근|지난|내가\s*진행한|내가\s*만든|내)\s*(?:실험|비교)(?:들)?\s*(?:을|를)?\s*(?:보여|알려|조회)")
+_OWN_EXPERIMENT_IDS = re.compile(
+    r"^(?:아니[,\s]*)?(?:내가|제가|내|제)\s*(?:(?:진행|실행|수행|생성)(?:한|했던|했었던)|한|했던|만든)?\s*"
+    r"(?:실험|시험|비교)\s*(?:번호|id|no\.?)\s*(?:들)?\s*(?:은|는|이|가|을|를)?\s*"
+    r"(?:어떻게\s*(?:돼|되나요|되죠)|뭐(?:야|예요)?|무엇(?:인가요)?|알려\s*(?:줘|주세요)?|보여\s*(?:줘|주세요)?)?\s*[?？.]?\s*$",
+    re.I,
+)
 _LATEST_VERDICT = re.compile(
     r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?(?:실험|시험|비교)(?:의|에서|은|이)?\s*(?:결과의?\s*)?"
     r"(?:최종\s*|종합\s*)?(?:판정|결론)(?!\s*(?:기준|규칙|종류|방법))"
@@ -336,6 +342,8 @@ def _labels(text: str, labels) -> list[str]:
 def classify_rules(text: str, labels=()) -> dict:
     """규칙 분류. 의도가 비면 LLM 으로 넘길 신호로 빈 목록을 돌려줍니다."""
     body = text.strip()
+    if _OWN_EXPERIMENT_IDS.fullmatch(body):
+        return _found(["experiments"], [], [], "rules")
     if verdict_definition_question(body):
         return _found(["guide"], [], [], "rules")
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
@@ -843,6 +851,9 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         def selected(intent, aspects=(), query=text):
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
+
+        if _OWN_EXPERIMENT_IDS.fullmatch(text.strip()):
+            return selected("experiments")
 
         if _brief_verdict(text):
             return selected("result", ["concise_summary", "verdict"])
