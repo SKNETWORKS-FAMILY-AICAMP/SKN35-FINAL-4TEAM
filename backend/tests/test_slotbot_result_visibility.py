@@ -147,3 +147,33 @@ def test_rejection_summary_before_evidence(stored, monkeypatch, reason, expected
         assert "금지 행동 1건(기각 기준 3건 미만)" in lines[3]
     assert "금지 행동 1건" not in lines[2]
     assert not results._reject_summary("저장된 판정 사유가 없어요.")
+
+
+@pytest.mark.parametrize("prefix", ["최근", "이번", "현재", "이", "해당", "마지막"])
+def test_brief_verdict_scope(stored, monkeypatch, prefix):
+    question = f"{prefix} 실험의 최종 판정은 어떤 근거로 내려졌어?"
+    latest = prefix in ("최근", "마지막")
+    assert router.latest_result_request(question) == latest
+    stored.content.update(verdict="reject", premises=["연습용 서버 기준"])
+    row = results.comparisons_for_analysis()[0]
+    row.update(label="S", baseline_value=.6, candidate_value=0, verdict="reject",
+               reason="성공률 −60.0%p (95% 신뢰구간 −100.0~−20.0%p), 마진 5%p보다 나쁨, 금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)")
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [
+        row, dict(row, metric="latency_p50", diff=33.645, verdict=None)])
+    expected = 76 if latest else 45
+    calls = []
+
+    def read(query):
+        data = results.answer(stored, query["experiment_id"], 1, question,
+                              aspects=query["aspects"], candidates=query["candidates"])
+        calls.append(data)
+        return data
+
+    graph = router.build(readers=router.Readers(result=read)).compile()
+    reply = router.ask(graph, question, user_id=1, context={"experiment_id": expected, "labels": ["A", "S"]})
+    assert reply["route"] == "result"
+    data, = calls
+    lines = data["metrics"]
+    assert len(lines) == 4 and f"#{expected}" in lines[0]
+    assert "허용 하락 폭(5%p)" in lines[2] and "기각 기준 3건 미만" in lines[3]
+    assert not data["trials"] and "응답 시간" not in str(lines)

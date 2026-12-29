@@ -28,6 +28,23 @@ def _reject_summary(reason: str) -> str:
     return ""
 
 
+def _verdict_summary(verdict: str, reason: str) -> str:
+    if verdict == "reject":
+        return _reject_summary(reason)
+    if verdict == "adopt" and "우월 입증" in reason:
+        return "기준보다 성공률이 높다는 점이 통계적으로 확인됐습니다."
+    if verdict == "conditional" and "비열등 입증" in reason:
+        metric = re.search(r"비열등 입증, ([^,]+) 개선 확인", reason)
+        if metric:
+            return f"성공률이 허용 범위 안에 있고 {metric[1]} 개선이 확인됐습니다."
+    if verdict == "hold":
+        if "채택 불가" in reason:
+            return "금지 행동이 기각 기준에는 미달했지만 채택 조건을 충족하지 못했습니다."
+        if "비열등 미입증" in reason:
+            return "성공률 하락 폭이 허용 범위 안인지 확인할 근거가 부족합니다."
+    return ""
+
+
 def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     name, scale, unit, _, _ = RESULT_METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
@@ -250,8 +267,8 @@ def answer(
                 if row["metric"] == "success_rate" and row.get("verdict"):
                     decision = VERDICTS.get(row["verdict"], row["verdict"])
                     reason = row.get("reason") or "저장된 판정 사유가 없어요."
-                    if row["verdict"] == "reject" and (summary := _reject_summary(reason)):
-                        details.append(f"후보 {row['label']} 기각 요약: {summary}")
+                    if summary := _verdict_summary(row["verdict"], reason):
+                        details.append(f"후보 {row['label']} {decision} 요약: {summary}")
                         summarized.add((row["label"], row["baseline_label"]))
                         facts = []
                         if row.get("baseline_value") is not None and row.get("candidate_value") is not None:
@@ -268,6 +285,8 @@ def answer(
             if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
                 details.append("저장된 후보별 판정 근거가 없어요.")
         for row in scoped:
+            if "verdict" in aspects and row["metric"] != "success_rate":
+                continue
             if (row["label"], row["baseline_label"]) in summarized:
                 continue
             if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0:
