@@ -489,12 +489,20 @@ def read_report(request: Request, report_id: Id):
 
 
 @router.get("/reports/{report_id}/pdf", response_class=Response, responses={200: {"content": {"application/pdf": {}}}})
-def download_report(request: Request, report_id: Id):
+def download_report(request: Request, report_id: Id,
+                    monthly_calls: Annotated[int | None, Query(ge=1, le=2**53 - 1)] = None):
     from slotagent.reports.pdf import render_report_pdf
 
     report = read_report(request, report_id)
+    if monthly_calls is not None:
+        # Reuse the authorized attempt-cost endpoint; only the rendered copy changes.
+        from slotagent.api.eng_experiments import attempt_costs_route
+        from slotagent.reports.monthly_projection import with_monthly_projection
+
+        costs = attempt_costs_route(request, report["experiment_id"])
+        report = with_monthly_projection(report, monthly_calls, costs)
     return Response(
-        render_report_pdf(report),
+        render_report_pdf(report, hide_unavailable_monthly=True),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="slotagent-report-{report["experiment_id"]}.pdf"',
