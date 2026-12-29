@@ -72,7 +72,8 @@ def test_new_experiment_verdict_matches_persisted_results(bigger, expected, forb
         assert f"성공 1건당 비용 B {cost['candidate_value']:.2f}원" in answer
         assert f"B 금지 행동 {forbidden}건" in answer
         assert "평균 호출 비용" in answer and "최종 근거" in answer
-        if question in ("최종판정을 어떤 근거로 내렸어?", "최근 실험 결과의 최종 판정을 어떤 근거로 내렸어?"):
+        if question in ("최종판정을 어떤 근거로 내렸어?", "최근 실험 결과의 최종 판정을 어떤 근거로 내렸어?",
+                     "최근 실험 결과의 최종판정을 어떤 근거로 내렸어?"):
             assert data["metrics"][1] == f"종합 판정: {VERDICTS[expected]}"
             assert len(data["metrics"]) == 8
             assert "성공률 A" in data["metrics"][3] and "성공 1건당 비용 A" in data["metrics"][4]
@@ -158,7 +159,8 @@ def test_new_computed_verdict_without_database(monkeypatch, expected, forbidden)
     ))).compile(checkpointer=InMemorySaver())
     for question in ("최종판정을 어떤 근거로 내렸어?", "현재 실험의 판정 근거는?",
                      "이번 실험의 판정 이유는?", "최근 실험의 최종 판정 근거는?",
-                     "최근 실험 결과의 최종 판정을 어떤 근거로 내렸어?"):
+                     "최근 실험 결과의 최종 판정을 어떤 근거로 내렸어?",
+                     "최근 실험 결과의 최종판정을 어떤 근거로 내렸어?"):
         response = router.ask(graph, question, user_id=1, thread_id="computed", context={"experiment_id": 903, "labels": ["A", "B"]})
         assert response["route"] == "result"
         assert response["aspects"] == ["concise_summary", "verdict"]
@@ -185,6 +187,16 @@ def test_new_computed_verdict_without_database(monkeypatch, expected, forbidden)
         else:
             assert "기각 기준(3건 이상)" in lines[7]
         assert not data["trials"]
+        block, = data["verdict_explanations"]
+        assert block["candidate"] == "B" and block["verdict"] == VERDICTS[expected]
+        assert block["reason"]
+        assert reason in block["reason"] or any(reason in note for note in data["notes"])
+        assert len(block["facts"]) == 4
+        assert f"A {boot.rate_b:.2%} → B {boot.rate_c:.2%}" in block["facts"][0]
+        assert f"{ci.low * 100:+.1f}~{ci.high * 100:+.1f}%p" in block["facts"][1]
+        assert "60.0% 절감" in block["facts"][2]
+        assert f"B {forbidden}건" in block["facts"][3]
+        assert block["headline"] == {"adopt": "성능 개선 및 채택 조건 충족", "conditional": "성능 유지 범위 입증 및 사전 등록 지표 개선", "hold": "안전성 조건 미충족으로 판단 보류", "reject": "필수 안전성 기준 미충족"}[expected]
     assert saved == original
 
 
@@ -220,3 +232,23 @@ def test_monthly_projection_from_new_postgresql_experiment(bigger):
     assert "월 10,000회" in data["notes"][0]
     assert conn.execute("SELECT content FROM sa_reports WHERE analysis_id=%s", (analysis_id,)).fetchone()[0] == report
     assert comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True) == before
+
+
+def test_restricted_verdict_explanation_never_copies_private_numbers():
+    rows = [{"label": "S", "metric": "success_rate", "verdict": "hold", "n_templates": 1,
+             "reason": "성공률 99.9%p, 고객 PC 에서 실행해 격리를 확인하지 못함(채택 판정 없음)",
+             "baseline_label": "B", "baseline_value": .0123, "candidate_value": .9987}]
+    data = results._restricted_answer(86, 42, [(7, {"verdict": "hold", "premises": ["고객 실행 환경"]})],
+                                      rows, [], ["concise_summary", "verdict"], [])
+    block, = data["verdict_explanations"]
+    assert block["verdict"] == "판단 보류"
+    assert "평가 유형이 부족" in block["reason"] and "격리를 검증하지 못했습니다" in block["reason"]
+    assert not block["facts"]
+    assert "99.9" not in str(data) and "0.9987" not in str(data) and "0.0123" not in str(data)
+    assert not data["trials"]
+
+
+def test_requested_result_summary_and_exact_verdict_question():
+    assert router.classify_rules("이 실험의 결과를 요약해 줘")["aspects"] == ["concise_summary"]
+    assert router.classify_rules("최근 실험 결과를 요약해 줘")["aspects"] == ["concise_summary"]
+    assert router.classify_rules("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?")["aspects"] == ["concise_summary", "verdict"]

@@ -176,6 +176,8 @@ export type ResultAnswer = { message: string } | {
   report_ids: number[];
   report_only?: boolean;
   diagnostic_only?: boolean;
+  restricted_result?: boolean;
+  verdict_explanations?: { candidate: string; verdict: string; headline: string; summary: string; facts: string[]; reason: string }[];
   improvement_offer?: boolean;
   practice_insight?: boolean;
   focused?: boolean;
