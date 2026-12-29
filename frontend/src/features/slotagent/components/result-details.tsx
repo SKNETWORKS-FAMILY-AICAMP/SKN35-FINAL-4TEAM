@@ -10,7 +10,7 @@ export function ExampleLimits({ comparison }: { comparison: DemoComparison }) {
   return <section className="result-limits" aria-label="결과 해석 시 유의사항"><h2>결과 해석 시 유의사항</h2>
     <p><span className="pill a">예시 데이터</span> <b>46문제를 2번씩 푼 이전 기록입니다.</b> 고른 에이전트로 새로 시험한 결과가 아닙니다. 모델은 GPT-4.1 mini 한 가지이고, 채점이 맞는지 다시 확인하기 전입니다. 월 비용은 하루 {comparison.dailyCalls.toLocaleString("ko-KR")}번 쓴다고 가정했습니다.</p>
     {changed && <p>저장한 비교 계획은 {comparison.design!.tasks}문제 × {comparison.design!.repeats}번입니다. 실제 숫자는 시험 기능을 연결한 뒤 볼 수 있습니다.</p>}
-    <ul>{exampleLimits.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}<li><strong>실제로 연결하거나 돈이 나가지 않습니다.</strong> 내 에이전트 설정도 바꾸지 않습니다.</li></ul>
+    <ul>{exampleLimits.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}<li><strong>실제로 연결하거나 비용이 들지 않습니다.</strong> 내 에이전트 설정도 바꾸지 않습니다.</li></ul>
   </section>;
 }
 

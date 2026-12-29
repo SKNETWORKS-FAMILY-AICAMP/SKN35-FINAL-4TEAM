@@ -12,8 +12,8 @@ import { PublicHeader } from "./public-header";
 // 평가 방법 안내. 처음 보는 사람이 핵심만 읽게 짧게 둔다. 판정 기준 숫자는 결과 화면과 같은 값(example-verdict.ts)을 쓴다.
 // 판정 문장은 서버 판정(backend stats/analyze.py decide_with_codes)의 뜻을 줄인 것이다. 세부 조건이 바뀌면 같이 고친다.
 const steps = [
-  { title: "하나만 바꿉니다", body: "모델과 지시는 그대로 두고, 도구 한 자리만 바꿔 끼웁니다." },
-  { title: "같은 문제를 풉니다", body: "지금 도구와 후보 도구가 같은 문제를 같은 연습용 데이터에서 풉니다." },
+  { title: "하나만 바꿉니다", body: "나머지 구성은 그대로 두고, 한 자리만 바꿔 끼웁니다." },
+  { title: "같은 문제를 풉니다", body: "지금 구성과 후보 구성이 같은 문제를 같은 연습용 데이터에서 풉니다." },
   { title: "여러 번 반복합니다", body: "같은 문제도 여러 번 풀게 해서 점수가 얼마나 흔들리는지 봅니다." },
   { title: "채점하고 판정합니다", body: "규칙으로 먼저 채점하고, 규칙으로 가릴 수 없는 부분만 AI가 채점합니다." },
 ];
@@ -40,7 +40,7 @@ export function MethodPage() {
     <main ref={main} className="hm-method">
       <div className="hm-method-title">
         <h1 id="m-title" tabIndex={-1}>점수 하나로 정하지 않습니다</h1>
-        <p>도구 하나만 바꿔 같은 문제를 여러 번 풀게 하고, 점수가 흔들리는 범위까지 따져서 판정합니다.</p>
+        <p>자리 하나만 바꿔 같은 문제를 여러 번 풀게 하고, 점수가 흔들리는 범위까지 따져서 판정합니다.</p>
       </div>
 
       <section className="hm-method-sec" aria-labelledby="m-how">

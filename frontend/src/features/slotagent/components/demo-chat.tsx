@@ -31,7 +31,7 @@ export function DemoChat({ home, roomy = home, getComparison }: { home: boolean;
   const close = () => { setOpen(false); opener.current?.focus(); };
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState([{ role: "bot", text: "반갑습니다, SlotBot입니다.\n에이전트의 도구를 바꾸면 더 나아지는지 같이 확인해 보겠습니다. 궁금한 내용을 골라 보십시오." }]);
+  const [messages, setMessages] = useState([{ role: "bot", text: "반갑습니다, SlotBot입니다.\n에이전트의 한 자리를 바꾸면 더 나아지는지 같이 확인해 보겠습니다. 궁금한 내용을 골라 보십시오." }]);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) field.current?.focus(); }, [open]);

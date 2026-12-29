@@ -264,7 +264,7 @@ export function Registration({ method, step, runnerLocked, signedIn, onPlace, on
       {gets}</>;
     // API 칸은 칸 안에서 할 일을 고른다. 칩(얻는 것)은 다른 칸처럼 맨 아래에 둬 세 칸의 줄을 맞춘다.
     if (id === "api") return <section className="select-card method-tile api-tile" key={id} aria-labelledby="api-tile-title">
-      <span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3 id="api-tile-title">{item.title}</h3><p>{item.description}</p>
+      <span className="service-icon"><item.icon size={22} /></span><span className="method-kind">{item.label}</span><h3 id="api-tile-title">{item.title}<span className="pill no-verdict">판정 없음</span></h3><p>{item.description}</p>
       <div className="api-tile-actions">
         <button type="button" className="api-tile-save" onClick={() => { setUploaded(null); setTools([]); setAccess([]); setFile(""); setDiscovery("pending"); setConfirmed(false); setWriteMode("mock"); setError(""); setMethod(id); }}><PencilLine size={16} aria-hidden="true" /><span className="api-tile-save-label">API 주소 적어 두기</span><span className="api-tile-save-sub">요청은 보내지 않습니다</span></button>
         <p className="api-tile-note">A/B 비교 · 참고용이라 채점·교체 판정은 하지 않습니다</p>

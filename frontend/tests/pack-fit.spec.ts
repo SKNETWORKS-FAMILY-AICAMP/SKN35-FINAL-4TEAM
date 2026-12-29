@@ -7,7 +7,7 @@ const pack = (pack_version_id: number, version: string) => ({ pack_version_id, n
 
 // 고른 칸은 접히므로 소개를 보려면 다시 편다
 const openPack = async (page: Page) => {
-  const button = page.getByRole("button", { name: "어떤 문제로 시험하시겠습니까?" });
+  const button = page.getByRole("button", { name: "시험 문제", exact: true });
   await expect(async () => {
     if (await button.getAttribute("aria-expanded") !== "true") await button.click();
     await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
@@ -85,7 +85,7 @@ test("continues with practice tools when my tools differ", async ({ page }) => {
   await expect(page).toHaveURL(/version=131&slot=43/);
   await openPack(page);
   await part.selectOption("41");
-  await page.getByRole("button", { name: "무엇과 비교하시겠습니까?" }).click();
+  await page.getByRole("button", { name: "비교 대상", exact: true }).click();
   await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toBeEnabled();
   await page.screenshot({ path: `test-results/practice-after-${test.info().project.name}.png`, fullPage: true });
 });

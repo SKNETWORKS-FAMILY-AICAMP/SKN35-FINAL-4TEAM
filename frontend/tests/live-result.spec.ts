@@ -259,13 +259,13 @@ test("draft run requires quote and budget before sending a single start request"
   await expect(approval.getByText("100원 이상이어야 시작할 수 있습니다.")).toBeVisible();
   await expect(start).toBeDisabled();
   expect(requests).toBe(0);
-  await approval.getByLabel("실행 예산 (원)").fill("1");
+  await approval.getByLabel("이번 실행에 쓸 예산 (원)").fill("1");
   await expect(approval.getByText("99원 더 넣어야 시작할 수 있습니다.")).toBeVisible();
   await expect(start).toBeDisabled();
-  await approval.getByRole("button", { name: "최소 금액 100원" }).click(); // 빠른 입력 버튼은 예산 칸을 채운다
-  await expect(approval.getByLabel("실행 예산 (원)")).toHaveValue("100");
+  await approval.getByRole("button", { name: "딱 맞게 100원" }).click(); // 빠른 입력 버튼은 예산 칸을 채운다
+  await expect(approval.getByLabel("이번 실행에 쓸 예산 (원)")).toHaveValue("100");
   await expect(start).toBeEnabled();
-  await approval.getByLabel("실행 예산 (원)").fill("1000");
+  await approval.getByLabel("이번 실행에 쓸 예산 (원)").fill("1000");
   await expect(approval.getByText("최대 예상 비용보다 900원 여유가 있습니다.")).toBeVisible();
   await expect(approval.getByRole("checkbox")).toHaveCount(0); // 실행 동의 체크박스 없이 버튼 승인만으로 시작한다
   expect(requests).toBe(0);
