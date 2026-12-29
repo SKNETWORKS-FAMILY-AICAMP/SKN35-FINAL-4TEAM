@@ -38,6 +38,7 @@ from slotagent.chatbot.policy_questions import SHORT_PLAN as _SHORT_POLICY_PLAN
 from slotagent.chatbot.policy_questions import TOPIC as _POLICY_TOPIC
 from slotagent.chatbot.policy_questions import is_access_policy_question
 from slotagent.chatbot.statistics import STATISTIC_PATTERNS
+from slotagent.chatbot.results import MONTHLY_COST_PATTERN, PER_SUCCESS_PATTERN
 from slotagent.common.llm import ChatModel, ModelError, Price
 from slotagent.grading.eng_rules import single_fence
 from slotagent.orchestrator import runtime
@@ -46,6 +47,7 @@ INTENTS = ("result", "status", "guide", "prep", "out_of_scope", "experiments")
 ASPECTS = (
     "success_rate",
     "cost_per_success",
+    "monthly_cost",
     "latency_p50",
     "verdict",
     "hold_reason",
@@ -189,13 +191,15 @@ def _brief_verdict(text: str) -> bool:
 def latest_result_request(text: str) -> bool:
     """An explicit latest-result request is not a subscription FAQ or list request."""
     return bool((_LATEST_RESULT.search(text) or _LATEST_VERDICT.search(text)
-                 or (_brief_verdict(text) and re.search(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text))) and not _POLICY_PERIOD.search(text)
+                 or ((_brief_verdict(text) or MONTHLY_COST_PATTERN.search(text)) and re.search(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text))) and not _POLICY_PERIOD.search(text)
                 and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
 
 
 def _latest_aspects(text: str) -> list[str]:
     if _LATEST_VERDICT.search(text):
         return ["concise_summary", "verdict"]
+    if MONTHLY_COST_PATTERN.search(text):
+        return ["monthly_cost"] + (["cost_per_success"] if PER_SUCCESS_PATTERN.search(text) else [])
     # A completed-experiment identification is not a request for its result cards.
     if re.search(r"완료한\s*실험", text) and not re.search(r"결과|요약|판정|지표|비용|성공률|응답\s*시간|리포트|상세|전체", text):
         return ["experiment_identity"]
@@ -264,6 +268,7 @@ _MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment
 _ASPECTS = {
     **STATISTIC_PATTERNS,
     "success_rate": re.compile(r"성공률|정확도|정답률|accuracy", re.I),
+    "monthly_cost": MONTHLY_COST_PATTERN,
     "cost_per_success": re.compile(r"비용|가격|절약|싼|싸|저렴|줄었|절감|cost", re.I),
     "latency_p50": re.compile(r"속도|(?:응답|풀이|처리)\s*시간|시간\s*(?:차이|구간|중앙값)|지연|빨라|느려|latency", re.I),
     "trial_records": re.compile(r"(?:도구\s*(?:호출|사용|실행)\s*(?:기록|시간|횟수)|시행\s*비용|실행\s*기록)"),
@@ -425,7 +430,7 @@ class LLMRouter:
                     "or a request to list experiments with a request to read one experiment. "
                     "SlotAgent 챗봇 질문의 의도를 분류하세요. JSON 객체 하나만 답하세요. "
                     '{"intents": ["result"|"status"|"guide"|"prep"|"out_of_scope"|"experiments", ...], '
-                    '"aspects": ["success_rate"|"cost_per_success"|"latency_p50"|"verdict"|"hold_reason"|'
+                    '"aspects": ["success_rate"|"cost_per_success"|"monthly_cost"|"latency_p50"|"verdict"|"hold_reason"|'
                     '"failed_trials"|"forbidden_actions"|"trial_records"|"paired_trials"|"cause"|"detectable"|"overview"|'
                     '"success_conclusion"|"next_experiment"|"isolation_unverified", ...]}. '
                     "result 는 완료된 실험의 판정·수치·근거를 묻는 질문, status 는 실행 진행, "
@@ -839,6 +844,16 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
 
         if _brief_verdict(text):
             return selected("result", ["concise_summary", "verdict"])
+        if (MONTHLY_COST_PATTERN.search(text)
+                and (experiment or mentioned_experiment(text) or (state.get("scope") or {}).get("experiment_id")
+                     or re.search(r"(?:최근|마지막|현재|이번)\s*(?:완료한\s*)?실험", text))
+                and not is_access_policy_question(text)
+                and not _DRAFT_FINAL.search(text)
+                and not re.search(r"계산\s*방법|산출\s*방법|설정\s*방법|무슨\s*뜻", text)):
+            aspects = [name for name, pattern in _ASPECTS.items() if pattern.search(text)]
+            if not PER_SUCCESS_PATTERN.search(text) and "cost_per_success" in aspects:
+                aspects.remove("cost_per_success")
+            return selected("result", aspects)
 
         # Known public conceptual/next-step follow-ups are not experiment reads.
         # Only an immediately preceding method topic may fill in a missing subject.

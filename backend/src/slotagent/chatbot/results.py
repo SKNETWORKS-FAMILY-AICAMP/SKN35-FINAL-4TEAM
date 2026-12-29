@@ -9,9 +9,71 @@ from slotagent.common.checks import CheckError
 from slotagent.engine.advance import final_analysis_id
 from slotagent.orchestrator.brain import METRICS, VERDICTS
 from slotagent.reports.public_view import detectable_evidence_text
+from slotagent.reports.monthly_projection import MAX_SAFE_INTEGER, with_monthly_projection
 
 METRIC_ALIASES = {"cost_per_success_krw": "cost_per_success", "latency_p50_sec": "latency_p50"}
 RESULT_METRICS = {METRIC_ALIASES.get(metric, metric): details for metric, details in METRICS.items()}
+
+
+MONTHLY_COST_PATTERN = re.compile(
+    r"(?:월간|월\s*예상|예상\s*월|월|한\s*달|매달|monthly)\s*(?:운영\s*)?(?:비용|cost)"
+    r"|(?:월|한\s*달|매달)\s*(?:예상\s*)?(?:호출\s*수|[\d,]+(?:\s*[만천])?\s*회)", re.I)
+PER_SUCCESS_PATTERN = re.compile(r"성공\s*(?:1|한)\s*건\s*당|성공당|cost\s*per\s*success", re.I)
+
+
+def _monthly_cost_lines(conn, experiment_id, content, question, labels):
+    """Use the saved final report or the same read-only projection as web/PDF."""
+    # Explicit call counts are hypothetical; never persist them or infer them
+    # from other numbers such as experiment IDs or success rates.
+    count = re.search(
+        r"(?:월(?:간)?|한\s*달|매달)\s*(?:예상\s*)?(?:호출\s*수\s*(?:가|를|는|:)?\s*)?"
+        r"([+-]?[\d,.]+)\s*([만천]?)\s*회", question)
+    notes = [p for p in content.get("premises", [])
+             if p.startswith(("예상 월 비용", "월 호출 수 미입력")) or p.endswith("월 비용 산출 불가")]
+    if count:
+        raw, unit = count.groups()
+        if not re.fullmatch(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)", raw):
+            return ["월 호출 수는 1 이상의 정수로 입력해 주세요."], []
+        digits = raw.replace(",", "")
+        if len(digits) > 16:
+            return ["월 호출 수는 1 이상의 안전한 정수 범위로 입력해 주세요."], []
+        calls = int(digits) * {"": 1, "천": 1000, "만": 10000}[unit]
+        if not 1 <= calls <= MAX_SAFE_INTEGER:
+            return ["월 호출 수는 1 이상의 안전한 정수 범위로 입력해 주세요."], []
+        rows = conn.execute(
+            """SELECT c.label, count(t.trial_id), count(t.cost_krw), avg(t.cost_krw)::float8
+               FROM sa_experiment_candidates c LEFT JOIN sa_effective_trials t
+                 ON t.experiment_candidate_id=c.experiment_candidate_id
+                 AND t.run_outcome IN ('completed', 'agent_error', 'timeout')
+               WHERE c.experiment_id=%s GROUP BY c.experiment_candidate_id
+               ORDER BY c.experiment_candidate_id""", (experiment_id,),
+        ).fetchall()
+        costs = {"candidates": [
+            {"label": label, "avg_cost_krw": avg if total and total == measured else None}
+            for label, total, measured, avg in rows]}
+        content = with_monthly_projection({"content": content}, calls, costs)["content"]
+        notes = [f"월 {calls:,}회 입력 가정 · 환경 오류 제외 최종 시행의 풀이 1회 평균 기록 비용 × 월 호출 수 · 원 단위 반올림 · 실제 청구액 아님"]
+    elif re.search(r"(?:월|한\s*달)\s*(?:호출\s*수\s*)?[+-]?[\d,.]+", question):
+        return ["월 호출 수는 예를 들어 월 10,000회처럼 입력해 주세요."], []
+    rows = content.get("candidates", [])
+    baseline = next((c for c in rows if c.get("role") == "baseline"), None)
+    selected = [c for c in rows if not labels or c["label"] in labels or c is baseline]
+    def amount(c):
+        val = c.get("monthly_cost_krw")
+        if val is None:
+            return None
+        val = Decimal(str(val))
+        return val if val.is_finite() and val >= 0 else None
+    def money(value):
+        return f"{value:,.2f}원" if value is not None else "산출 불가(비용 또는 호출 수 기록 부족)"
+    lines = [f"{'기준' if c is baseline else '후보'} {c['label']} · 월 예상 비용 {money(amount(c))}"
+             for c in selected]
+    a = amount(baseline) if baseline else None
+    for c in selected:
+        b = amount(c)
+        if c is not baseline and a is not None and b is not None:
+            lines.append(f"후보 {c['label']} − 기준 {baseline['label']} · 월 예상 비용 차이 {b-a:+,.2f}원")
+    return lines or ["저장된 월 예상 비용이 없어요."], notes or ["저장된 월 호출 수 가정을 확인할 수 없어요. 실제 청구액은 아닙니다."]
 
 
 def _reject_summary(reason: str) -> str:
@@ -209,6 +271,11 @@ def answer(
         detectable_question = "detectable" in aspects
         hold_question = "hold_reason" in aspects
         overview = True
+    monthly_requested = bool(MONTHLY_COST_PATTERN.search(question) or "monthly_cost" in (aspects or ()))
+    if monthly_requested:
+        overview = True
+        if not PER_SUCCESS_PATTERN.search(question) and "cost_per_success" in chosen:
+            chosen.remove("cost_per_success")
     if candidates:
         overview = True
     report_request = "report_download" in (aspects or ())
@@ -260,7 +327,26 @@ def answer(
         alternatives = {row["label"] for row in comparisons if row["label"] in labels}
         scoped = [row for row in comparisons if not labels or row["label"] in alternatives
                   or (not alternatives and row["baseline_label"] in labels)]
-        return _restricted_answer(experiment_id, analysis_id, reports, scoped, chosen, aspects or ["overview"], labels)
+        data = _restricted_answer(experiment_id, analysis_id, reports, scoped, chosen, aspects or ["overview"], labels)
+        if monthly_requested:
+            data["metrics"].append("현재 결과 표시 제한 또는 리포트 부재로 월 예상 비용은 제공할 수 없어요.")
+        return data
+
+    monthly_lines, monthly_notes = ([], [])
+    if monthly_requested:
+        content = reports[0][1]
+        labels = candidates if candidates is not None else [
+            c["label"] for c in content.get("candidates", [])
+            if re.search(rf"(?<![A-Za-z0-9_]){re.escape(c['label'])}(?![A-Za-z0-9_])", question, re.I)]
+        monthly_lines, monthly_notes = _monthly_cost_lines(conn, experiment_id, content, question, labels)
+        if not chosen and not (set(aspects or ()) - {"monthly_cost", "cost_per_success", "overview"}):
+            return {"experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
+                    "verdict": None, "focused": True, "diagnostic_only": True,
+                    "metrics": monthly_lines, "notes": monthly_notes, "trials": []}
+
+    def premises_for(content):
+        return [p for p in content.get("premises", []) if not monthly_requested or
+                (not p.startswith(("예상 월 비용", "월 호출 수 미입력")) and not p.endswith("월 비용 산출 불가"))]
 
     if (detectable_question and not hold_question and not statistics
             and not set(aspects or ()) & {"forbidden_actions", "trial_records", "failed_trials", "cause"}):
@@ -283,7 +369,7 @@ def answer(
             return {
                 "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
                 "verdict": VERDICTS.get(rows[0][1]) if len(rows) == 1 else None,
-                "metrics": notes, "notes": [], "trials": [],
+                "metrics": notes + monthly_lines, "notes": monthly_notes, "trials": [],
             }
 
     comparisons = [
@@ -347,28 +433,28 @@ def answer(
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
             "verdict": None, "focused": True, "diagnostic_only": True,
-            "metrics": list(dict.fromkeys(details)),
-            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "metrics": list(dict.fromkeys(details + monthly_lines)),
+            "notes": list(dict.fromkeys(monthly_notes + [note for _, content in reports for note in premises_for(content)])),
             "trials": [],
         }
     if SIGNIFICANCE_PATTERN.search(question) and not (cause_question or hold_question or
                                                      set(aspects or ()) & {"cause", "failed_trials", "paired_trials", "forbidden_actions", "trial_records"}):
         requested = chosen or ["success_rate"]
-        details = significance_lines(scoped, requested)
+        details = significance_lines(scoped, requested) + monthly_lines
         details += [metric_line(row) for row in scoped
                     if row["metric"] in requested and row["diff"] is not None and row["n_tasks"] > 0]
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
             "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details,
-            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "notes": list(dict.fromkeys(monthly_notes + [note for _, content in reports for note in premises_for(content)])),
             "trials": [],
         }
     if statistics and not (cause_question or hold_question or
                            set(aspects or ()) & {"cause", "failed_trials", "paired_trials", "forbidden_actions", "trial_records"}):
         # Explicit diagnostic queries need only stored comparison rows. Do not
         # mix adoption verdicts, unrelated trials, or legacy report estimates into the answer.
-        details = statistic_lines(scoped, statistics | set(chosen))
+        details = statistic_lines(scoped, statistics | set(chosen)) + monthly_lines
         details += [metric_line(row) for row in scoped
                     if row["metric"] in {"cost_per_success", "latency_p50"} and row["metric"] in chosen
                     and row["diff"] is not None and row["n_tasks"] > 0]
@@ -378,7 +464,7 @@ def answer(
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
             "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details or ["저장된 비교 통계가 없어요."],
-            "notes": list(dict.fromkeys([*(note for _, content in reports for note in content.get("premises", [])),
+            "notes": list(dict.fromkeys([*monthly_notes, *(note for _, content in reports for note in premises_for(content)),
                                          *diagnostic_notes])),
             "trials": [],
         }
@@ -388,6 +474,7 @@ def answer(
         if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0
     ]
     lines.extend(statistic_lines(scoped, statistics | set(chosen)))
+    lines.extend(monthly_lines)
     verdict_rows = [row for row in scoped if row["verdict"] is not None]
     if hold_question:
         hold_reasons = [
@@ -439,7 +526,7 @@ def answer(
     record_requested = "trial_records" in requested_aspects or (forbidden_requested and bool(chosen))
     forbidden_only = forbidden_requested and not (chosen or record_requested or cause_question
                                                    or requested_aspects & {"failed_trials", "paired_trials"})
-    only_metrics = bool(chosen) and not (requested_aspects - set(topics) - {"overview"})
+    only_metrics = bool(chosen) and not (requested_aspects - set(topics) - {"overview", "monthly_cost"})
     only_hold = hold_question and not chosen and not (requested_aspects - {"hold_reason", "verdict", "overview"})
     if aspects and (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
                                            or re.search(r"실행\s*기록|실패\s*(?:문항|시행)|상세|전체", question)):
@@ -459,12 +546,12 @@ def answer(
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [], "verdict": None, "diagnostic_only": True, "focused": True,
             "metrics": list(dict.fromkeys(lines)) or ["저장된 비교 수치가 없어요."],
-            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "notes": list(dict.fromkeys(monthly_notes + [note for _, content in reports for note in premises_for(content)])),
             "trials": [],
         }
     evidence_rows = selected + (verdict_rows if candidate_labels else [])
     comparison_ids = {row["comparison_id"] for row in evidence_rows}
-    report_notes = [
+    report_notes = monthly_notes + [
         row["reason"] for row in evidence_rows
         if row["reason"] and not (hold_question and row["metric"] == "success_rate" and row["verdict"] == "hold")
     ]
@@ -515,13 +602,13 @@ def answer(
                 continue
             if (not chosen or "success_rate" in chosen) and (success := candidate.get("success")):
                 lines.append(f"후보 {label} · 성공 {success['k']} / {success['n']}건")
-            if (not chosen or "cost_per_success" in chosen) and (cost := candidate.get("monthly_cost_krw")) is not None:
+            if not monthly_requested and (not chosen or "cost_per_success" in chosen) and (cost := candidate.get("monthly_cost_krw")) is not None:
                 lines.append(f"후보 {label} · 월 예상 비용 {Decimal(str(cost)):,.2f}원")
             if (not chosen or "latency_p50" in chosen) and (latency := candidate.get("latency_p50_sec")) is not None:
                 lines.append(f"후보 {label} · 응답 시간 중앙값 {Decimal(str(latency)):.3f}초")
         # Evaluation premises constrain every metric, not only cost. In particular,
         # live HTTP data may change between trials even when a user asks about success.
-        report_notes.extend(content.get("premises", []))
+        report_notes.extend(premises_for(content))
         if content.get("caveats", {}).get("cause_identifiable") is False:
             report_notes.append("실행 기록에서 관측된 차이입니다. 저장된 근거로는 원인을 특정할 수 없어요.")
         for entry in content.get("evidence", []):
