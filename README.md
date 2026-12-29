@@ -299,7 +299,7 @@ flowchart LR
 
 서비스 사용 방법, 실험 결과 근거, 후보 비교, 개선 방향을 질의하고 후속 실험 초안을 승인할 수 있습니다.
 
-![ChatBot 초기 화면 (합성 회원)](docs/images/readme_chatbot.png)
+![ChatBot 비교 결과 및 종합 판정 조회](docs/images/readme_chatbot.png)
 
 ## 8. Repository 구조
 
