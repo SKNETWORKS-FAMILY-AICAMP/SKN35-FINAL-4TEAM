@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① 안 쓰는 시험 파일 정리 (taemin)
+
+- 손으로 돌리던 재점검용 3개(`backend/tests/eng_reaudit.py`·`eng_reaudit_worker.py`·`eng_stress_fixture.py`)를 지움. 자동 시험에서는 원래 안 돌았고 다른 곳에서 안 씀. `docs/experiments/eng_remaining_1124.md` 에 옛 코드를 보는 방법을 적음.
+- `D:\final_test` 의 `node_modules` 7곳, 가상환경 2곳, 캐시 15곳을 지움. 실험 기록은 남김. `package.json` 이 없는 곳은 설치 버전을 `installed_packages.*` 로 남김.
+- `D:\final_test` 의 `full_test_*` 와 저장소 사본 7개(`held20_lock_1221`·`runner_check_1216`·`mcp_release_1217`·`pair_api_1220`·`rules_first_1220` 2개·`review_dev_1216`)도 지움. 시험 기록과 사본에만 있던 수정은 `D:\final_test\old_records_1229` 에 보관(README). 이 문서의 `full_test_*` 경로는 그 안의 `full_test.tar.gz` 에서 찾음.
+- 확인: 시험 모으기 오류 없음. 전체 시험은 안 돌림.
+- 남은 것: ② 의 중간 평가팩 시험 31개는 ② 확인 뒤에 정함.
+
 ## 2026-12-29 ① 내 비교 목록 API (dev 에 올림, AWS 자동 배포)
 
 - ② 요청(비교 기록 화면). `GET /api/experiments?limit=&before=` (`eng_experiments.py`): 내가 시작한 비교를 최신순으로 줌. 초안은 빠짐. 판정은 후보마다 있고 `advance.final_analysis_ids` 의 분석에서 읽음. 실험 여러 개를 한 번에 읽는 이 함수를 새로 두고, 기존 `final_analysis_id` 도 이것을 부름(기준 하나).
