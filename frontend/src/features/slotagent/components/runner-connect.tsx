@@ -39,13 +39,13 @@ export function RunnerSteps({ agentId, providers, servers, code }: { agentId: nu
   const mcp = servers.map((name) => ` --mcp-server ${/^[A-Za-z0-9._-]+$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`}`).join("");
   const steps: { title: string; note: ReactNode; before?: ReactNode; command: string }[] = [
     { title: "이 PC 연결하기 (처음 한 번)", before: code, command: `slotagent-runner login ${target}`,
-      note: <>웹 로그인과 달라요. 이 PC의 러너를 내 에이전트에 연결하는 단계예요. 명령을 실행하면 <code>Connection code (hidden):</code>이 나와요. 거기에 연결 코드를 붙여 넣고 Enter를 누르세요. 붙여 넣은 글자는 안 보이는 게 맞아요. <code>PROFILE_EXISTS</code>가 나오면 이미 연결된 PC이니 넘어가세요.</> },
+      note: <>웹 로그인과 다릅니다. 이 PC의 러너를 내 에이전트에 연결하는 단계입니다. 명령을 실행하면 <code>Connection code (hidden):</code>이 나옵니다. 거기에 연결 코드를 붙여 넣고 Enter를 누르십시오. 붙여 넣은 글자는 보이지 않는 것이 정상입니다. <code>PROFILE_EXISTS</code>가 나오면 이미 연결된 PC이니 넘어가십시오.</> },
     { title: names ? `모델 키 넣기 (${names})` : "모델 키 넣기", command: keys.length ? keys.map((p) => `$env:${KEYS[p].name} = Read-Host "${KEYS[p].company} key"`).join("; ") : '$env:OPENAI_API_KEY = Read-Host "key"',
-      note: <>명령을 그대로 실행하면 키를 물어봐요. 붙여 넣고 Enter를 누르세요. 창을 새로 열 때마다 다시 넣어야 해요.</> },
+      note: <>명령을 그대로 실행하면 키를 물어봅니다. 붙여 넣고 Enter를 누르십시오. 창을 새로 열 때마다 다시 넣어야 합니다.</> },
     { title: "연결 점검", command: `slotagent-runner doctor ${target}${keys.length === 1 ? ` --provider ${keys[0]}` : ""}${mcp}`,
-      note: <>도구 서버를 적은 MCP 설정 파일은 러너가 찾아요. Claude Desktop·Claude Code·Cursor·Windsurf의 설정과 지금 폴더를 봐요. 못 찾으면 물어보니, 파일을 PowerShell 창에 끌어다 놓고 Enter를 누르세요. <code>FAIL</code>이 없으면 다음으로 가세요.</> },
+      note: <>도구 서버를 적은 MCP 설정 파일은 러너가 찾습니다. Claude Desktop·Claude Code·Cursor·Windsurf의 설정과 지금 폴더를 봅니다. 못 찾으면 물어보니, 파일을 PowerShell 창에 끌어다 놓고 Enter를 누르십시오. <code>FAIL</code>이 없으면 다음으로 가십시오.</> },
     { title: "실행 (비교를 시작한 뒤에)", command: `slotagent-runner run ${target}${mcp}`,
-      note: <>문제를 다 풀면 저절로 끝나요. 다음 비교부터는 키를 넣고 이 명령만 다시 실행하면 돼요.</> },
+      note: <>문제를 다 풀면 저절로 끝납니다. 다음 비교부터는 키를 넣고 이 명령만 다시 실행하면 됩니다.</> },
   ];
   return <>
     <ol>
@@ -62,8 +62,8 @@ export function RunnerSteps({ agentId, providers, servers, code }: { agentId: nu
     <details className="mt-4">
       <summary>키 이름과 주의할 점</summary>
       <p>{Object.values(KEYS).map((k) => <span key={k.name} className="block">{k.company} <code>{k.name}</code></span>)}</p>
-      <p>모델 비용은 이 키의 계정으로 청구돼요. 키는 웹이나 메신저에 붙이지 마세요.</p>
-      <p>다시 연결하면 지금 러너가 받아 둔 작업은 다른 러너나 다음 실행에서 다시 받게 돼요.</p>
+      <p>모델 비용은 이 키의 계정으로 청구됩니다. 키는 웹이나 메신저에 붙이지 마십시오.</p>
+      <p>다시 연결하면 지금 러너가 받아 둔 작업은 다른 러너나 다음 실행에서 다시 받게 됩니다.</p>
     </details>
   </>;
 }
@@ -78,14 +78,14 @@ export function RunnerConnect({ state, started }: { state: Extract<RunnerState, 
     try {
       const made = await getRunnerLinkCode(state.agent_id);
       setLink({ code: made.connection_code, until: new Date(made.expires_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) });
-    } catch (e) { setError(e instanceof Error ? e.message : "연결 코드를 받지 못했어요."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "연결 코드를 받지 못했습니다."); }
     finally { setBusy(false); }
   }
   return <section className="card mb-4" aria-label="러너 연결">
-    <h2>{started ? "내 PC의 러너를 기다리고 있어요" : "이 비교는 내 PC의 러너가 풀어요"}</h2>
-    <p role="status">{started ? "아직 문제를 풀고 있지 않아요. 러너를 켜면 이 화면이 저절로 바뀌고 풀이가 시작돼요. 기다리는 동안에는 비용이 들지 않아요."
-      : "여기서 러너를 미리 연결해 두고, 아래에서 비교를 시작하세요. 시작한 다음 연결해도 돼요."}</p>
-    {state.linked && <p className="small muted">전에 러너를 연결한 에이전트예요. 그 PC에서는 설치와 연결 코드 없이 {state.connection === "cli" ? "같은 명령만" : "모델 키를 넣고 실행 명령만"} 다시 치면 돼요.</p>}
+    <h2>{started ? "내 PC의 러너를 기다리고 있습니다" : "이 비교는 내 PC의 러너가 풉니다"}</h2>
+    <p role="status">{started ? "아직 문제를 풀고 있지 않습니다. 러너를 켜면 이 화면이 저절로 바뀌고 풀이가 시작됩니다. 기다리는 동안에는 비용이 들지 않습니다."
+      : "여기서 러너를 미리 연결해 두고, 아래에서 비교를 시작하십시오. 시작한 다음 연결해도 됩니다."}</p>
+    {state.linked && <p className="small muted">전에 러너를 연결한 에이전트입니다. 그 PC에서는 설치와 연결 코드 없이 {state.connection === "cli" ? "같은 명령만" : "모델 키를 넣고 실행 명령만"} 다시 치면 됩니다.</p>}
     {state.connection === "cli"
       ? <Button className="mt-3" asChild><Link href={`/?view=register&method=local&id=${state.agent_id}`} target="_blank">설치하고 연결하기 (새 창)</Link></Button>
       : <details className="friendly-details" open={!state.linked}>
@@ -93,7 +93,7 @@ export function RunnerConnect({ state, started }: { state: Extract<RunnerState, 
         <RunnerSteps agentId={state.agent_id} providers={state.providers} servers={state.servers} code={<div className="my-2">
           {link && <><p><b>연결 코드</b> <span className="small muted">한 번만 · {link.until}까지</span></p><CopyLine label="연결 코드" text={link.code} /></>}
           {error && <p role="alert" className="err">{error}</p>}
-          <Button size="sm" variant="outline" disabled={busy} onClick={get}>{busy ? "받고 있어요" : link ? "연결 코드 다시 받기" : "연결 코드 받기"}</Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={get}>{busy ? "받고 있습니다" : link ? "연결 코드 다시 받기" : "연결 코드 받기"}</Button>
         </div>} />
       </details>}
   </section>;

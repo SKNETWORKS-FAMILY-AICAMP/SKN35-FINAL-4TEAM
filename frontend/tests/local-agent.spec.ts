@@ -21,14 +21,14 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   const sent: unknown[] = [];
   await page.route("**/api/agents/cli", (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { agent_id: 12, connection_code: "code-1", expires_at: soon() } }); });
   await page.goto("/?view=register");
-  await page.getByText("방식별로 무엇까지 테스트되나요?").click();
+  await page.getByText("방식별로 무엇까지 테스트됩니까?").click();
   await expect(page.getByRole("columnheader", { name: "Runner · 실행 프로그램" })).toBeVisible();
   await tile(page).click();
   await page.getByRole("button", { name: "연결 코드 받기" }).click();
-  await expect(page.getByText("에이전트 이름을 적어 주세요.")).toBeVisible();
+  await expect(page.getByText("에이전트 이름을 적어 주십시오.")).toBeVisible();
   await page.getByLabel("에이전트 이름").fill("고객 문의 봇");
   await page.getByRole("button", { name: "연결 코드 받기" }).click();
-  await expect(page.getByRole("heading", { name: "내 PC의 터미널에서 실행해 주세요" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "내 PC의 터미널에서 실행해 주십시오" })).toBeFocused();
   await expect(page).toHaveURL(/method=local&id=12/);
   const line = page.getByLabel("실행할 명령"), copy = page.getByRole("button", { name: "복사", exact: true });
   await page.route("**/api/runner/install", (route) => route.fulfill({ json: { path: "/api/runner/install/9.a/slotagent_runner-0.1.0-py3-none-any.whl", minutes: 10 } }));
@@ -50,7 +50,7 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   await page.getByRole("button", { name: "다른 회사" }).click();
   await page.getByLabel("다른 회사의 키 이름").fill("sk-secret-value"); // 키 값을 붙여 넣으면 막는다
   await expect(copy).toBeDisabled();
-  await expect(page.getByText("키 값은 넣지 마세요")).toBeVisible();
+  await expect(page.getByText("키 값은 넣지 마십시오")).toBeVisible();
   await page.getByLabel("다른 회사의 키 이름").fill("OTHER_KEY");
   await page.getByLabel("모델 서버 주소").fill("https://api.mistral.ai/v1");
   await expect(copy).toBeDisabled();
@@ -59,7 +59,7 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   await expect(copy).toBeEnabled();
   await page.locator(".local-connect").screenshot({ path: `test-results/local-keys-${test.info().project.name}.png` });
   now.state = { ...empty, waiting: false, linked: true, version };
-  await expect(page.getByRole("heading", { name: "내 PC와 연결됐어요" })).toBeFocused({ timeout: 10_000 });
+  await expect(page.getByRole("heading", { name: "내 PC와 연결됐습니다" })).toBeFocused({ timeout: 10_000 });
   await expect(page.getByText("gpt-5.4-mini")).toBeVisible();
   await page.getByText("실행할 명령 보기").click(); // 내 실제 도구
   await expect(page.getByLabel("풀고 비교하기 명령")).toContainText("--profile agent-12 --agent-version 1 --pass-env <키 이름> --own-tasks eval.json");
@@ -73,7 +73,7 @@ test("asks for a new code after a reload", async ({ page }) => {
   await expect(page.getByLabel("실행할 명령")).toContainText("<연결 코드>");
   await page.getByRole("button", { name: "새 코드 받기" }).click();
   await expect(page.getByLabel("실행할 명령")).toContainText("--code code-2");
-  await expect(page.getByText("연결을 기다리고 있어요")).toBeVisible();
+  await expect(page.getByText("연결을 기다리고 있습니다")).toBeVisible();
 });
 
 test("shows the grading cost before starting and then the counts", async ({ page }) => {
@@ -91,11 +91,11 @@ test("shows the grading cost before starting and then the counts", async ({ page
   expect(calls).toHaveLength(1); // 확인하기 전에는 시작하지 않는다
   expect(calls[0]).toMatchObject({ kind: "diagnose", candidates: [78], plan: { tasks: [{ task_id: 1 }, { task_id: 5 }, { task_id: 10 }] } });
   await page.getByRole("button", { name: "확인하고 시작하기" }).click();
-  await expect(page.getByText("문항을 풀고 있어요 · 1 / 3")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("문항을 풀고 있습니다 · 1 / 3")).toBeVisible({ timeout: 10_000 });
   expect(calls[1]).toEqual({ quote_id: "q", budget_krw: 90, confirmed: true });
   now.state = { ...now.state, run: { experiment_id: 5, status: "done", total: 3, ended: 3, running: 0, passed: 1, held: 1, failed: 0 } };
-  await expect(page.getByText("3문항을 모두 풀었어요")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole("status").filter({ hasText: "모두 풀었어요" })).toContainText(/통과\s*1\s*보류\s*1\s*실패\s*0\s*채점 못 함\s*1/);
+  await expect(page.getByText("3문항을 모두 풀었습니다")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("status").filter({ hasText: "모두 풀었습니다" })).toContainText(/통과\s*1\s*보류\s*1\s*실패\s*0\s*채점 못 함\s*1/);
 });
 
 test("connects two versions at once and compares versions or tools", async ({ page }) => {
@@ -120,7 +120,7 @@ test("connects two versions at once and compares versions or tools", async ({ pa
   expect(made[0]).toMatchObject({ kind: "compare", slot_id: 57, candidates: [79, 80] });
   expect((made[0].plan as { tasks: object[] }).tasks).toHaveLength(14);
   await card.getByRole("button", { name: "에이전트 버전" }).click();
-  await expect(card.getByText("아직 연결한 버전이 하나예요")).toBeVisible();
+  await expect(card.getByText("아직 연결한 버전이 하나입니다")).toBeVisible();
 
   now.state = { ...now.state, waiting: true }; // 새 코드를 쓸 때까지 기다리는 중
   await page.getByRole("button", { name: "다시 연결하기" }).click();
@@ -145,7 +145,7 @@ test("continues from my agents instead of offering a comparison", async ({ page 
   await expect(page.getByRole("link", { name: /다른 에이전트와 비교하기/ })).toHaveCount(0);
   await page.goto("/?view=agents");
   await page.getByRole("button", { name: "고객 문의 봇 연습 문항 풀기" }).click();
-  await expect(page.getByRole("heading", { name: "내 PC와 연결됐어요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "내 PC와 연결됐습니다" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "내 에이전트" })).toBeVisible();
 });
@@ -153,9 +153,9 @@ test("continues from my agents instead of offering a comparison", async ({ page 
 test("is hidden where the server has not opened it and locked on Free", async ({ page }) => {
   await server(page, { open: false });
   await page.goto("/?view=register");
-  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록하시겠습니까?" })).toBeVisible();
   await expect(tile(page)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /회사 안에서만 돌아가요/ })).toBeVisible(); // 러너는 설정 파일 방식만
+  await expect(page.getByRole("button", { name: /회사 안에서만 돌아갑니다/ })).toBeVisible(); // 러너는 설정 파일 방식만
   await page.unrouteAll();
   await server(page);
   await page.goto("/?view=register");
@@ -164,7 +164,7 @@ test("is hidden where the server has not opened it and locked on Free", async ({
   await page.unrouteAll();
   await server(page, { account: { ...me, plan: "free" } });
   await page.goto("/?view=register&method=local");
-  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록하시겠습니까?" })).toBeVisible();
   await expect(page.getByRole("link", { name: /러너로 내 PC에서 실행/ })).toHaveAttribute("href", "/pricing");
   await expect(tile(page)).toHaveCount(0);
 });

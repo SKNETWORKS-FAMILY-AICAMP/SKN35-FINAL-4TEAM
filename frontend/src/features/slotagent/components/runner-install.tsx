@@ -25,21 +25,21 @@ export function RunnerInstall() {
     try {
       const made = await getRunnerInstall();
       setUrl(`${window.location.origin}${made.path}`); setMinutes(made.minutes);
-    } catch (e) { setUrl(""); setError(e instanceof Error ? e.message : "설치 명령을 받지 못했어요."); }
+    } catch (e) { setUrl(""); setError(e instanceof Error ? e.message : "설치 명령을 받지 못했습니다."); }
     finally { setBusy(false); }
   }
   async function copy() {
-    try { await navigator.clipboard.writeText(line); setCopied("복사했어요"); } catch { setCopied("직접 복사해 주세요"); }
+    try { await navigator.clipboard.writeText(line); setCopied("복사했습니다"); } catch { setCopied("직접 복사해 주십시오"); }
     window.setTimeout(() => setCopied("복사"), 2000);
   }
   return <div>
-    <p className="small muted">시작 메뉴에서 <b>PowerShell</b>을 열고 명령을 붙여 넣으세요. 러너는 처음 한 번만 설치해요. 이미 설치했다면 넘어가세요. 마지막에 <code>Installed 1 executable: slotagent-runner</code>가 나와야 설치된 거예요. 그다음 <b>PowerShell 창을 새로 열고</b> 이어서 하세요.</p>
+    <p className="small muted">시작 메뉴에서 <b>PowerShell</b>을 열고 명령을 붙여 넣으십시오. 러너는 처음 한 번만 설치합니다. 이미 설치했다면 넘어가십시오. 마지막에 <code>Installed 1 executable: slotagent-runner</code>가 나와야 설치된 것입니다. 그다음 <b>PowerShell 창을 새로 열고</b> 이어서 하십시오.</p>
     <div className="flex flex-wrap gap-2 my-2" role="group" aria-label="설치 방법">{(Object.keys(COMMANDS) as (keyof typeof COMMANDS)[]).map((key) =>
       <Button key={key} size="sm" variant={by === key ? "default" : "outline"} aria-pressed={by === key} onClick={() => setBy(key)}>{COMMANDS[key].label}</Button>)}</div>
-    {by === "python" && <p className="small muted">파이썬 버전은 상관없어요. 러너는 따로 설치돼서 내 에이전트의 라이브러리를 바꾸지 않아요. <b><code>Python</code>이라는 글자만 나오고 끝나면 이 PC에는 파이썬이 없는 거예요.</b> 그때는 <a className="underline" href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">파이썬</a>을 먼저 설치하거나, <code>winget install astral-sh.uv</code>를 실행하고 창을 새로 연 뒤 &apos;uv가 있어요&apos;를 고르세요.</p>}
+    {by === "python" && <p className="small muted">파이썬 버전은 상관없습니다. 러너는 따로 설치돼서 내 에이전트의 라이브러리를 바꾸지 않습니다. <b><code>Python</code>이라는 글자만 나오고 끝나면 이 PC에는 파이썬이 없는 것입니다.</b> 그때는 <a className="underline" href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">파이썬</a>을 먼저 설치하거나, <code>winget install astral-sh.uv</code>를 실행하고 창을 새로 연 뒤 &apos;uv가 있어요&apos;를 고르십시오.</p>}
     {line && <><div className="local-cmd"><code tabIndex={0} aria-label="설치할 명령">{line}</code><Button size="sm" variant="outline" aria-label={`설치 명령 ${copied}`} onClick={copy}>{copied}</Button></div>
-      <p className="small muted" role="status">{minutes}분 동안 쓸 수 있는 내 전용 명령이에요. 다른 사람에게 보내지 마세요.</p></>}
+      <p className="small muted" role="status">{minutes}분 동안 쓸 수 있는 내 전용 명령입니다. 다른 사람에게 보내지 마십시오.</p></>}
     {error && <p role="alert" className="err">{error}</p>}
-    <Button className="my-2" size="sm" variant="outline" disabled={busy} onClick={get}>{busy ? "받고 있어요" : line ? "설치 명령 다시 받기" : "설치 명령 받기"}</Button>
+    <Button className="my-2" size="sm" variant="outline" disabled={busy} onClick={get}>{busy ? "받고 있습니다" : line ? "설치 명령 다시 받기" : "설치 명령 받기"}</Button>
   </div>;
 }

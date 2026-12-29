@@ -19,13 +19,13 @@ test("connects the runner from the running experiment", async ({ page }) => {
     latest_grading_run_id: null, latest_analysis_id: null, failed_jobs: [], grading_continue: null, progress: { elapsed_sec: 5, grading: null, recent_trials: [] } } }));
   await page.goto("/?experiment=7");
   const panel = page.getByRole("region", { name: "러너 연결" });
-  await expect(panel.getByRole("heading")).toHaveText("내 PC의 러너를 기다리고 있어요");
-  await expect(page.getByText("비교는 서버에서 계속 돼요")).toHaveCount(0);
+  await expect(panel.getByRole("heading")).toHaveText("내 PC의 러너를 기다리고 있습니다");
+  await expect(page.getByText("비교는 서버에서 계속 됩니다")).toHaveCount(0);
   await panel.getByRole("button", { name: "설치 명령 받기" }).click();
   await expect(panel.getByLabel("설치할 명령")).toContainText("uv tool install");
   await panel.getByRole("button", { name: "연결 코드 받기" }).click();
   await expect(panel.getByLabel("연결 코드", { exact: true })).toHaveText("code-abc");
-  await expect(panel.getByRole("listitem").filter({ hasText: "2. 이 PC 연결하기" })).toContainText("붙여 넣고 Enter를 누르세요");
+  await expect(panel.getByRole("listitem").filter({ hasText: "2. 이 PC 연결하기" })).toContainText("붙여 넣고 Enter를 누르십시오");
   await expect(panel.getByLabel("이 PC 연결하기 (처음 한 번)", { exact: true })).toContainText("slotagent-runner login --base-url");
   await expect(panel.getByLabel("모델 키 넣기 (Anthropic)", { exact: true })).toHaveText('$env:ANTHROPIC_API_KEY = Read-Host "Anthropic key"');
   await expect(panel.getByLabel("연결 점검", { exact: true })).toContainText("--provider anthropic --mcp-server github --mcp-server 'my tools'");
@@ -34,7 +34,7 @@ test("connects the runner from the running experiment", async ({ page }) => {
   await page.screenshot({ path: `test-results/live-run-runner-${test.info().project.name}.png`, fullPage: true });
   runner = { ...runner, linked: true, waiting: false };
   await expect(panel).toHaveCount(0, { timeout: 10000 });   // 러너가 풀기 시작하면 안내가 사라진다
-  await expect(page.getByText("비교는 서버에서 계속 돼요")).toBeVisible();
+  await expect(page.getByText("비교는 서버에서 계속 됩니다")).toBeVisible();
 });
 
 test("shows elapsed time, a growing log and the grading stage", async ({ page }) => {
