@@ -579,7 +579,7 @@ def retrieve(query: dict) -> dict:
         if cli == "Runner를 사용하려면 무엇을 준비해야 하나요?" and _CLI_PLAN.search(query.get("text", "")):
             answer = "무료 계정은 Runner 등록·연결 및 설치 명령 발급을 사용할 수 없습니다. " + answer
         if cli == "실행 프로그램을 CLI Runner에 어떻게 연결하나요?":
-            connection_check = " 연결 화면에 **내 PC와 연결됐어요**가 표시되면 연습 문항을 시작할 수 있습니다."
+            connection_check = " 연결 화면에 **내 PC와 연결됐습니다**가 표시되면 연습 문항을 시작할 수 있습니다."
             if cli_config_command_question(query.get("text", "")):
                 answer = ("실행 프로그램형은 login·doctor·run을 별도로 실행할 필요가 없습니다. "
                           "화면의 slotagent-runner agent 명령으로 연결하고 터미널을 유지하세요."
@@ -658,7 +658,7 @@ def retrieve(query: dict) -> dict:
                 "연결 확인에는 run을 실행할 필요가 없어요. 인증정보는 채팅에 입력하지 마세요."}
     if _runner_verification(text) and any(hit.section.heading == "doctor 는 무엇을 확인하나요?" for hit in hits):
         return {**data, "authoritative_guide": True, "answer":
-                "실행 프로그램형은 화면의 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 웹에 내 PC와 연결됐어요가 표시되면 연결 성공입니다. login·doctor는 필요하지 않습니다.\n설정 파일형은 Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
+                "실행 프로그램형은 화면의 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 웹에 내 PC와 연결됐습니다가 표시되면 연결 성공입니다. login·doctor는 필요하지 않습니다.\n설정 파일형은 Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
                 "프로필·서명 키, 서버 주소·연결, Runner 토큰, 모델 API 키와 MCP 설정의 점검 항목이 모두 PASS이면 연결 검증을 통과한 것입니다. "
                 "doctor는 run 전에 실행하는 점검이므로 Runner가 작업을 실행 중일 필요는 없어요. "
                 "실패 코드가 있으면 해결 후 doctor를 다시 실행하고, 모두 통과한 뒤 run을 진행하세요."}

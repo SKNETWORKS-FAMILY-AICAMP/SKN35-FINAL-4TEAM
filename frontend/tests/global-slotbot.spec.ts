@@ -583,7 +583,7 @@ test("history loading skeleton, cached refresh, retry and empty state", async ({
   await expect(skeleton).toHaveCount(7);
   await expect(widget.getByRole("status")).toContainText("대화 목록을 불러오는 중");
   await expect(widget.locator(".slotbot-history-loading")).toBeInViewport({ ratio: 1 });
-  await expect(widget.getByText("저장된 대화가 없어요.")).toHaveCount(0);
+  await expect(widget.getByText("저장된 대화가 없습니다.")).toHaveCount(0);
   if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-loading-${testInfo.project.name}.png`, animations: "disabled"});
   gates[0]();
   await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
@@ -596,7 +596,7 @@ test("history loading skeleton, cached refresh, retry and empty state", async ({
   await expect(widget.getByRole("status")).toContainText("업데이트하는 중");
   await expect(widget.getByRole("button", {name: `${item.title} 대화 관리`})).toBeDisabled();
   gates[1]();
-  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했어요.");
+  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했습니다.");
   await expect(widget.locator(".slotbot-history-name")).toHaveText(item.title);
   await widget.getByRole("button", {name: "다시 시도", exact: true}).click();
   await expect.poll(() => gates.length).toBe(3);
@@ -607,7 +607,7 @@ test("history loading skeleton, cached refresh, retry and empty state", async ({
   await toggle.click();
   await expect.poll(() => gates.length).toBe(4);
   gates[3]();
-  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await expect(widget.getByText("저장된 대화가 없습니다.")).toBeVisible();
   await expect(widget.locator(".slotbot-history-item")).toHaveCount(0);
   if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-empty-${testInfo.project.name}.png`});
   await toggle.click();
@@ -615,14 +615,14 @@ test("history loading skeleton, cached refresh, retry and empty state", async ({
   await expect.poll(() => gates.length).toBe(5);
   await expect(skeleton).toHaveCount(7);
   gates[4]();
-  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했어요.");
+  await expect(widget.getByRole("alert")).toContainText("대화 목록을 불러오지 못했습니다.");
   await expect(skeleton).toHaveCount(0);
   if (process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS) await widget.screenshot({path: `${process.env.SLOTBOT_HISTORY_LOADING_SCREENSHOTS}-error-${testInfo.project.name}.png`});
   await widget.getByRole("button", {name: "다시 시도", exact: true}).click();
   await expect.poll(() => gates.length).toBe(6);
   await expect(skeleton).toHaveCount(7);
   gates[5]();
-  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await expect(widget.getByText("저장된 대화가 없습니다.")).toBeVisible();
   await widget.getByRole("button", {name: "새 대화", exact: true}).click();
   await expect(widget.getByRole("group", {name: "추천 질문"})).toBeVisible();
 });
