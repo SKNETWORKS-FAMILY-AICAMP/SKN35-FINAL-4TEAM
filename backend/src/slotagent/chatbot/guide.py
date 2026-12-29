@@ -611,7 +611,7 @@ def retrieve(query: dict) -> dict:
             if cli_config_command_question(query.get("text", "")):
                 answer = ("실행 프로그램형은 login·doctor·run을 별도로 실행할 필요가 없습니다. "
                           "화면의 slotagent-runner agent 명령으로 연결하고 터미널을 유지하세요."
-                          + connection_check + " 설정 파일형은 login → doctor → run 순서로 진행합니다.")
+                          + connection_check + " 설정 파일형은 slotagent-runner start로 연결·점검·비교 대기를 한 번에 진행합니다. 기존 login → doctor → run도 사용할 수 있습니다. 이전 Runner는 배포 후 다시 설치하세요.")
             else:
                 answer += connection_check + " 실행 프로그램형은 login이나 doctor 명령을 별도로 실행할 필요가 없습니다."
         return {**data, "authoritative_guide": True, "answer": answer}
@@ -661,10 +661,10 @@ def retrieve(query: dict) -> dict:
                 "Runner 연결부터 실행까지의 순서예요.\n"
                 "1. 준비: Plus 계정과 Python 또는 uv가 있는 PC에서 웹의 설치 명령을 10분 안에 실행하세요. 저장소 복제나 backend 폴더는 필요 없습니다. 인증정보는 Runner PC에만 두세요.\n"
                 "2. 연결 코드: 웹의 내 에이전트에서 연결 코드 받기를 누르세요. 10분 내 한 번만 쓸 수 있어요.\n"
-                "3. 방식 선택: 실행 프로그램형은 slotagent-runner agent 명령으로 연결해 터미널을 유지하고 연습을 시작하세요. 아래 4~6단계는 설정 파일형입니다. 설정 파일형은 같은 PowerShell에서 모델 키를 설정하고 slotagent-runner login을 실행하세요.\n"
+                "3. 방식 선택: 실행 프로그램형은 웹에 이름만 등록하고 slotagent-runner agent 명령을 PowerShell에서 실행해 프로그램 파일·모델 회사·필요한 키를 입력하세요. 버전 이름은 자동으로 붙습니다. 설정 파일형은 화면의 slotagent-runner start 명령으로 연결·모델 키 입력·점검·비교 대기를 진행하세요. 아래 단계는 기존 개별 명령으로도 가능합니다.\n"
                 "4. 연결 검증: 같은 서버 주소와 프로필, MCP 설정 파일로 doctor를 실행해 모든 항목이 PASS인지 확인하세요.\n"
                 "5. 오류 발생 시: LINK_CODE_INVALID는 새 연결 코드로 다시 login 하세요. doctor 실패 시 토큰·API 키·MCP 인증 환경을 점검하고 doctor를 다시 실행하세요.\n"
-                "6. 실행: 모든 점검이 통과하고 실험 작업이 배정되면 run으로 시행을 실행해 결과를 제출하세요."}
+                "6. 실행: start 터미널을 유지하면 점검이 통과한 후 비교 작업을 기다렸다가 풀이·제출합니다. 기존 run 명령도 사용할 수 있습니다. 이전 Runner는 배포 후 다시 설치하세요."}
     if text.startswith("파일 명세: 등록부터 비교 실험까지 전체 순서") and headings == set(_FILE_RECAP_HEADINGS):
         return {**data, "authoritative_guide": True, "answer":
                 "파일 명세 등록부터 결과 확인까지의 순서예요.\n"
@@ -678,15 +678,15 @@ def retrieve(query: dict) -> dict:
         # Ground the whole linking sequence in the three retrieved public FAQs,
         # rather than letting the generator stop after obtaining a connection code.
         return {**data, "authoritative_guide": True, "answer":
-                "Plus 계정으로 웹에서 설치 명령을 받아 10분 안에 실행하세요. 저장소는 필요 없어요.\n실행 프로그램형은 이름 등록 후 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 설정 파일형은 다음 순서로 연결합니다.\n"
+                "Plus 계정으로 웹에서 설치 명령을 받아 10분 안에 실행하세요. 저장소는 필요 없어요.\n실행 프로그램형은 웹에 이름만 등록하고 slotagent-runner agent 명령을 PowerShell에서 실행해 파일·모델 회사·필요한 키를 입력한 뒤 터미널을 유지하세요. 설정 파일형은 다음 순서로 연결합니다.\n"
                 "1. 웹의 내 에이전트에서 Runner 방식으로 등록한 에이전트의 연결 코드 받기를 누르세요. "
                 "코드는 10분 동안 한 번만 사용할 수 있어요.\n"
-                "2. Runner PC의 PowerShell에서 본인의 모델 API 키를 환경 변수로 설정하고 login을 실행한 뒤 연결 코드를 붙여 넣으세요.\n"
-                "3. login 때 사용한 프로필과 준비한 MCP 설정 파일로 doctor를 실행해 모든 점검이 PASS인지 확인하세요. "
-                "연결 확인에는 run을 실행할 필요가 없어요. 인증정보는 채팅에 입력하지 마세요."}
+                "2. Runner PC의 PowerShell에서 화면의 slotagent-runner start 명령을 실행하고 요청되는 연결 코드와 본인의 모델 API 키를 입력하세요.\n"
+                "3. start가 연결과 doctor 점검을 진행하고 비교를 기다립니다. 모든 점검이 PASS인지 확인하세요. 기존 login 및 doctor 명령으로도 직접 확인할 수 있습니다. "
+                "연결 확인에는 기존 run을 별도로 실행할 필요가 없어요. 이전 Runner는 배포 후 다시 설치하세요. 인증정보는 채팅에 입력하지 마세요."}
     if _runner_verification(text) and any(hit.section.heading == "doctor 는 무엇을 확인하나요?" for hit in hits):
         return {**data, "authoritative_guide": True, "answer":
-                "실행 프로그램형은 화면의 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 웹에 내 PC와 연결됐습니다가 표시되면 연결 성공입니다. login·doctor는 필요하지 않습니다.\n설정 파일형은 Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
+                "실행 프로그램형은 화면의 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 웹에 내 PC와 연결됐습니다가 표시되면 연결 성공입니다. login·doctor는 필요하지 않습니다.\n설정 파일형은 Runner PC에서 slotagent-runner start의 점검 결과를 확인하세요. 기존 login을 완료한 뒤 doctor를 직접 실행해도 됩니다. "
                 "프로필·서명 키, 서버 주소·연결, Runner 토큰, 모델 API 키와 MCP 설정의 점검 항목이 모두 PASS이면 연결 검증을 통과한 것입니다. "
                 "doctor는 run 전에 실행하는 점검이므로 Runner가 작업을 실행 중일 필요는 없어요. "
                 "실패 코드가 있으면 해결 후 doctor를 다시 실행하고, 모두 통과한 뒤 run을 진행하세요."}

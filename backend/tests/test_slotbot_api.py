@@ -667,13 +667,13 @@ def test_slotbot_connection_guide_follow_up(monkeypatch):
                    for row in store.chat_records[-3:])
 
 
-def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypatch):
+def test_slotbot_connection_follow_up_uses_resolved_authoritative_guide(monkeypatch):
     store, saver = ExperimentStore(), InMemorySaver()
     first = "Runner란 무엇인가요?"
     second = "그럼 그 방식으로 연결하려면 어떤 준비가 필요해?"
     resolved = f"Runner: {second}"
     replies = []
-    for query, heading in [(first, "Runner란 무엇인가요?"), (resolved, "Runner를 사용하려면")]:
+    for query, heading in [(first, "Runner란 무엇인가요?")]:
         data = chat.guide.retrieve({"text": query})
         source = next(i for i, cite in enumerate(data["citations"], 1) if heading in cite["heading"])
         quote = data["lines"][source - 1].partition("\n")[2][:80]
@@ -687,11 +687,16 @@ def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypa
     with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
         initial = client.post("/api/chat/ask", json={"text": first}).json()
         follow = client.post("/api/chat/ask", json={"text": second, "thread_id": initial["thread_id"]}).json()
-    assert follow["route"] == "guide" and follow["sections"][0]["data"]["generation_status"] == "generated"
-    assert len(model.requests) == 2
-    prompts = [json.loads(request["messages"][-1]["content"]) for request in model.requests]
-    assert all(set(prompt) == {"question", "documents"} for prompt in prompts)
-    assert [prompt["question"] for prompt in prompts] == [first, resolved]
+    assert initial["route"] == "guide" and follow["route"] == "guide"
+    section = follow["sections"][0]
+    assert store.chat_records[-2][5].obj["text"] == resolved
+    data = section["data"]
+    assert data["authoritative_guide"] is True
+    assert any("Runner를 사용하려면" in cite["heading"] for cite in data["citations"])
+    assert all(word in data["answer"] for word in ("Plus", "PowerShell", "모델"))
+    assert len(model.requests) == 1
+    prompt = json.loads(model.requests[0]["messages"][-1]["content"])
+    assert set(prompt) == {"question", "documents"} and prompt["question"] == first
 
 
 def test_aws_ordinal_and_subscription_followups(monkeypatch):
@@ -969,21 +974,20 @@ def test_runner_pair_comparison_bypasses_generator(monkeypatch):
     monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A")
     monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
     question = "Runner 연결 방식이 뭐야?"
-    data = chat.guide.retrieve({"text": question})
-    quote = data["lines"][0].partition("\n")[2][:80]
-    model = FakeModel([Reply(text=json.dumps({"answer": quote, "sources": [{"id": 1, "quote": quote}]}))])
+    model = FakeModel([])
     monkeypatch.setattr(chat, "ProviderModel", lambda: model)
     monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
     monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
     with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
         first = client.post("/api/chat/ask", json={"text": question}).json()
+        assert first["sections"][0]["data"]["authoritative_guide"] is True
         response = client.post("/api/chat/ask", json={"text": "그럼 파일명세 방식과 어떤 차이가 있어?",
                                                      "thread_id": first["thread_id"]})
         assert response.status_code == 200
         data = response.json()["sections"][0]["data"]
         assert data["generation_status"] == "extractive_comparison"
         assert "Runner:" in data["answer"] and "파일 명세:" in data["answer"] and "외부 API" not in data["answer"]
-        assert len(model.requests) == 1
+        assert not model.requests
 
 
 def test_runner_start_guide_bypasses_generator(monkeypatch):
@@ -1003,7 +1007,7 @@ def test_runner_start_guide_bypasses_generator(monkeypatch):
         assert answer["route"] == "guide"
         data = answer["sections"][0]["data"]
         assert data["authoritative_guide"]
-        assert all(word in data["answer"] for word in ("연결 코드 받기", "login", "doctor", "PASS"))
+        assert all(word in data["answer"] for word in ("연결 코드 받기", "slotagent-runner start", "login", "doctor", "PASS"))
         assert not model.requests
 
 
