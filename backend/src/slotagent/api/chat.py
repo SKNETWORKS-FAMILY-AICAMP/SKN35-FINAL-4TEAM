@@ -235,7 +235,10 @@ def ask(request: Request, body: Question):
 
             previous_id = (stored.get("scope") or {}).get("experiment_id")
             experiment_id = slotbot.mentioned_experiment(body.text) or body.experiment_id or previous_id
-            if slotbot.latest_result_request(body.text) and not slotbot.mentioned_experiment(body.text):
+            # A visible result page is authoritative unless the user names another experiment.
+            # Only a general-chat latest request needs an account-level lookup.
+            if (body.experiment_id is None and slotbot.latest_result_request(body.text)
+                    and not slotbot.mentioned_experiment(body.text)):
                 experiment_id = _latest_completed_experiment(conn, user_id)
             label_roles = _label_roles(conn, experiment_id, user_id) if experiment_id is not None else []
             labels = [label for label, _ in label_roles]

@@ -457,7 +457,11 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     const current = generation.current;
     // A reopened thread owns its previous experiment context; the surrounding
     // page must not silently replace it with a different experiment.
-    const effectiveExperiment = resumed ? undefined : experimentId;
+    // Explicitly scoped verdict questions on a result page refer to that page,
+    // even after opening an older general conversation from the history list.
+    const pageVerdict = /(?:최근|마지막|현재|이번|이|해당|지금)(?:에)?\s*(?:완료한\s*)?(?:실험|시험)/.test(question)
+      && /판정|결론|기각|채택|보류/.test(question) && /근거|사유|이유|왜|어째서/.test(question);
+    const effectiveExperiment = resumed && !pageVerdict ? undefined : experimentId;
     const scope = JSON.stringify([threadId, effectiveExperiment, question]);
     if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
     const requestId = retry.current.id;
