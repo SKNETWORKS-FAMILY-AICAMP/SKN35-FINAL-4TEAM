@@ -1,7 +1,7 @@
 """① 구독 테스트 결제 (토스페이먼츠 결제창, 한 번 결제에 30일). 카드 정보는 결제창에서만 받습니다.
 
 POST /api/payments           주문 저장 → 결제창을 여는 값. 화면이 결제창을 띄움
-GET  /api/payments/success   결제창이 돌려보내는 곳. 금액을 확인하고 승인한 뒤 화면 /login?payment=<결과> 로
+GET  /api/payments/success   결제창이 돌려보내는 곳. 금액을 확인하고 승인한 뒤 화면 /checkout?payment=<결과> 로
 GET  /api/payments/fail      취소·실패로 돌아오는 곳
 
 테스트 키(test_ck_·test_sk_)만 받습니다. 실제 결제를 열려면 자동결제·환불·승인 결과 재확인이 먼저 필요합니다.
@@ -43,7 +43,7 @@ def _http() -> httpx.Client:
 
 
 def _back(result: str) -> RedirectResponse:
-    return RedirectResponse(f"{session.public_url()}/login?payment={result}", 303, headers={"Cache-Control": "no-store"})
+    return RedirectResponse(f"{session.public_url()}/checkout?payment={result}", 303, headers={"Cache-Control": "no-store"})
 
 
 def _confirm(payment_key: str, order_id: str, amount: int) -> str:
