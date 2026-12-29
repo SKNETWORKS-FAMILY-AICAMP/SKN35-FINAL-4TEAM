@@ -432,7 +432,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
       <div className="card run-kpi"><p>다시 돌린 풀이</p><strong>{(status.env_reruns ?? 0).toLocaleString("ko-KR")}회</strong><small>환경 오류로 다시 돌린 횟수</small></div>
     </div>}
     {progress && <RunLog lines={log.id === experimentId ? log.lines : []} progress={progress} analyzed={status?.latest_analysis_id != null} extra={extra} />}
-    <div className="page-actions"><Button variant="outline" onClick={onBack}>이전 단계</Button><Button variant="outline" className="stop-button" onClick={askStop} disabled={!active}>평가 중단</Button></div>
+    <div className="page-actions live-run-actions"><Button variant="outline" onClick={onBack}>이전 단계</Button><Button variant="outline" className="stop-button" onClick={askStop} disabled={!active}>평가 중단</Button></div>
     <dialog ref={stopDialog} className="confirm-dialog" aria-labelledby="stop-title" aria-describedby="stop-body"
       onCancel={(e) => { if (stopping) e.preventDefault(); }}
       onClick={(e) => { if (e.target === e.currentTarget) closeStop(); }}>

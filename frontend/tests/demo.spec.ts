@@ -329,7 +329,7 @@ test("home keeps keyboard order, returns focus from chat and answers about the e
     await expect(page.getByRole("log")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20000 });
   await page.getByRole("button", { name: "왜 따져 보고 바꾸라고 해?" }).click();
-  await expect(page.getByRole("log")).toContainText("범위에 0이 들어 있습니다");
+  await expect(page.getByRole("log")).toContainText("범위에 0이 포함되어");
   await expect(page.locator("#demo-chat input")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();

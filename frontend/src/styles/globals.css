@@ -237,6 +237,7 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
   .heading-row { flex-wrap: wrap; }
   .page-actions { gap: 12px; }
   .page-actions .btn { padding: 10px 12px; }
+  .live-run-actions { margin-bottom: 56px; } /* 떠 있는 SlotBot 버튼(아래 80px, 높이 60px)이 오른쪽 '평가 중단'을 가리지 않게 (①, 12/29) */
   .chat.open { inset: auto 12px 80px; height: min(620px,75dvh); border-radius: 16px; }
   .dialog-panel { padding: 24px; }
   .registration .card { padding: 20px; }

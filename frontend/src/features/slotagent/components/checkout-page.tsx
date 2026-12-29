@@ -12,7 +12,7 @@ import { PolicyLink } from "./policy-dialogs";
 import { PublicHeader } from "./public-header";
 
 // Plus 결제 페이지. 요금제 화면의 '업그레이드'와 앱 안의 Plus 안내가 이리로 온다.
-// 결제창(토스페이먼츠)을 다녀오면 서버가 /login?payment=<결과> 로 보내고, 로그인 화면이 이 페이지로 다시 넘긴다(app/login/page.tsx).
+// 결제창(토스페이먼츠)을 다녀오면 서버(eng_payments._back)가 /checkout?payment=<결과> 로 바로 보낸다(①, 12/29 배포).
 // 기능 목록은 pricing-page.tsx 의 Plus 카드와 같게 둔다.
 
 const RESULTS: Record<string, string> = {

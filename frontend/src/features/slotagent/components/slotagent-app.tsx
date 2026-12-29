@@ -272,14 +272,16 @@ function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove 
   const plain = (e: React.MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   return <>
     {real.length > 0 && <div className="history-kpis" aria-label="비교 기록 요약 (실제 비교만)">
-      <div><small>비교한 횟수</small><b>{real.length}{more ? "+" : ""}번</b></div>
-      <div><small>바꾸기를 권한 비교</small><b>{changed}번</b></div>
-      <div><small>진행 중</small><b className={running ? "run" : ""}>{running}건</b></div>
-      <div><small>{plus ? "조회 기한" : "3일 안에 기한 끝남"}</small><b className={soon ? "down" : ""}>{plus ? "제한 없음" : `${soon}건`}</b></div>
+      <div><small>비교한 횟수</small><b>{real.length}번{more ? " 이상" : ""}</b></div>
+      <div><small>바꾸기를 권한 비교</small><b>{changed}번{more ? " 이상" : ""}</b></div>
+      <div><small>진행 중</small><b className={running ? "run" : ""}>{running}건{more ? " 이상" : ""}</b></div>
+      <div><small>{plus ? "조회 기한" : "3일 안에 기한 끝남"}</small><b className={soon ? "down" : ""}>{plus ? "제한 없음" : `${soon}건${more ? " 이상" : ""}`}</b></div>
     </div>}
     <section className="card history-card" aria-labelledby="history-list-title">
-      <div className="history-head"><h2 id="history-list-title">최근 비교 <span className="pill">{rows.length}{more ? "+" : ""}건</span></h2>{exampleRows.length > 0 && real.length > 0 && <span className="small muted">예시 {exampleRows.length}건 포함</span>}</div>
-      {failed && <div role="alert" className="banner history-alert">서버의 비교 기록을 불러오지 못했습니다. 지금은 이 브라우저의 예시 기록만 보입니다.<Button variant="outline" size="sm" onClick={() => setRound((n) => n + 1)}>다시 불러오기</Button></div>}
+      <div className="history-head"><h2 id="history-list-title">최근 비교 <span className="pill">{rows.length}건{more ? " 이상" : ""}</span></h2>{exampleRows.length > 0 && real.length > 0 && <span className="small muted">예시 {exampleRows.length}건 포함</span>}</div>
+      {failed && (real.length > 0 // 다음 쪽만 실패: 불러온 비교는 그대로 두고 그 쪽부터 이어 받는다 (①, 12/29)
+        ? <div role="alert" className="banner history-alert">이전 비교를 더 불러오지 못했습니다. 지금까지 불러온 비교는 그대로 보입니다.<Button variant="outline" size="sm" onClick={() => load(nextBefore)}>다시 불러오기</Button></div>
+        : <div role="alert" className="banner history-alert">서버의 비교 기록을 불러오지 못했습니다. 지금은 이 브라우저의 예시 기록만 보입니다.<Button variant="outline" size="sm" onClick={() => setRound((n) => n + 1)}>다시 불러오기</Button></div>)}
       <div className="history-tools">
         <label className="sr-only" htmlFor="history-search">에이전트 이름으로 찾기</label>
         <input id="history-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="에이전트 이름으로 찾기" />

@@ -12,15 +12,21 @@ function experiment(id: number, status: string, extra: Row = {}): Row {
     status, stop_reason: status === "stopped" ? "user" : null, created_at: new Date(Date.now() - 2 * day + id * 60_000).toISOString(), finished_at: finished, // 번호가 클수록 새 비교
     view_expires_at: finished ? new Date(Date.now() + 6 * day).toISOString() : null, expired: false, ...extra };
 }
-async function api(page: Page, pages: Record<string, { experiments: Row[]; next_before: number | null }> | "fail", account: Row = me) {
+type Listing = { experiments: Row[]; next_before: number | null } | "fail"; // "fail": 그 쪽만 500
+async function api(page: Page, pages: Record<string, Listing> | "fail", account: Row = me) {
+  const calls: { limit: string | null; before: string | null }[] = []; // 요청마다 limit·before 값
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google"], consent_version: "draft-2" } }));
   await page.route("**/api/auth/me", (route) => route.fulfill({ json: account }));
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [] } }));
   await page.route(/\/api\/experiments\?/, (route) => {
     if (pages === "fail") return route.fulfill({ status: 500, json: { message: "서버 오류" } });
-    const before = new URL(route.request().url()).searchParams.get("before") ?? "first";
-    return route.fulfill({ json: pages[before] ?? { experiments: [], next_before: null } });
+    const url = new URL(route.request().url());
+    calls.push({ limit: url.searchParams.get("limit"), before: url.searchParams.get("before") });
+    const listing = pages[url.searchParams.get("before") ?? "first"] ?? { experiments: [], next_before: null };
+    if (listing === "fail") return route.fulfill({ status: 500, json: { message: "서버 오류" } });
+    return route.fulfill({ json: listing });
   });
+  return calls;
 }
 const sampleAgent = { id: "sample", name: "우리 팀 GitHub 도우미", job: "배포 상태를 알려 줘요.", model: "GPT-4.1 mini", method: "example", tools: ["GitHub"], discovery: "example" };
 const example = { id: "h1", agent: sampleAgent, candidates: ["C"], targets: [], preference: "balanced", date: "12월 20일 10:00", doneAt: iso(3), dailyCalls: 300 };
@@ -35,15 +41,17 @@ test("shows server comparisons with the example, counts only real ones, and page
     experiment(70, "done", { expired: true, view_expires_at: iso(2), finished_at: iso(9), candidates: [{ label: "A", name: "지금 구성", role: "baseline", verdict: null }, { label: "B", name: "필요한 도구만 5개", role: "candidate", verdict: null }] }),
     ...Array.from({ length: 14 }, (_, i) => experiment(69 - i, "done")),
   ];
-  await api(page, { first: { experiments: first, next_before: 56 }, "56": { experiments: [experiment(55, "done")], next_before: null } });
+  const pages: Record<string, Listing> = { first: { experiments: first, next_before: 56 }, "56": "fail" }; // 둘째 쪽은 처음엔 실패
+  const calls = await api(page, pages);
   await page.addInitScript((saved) => { if (!localStorage.getItem("slotagent-ui-v1")) localStorage.setItem("slotagent-ui-v1", JSON.stringify(saved)); },
     { agents: [sampleAgent], history: [example], dailyCalls: 300, theme: "light" });
   await page.goto("/?view=history");
   const kpis = page.getByLabel("비교 기록 요약 (실제 비교만)");
-  await expect(kpis).toContainText("비교한 횟수20+번"); // 예시 1건은 세지 않는다
-  await expect(kpis).toContainText("바꾸기를 권한 비교2번"); // adopt 1 + conditional 1
-  await expect(kpis).toContainText("진행 중1건");
-  await expect(page.getByRole("heading", { name: "최근 비교 21+건" })).toBeVisible();
+  await expect(kpis).toContainText("비교한 횟수20번 이상"); // 예시 1건은 세지 않는다. 다음 쪽이 있으면 "이상"
+  expect(calls[0]).toEqual({ limit: "100", before: null }); // 요약·검색·필터는 불러온 것 안에서만 되므로 한 번에 최대치로 받는다
+  await expect(kpis).toContainText("바꾸기를 권한 비교2번 이상"); // adopt 1 + conditional 1. 다른 요약도 불러온 것만 센 값이라 "이상"
+  await expect(kpis).toContainText("진행 중1건 이상");
+  await expect(page.getByRole("heading", { name: "최근 비교 21건 이상" })).toBeVisible();
   await expect(page.getByText("예시 데이터", { exact: true })).toHaveCount(1); // 예시 줄에만 붙는다
   await expect(page.getByRole("button", { name: /비교 기록 삭제$/ })).toHaveCount(1); // 실제 비교 줄에는 삭제가 없다
   const table = page.getByRole("table");
@@ -59,9 +67,19 @@ test("shows server comparisons with the example, counts only real ones, and page
   await page.getByRole("button", { name: "채택", exact: true }).click();
   await expect(table.getByRole("row")).toHaveCount(2); // 머리글 + #79
   await page.getByRole("button", { name: "전체" }).click();
-  // 다음 쪽
+  // 다음 쪽이 실패하면 불러온 비교는 그대로 두고, 다시 불러오기는 그 쪽부터 이어 받는다
   await page.getByRole("button", { name: "이전 비교 더 보기" }).click();
+  const moreAlert = page.locator(".history-alert");
+  await expect(moreAlert).toContainText("이전 비교를 더 불러오지 못했습니다");
+  await expect(kpis).toContainText("비교한 횟수20번 이상");
+  await expect(page.getByText("운영 도우미 80")).toBeVisible();
+  pages["56"] = { experiments: [experiment(55, "done")], next_before: null };
+  await moreAlert.getByRole("button", { name: "다시 불러오기" }).click();
+  await expect(moreAlert).toHaveCount(0);
+  expect(calls.slice(-2).map((c) => c.before)).toEqual(["56", "56"]);
   await expect(kpis).toContainText("비교한 횟수21번");
+  await expect(kpis).toContainText("진행 중1건");
+  await expect(kpis).not.toContainText("이상");
   await expect(page.getByRole("button", { name: "이전 비교 더 보기" })).toHaveCount(0);
   await expect(page.getByText("운영 도우미 55")).toBeVisible();
   // 기한 지남: 결과 대신 구독 안내

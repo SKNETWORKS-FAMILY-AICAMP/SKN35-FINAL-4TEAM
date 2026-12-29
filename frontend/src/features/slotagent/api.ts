@@ -73,7 +73,8 @@ export type ExperimentSummary = {
   view_expires_at: string | null; // Free 이고 끝난 비교에만 있다
   expired: boolean;
 };
-export const listExperiments = (before: number | null = null, limit = 20) =>
+// 한 번에 최대 100건(서버 상한). 요약 숫자·검색·필터는 불러온 것 안에서만 세므로 넉넉히 받는다 (①, 12/29)
+export const listExperiments = (before: number | null = null, limit = 100) =>
   call<{ experiments: ExperimentSummary[]; next_before: number | null }>(`/api/experiments?limit=${limit}${before === null ? "" : `&before=${before}`}`, "GET", undefined, "no-store");
 
 export async function getFinalReport(experimentId: number) {

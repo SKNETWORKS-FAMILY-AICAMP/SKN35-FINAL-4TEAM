@@ -15,7 +15,7 @@ function loadToss() {
   });
 }
 
-/** 결제창을 엽니다. 결제가 끝나면 서버를 거쳐 /login?payment=<결과> 로 돌아옵니다. */
+/** 결제창을 엽니다. 결제가 끝나면 서버를 거쳐 /checkout?payment=<결과> 로 돌아옵니다. */
 export async function subscribe() {
   const toss = await loadToss();
   const res = await fetch("/api/payments", { method: "POST" });
