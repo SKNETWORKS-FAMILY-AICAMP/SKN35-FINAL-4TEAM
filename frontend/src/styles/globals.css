@@ -606,9 +606,15 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 /* One shared SlotBot on authenticated pages, including routes outside the demo shell. */
 .global-slotbot[hidden] { display: none; }
 .global-slotbot .global-slotbot-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; }
-.global-slotbot .log { flex: 1; min-height: 0; overflow-y: auto; }
-.global-slotbot .log > article { display: flex; flex-direction: column; gap: 8px; }
-.global-slotbot .log > article > .m.u { max-width: 90%; overflow-wrap: anywhere; }
+:is(.global-slotbot, #demo-chat) .slotbot-log-frame { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+:is(.global-slotbot, #demo-chat) .slotbot-log-frame[hidden] { display: none; }
+:is(.global-slotbot, #demo-chat) .log { flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior-y: contain; }
+:is(.global-slotbot, #demo-chat) .log > article { display: flex; flex: none; flex-direction: column; gap: 8px; }
+:is(.global-slotbot, #demo-chat) .log > .slotbot-current-turn { min-height: var(--slotbot-turn-height, 0px); }
+:is(.global-slotbot, #demo-chat) .slotbot-scroll-down { position: absolute; z-index: 1; bottom: 10px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: 0 2px 8px #0f172a24; cursor: pointer; }
+:is(.global-slotbot, #demo-chat) .slotbot-scroll-down:hover { background: var(--subtle); }
+:is(.global-slotbot, #demo-chat) .slotbot-scroll-down:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+:is(.global-slotbot, #demo-chat) .log > article > .m.u { max-width: 90%; overflow-wrap: anywhere; }
 .global-slotbot .global-slotbot-answer { max-width: 100%; overflow-wrap: anywhere; }
 .global-slotbot .improve-diff { grid-template-columns: minmax(0, 1fr); }
 .global-slotbot .improve-drafts button { max-width: 100%; height: auto; white-space: normal; }
