@@ -175,10 +175,13 @@ _RECORDED_VERDICT_REASON = re.compile(
 def _brief_verdict(text: str) -> bool:
     """Keep mixed analysis requests and general policy questions on their own routes."""
     return bool(
-        re.search(r"(?:이번|현재|이|해당|지금|최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text)
+        (re.search(r"(?:이번|현재|이|해당|지금|최근|마지막)(?:에)?\s*(?:완료한\s*)?실험", text)
+         or mentioned_experiment(text) is not None
+         or re.search(r"최종\s*판정|종합\s*판정", text))
         and re.search(r"판정|결론|기각|채택|보류", text)
         and re.search(r"근거|사유|이유|왜|어째서", text)
-        and not re.search(r"개선|문제점|비교해|비교하고|상세|실행\s*기록|목록|이력|내역|요금제|기준은", text)
+        and not re.search(r"개선|문제점|비교해|비교하고|상세|실행\s*기록|목록|이력|내역|요금제|기준은|일반적|보통|어떤\s*(?:경우|조건)|판정\s*기준|사용법|리포트|보고서", text)
+        and not _COMPOUND.search(text)
         and not is_access_policy_question(text)
     )
 
@@ -881,7 +884,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
         if (experiment is not None and previous_intent == "result" and _ASPECTS["hold_reason"].search(text)
                 and (re.search(r"^(?:그럼|그러면)|이\s*실험", text) or _SCOPED.search(text))):
-            return selected("result", ["hold_reason"])
+            return selected("result", ["verdict", "hold_reason"])
         if verdict_definition_question(text):
             return selected("guide")
         # A short question about why a verdict was assigned refers to the active
@@ -998,7 +1001,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                         metrics.append("success_conclusion")
                     return selected("result", metrics)
                 if _ASPECTS["hold_reason"].search(text):
-                    return selected("result", ["hold_reason"])
+                    return selected("result", ["verdict", "hold_reason"])
                 if re.search(r"추가\s*실험.*필요|추가\s*실험.*해야", text):
                     return selected("result", ["next_experiment"])
                 if "result" in found["intents"] and not _CONNECTION_GUIDE.search(text):

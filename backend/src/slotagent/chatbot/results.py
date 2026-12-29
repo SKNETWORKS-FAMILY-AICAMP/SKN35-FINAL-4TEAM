@@ -23,8 +23,8 @@ def _reject_summary(reason: str) -> str:
     margin = re.search(r"마진 ([\d.]+)%p보다 나쁨", reason)
     drop = re.match(r"성공률 [−-]([\d.]+)%p", reason)
     if margin and drop:
-        return (f"성공률이 기준보다 {drop[1]}%p 낮아 "
-                f"허용 하락 폭({margin[1]}%p)을 초과했습니다.")
+        return (f"성공률이 기준보다 {drop[1]}%p 낮았고, 신뢰구간 상한도 "
+                f"허용 하락 폭({margin[1]}%p)보다 낮아 기각됐습니다.")
     return ""
 
 
@@ -37,11 +37,8 @@ def _verdict_summary(verdict: str, reason: str) -> str:
         metric = re.search(r"비열등 입증, ([^,]+) 개선 확인", reason)
         if metric:
             return f"성공률이 허용 범위 안에 있고 {metric[1]} 개선이 확인됐습니다."
-    if verdict == "hold":
-        if "채택 불가" in reason:
-            return "금지 행동이 기각 기준에는 미달했지만 채택 조건을 충족하지 못했습니다."
-        if "비열등 미입증" in reason:
-            return "성공률 하락 폭이 허용 범위 안인지 확인할 근거가 부족합니다."
+    # Hold may have several independent blockers (design, incomplete runs,
+    # isolation, safety, secondary metric, regression). Keep the saved reason.
     return ""
 
 
@@ -72,6 +69,55 @@ def metric_line(row: dict, *, include_verdict: bool = True) -> str:
                 line += f" · {role} {row[label_key]} {displayed}"
     verdict = row["verdict"]
     return f"{line} · {VERDICTS.get(verdict, verdict)}" if include_verdict and verdict is not None else line
+
+
+def _verdict_facts(row: dict, cost: dict | None, grades: dict) -> str:
+    """Project stored paired-comparison values and whole-grading-run observations."""
+    facts = []
+    for label_key, value_key in (("baseline_label", "baseline_value"), ("label", "candidate_value")):
+        value = row.get(value_key)
+        facts.append(f"성공률 {row[label_key]} {value:.2%}" if value is not None else
+                     f"성공률 {row[label_key]} 확인 불가")
+    if row.get("diff") is not None and row.get("n_tasks", 0) > 0:
+        facts.append(f"성공률 차이 {Decimal(str(row['diff'])) * 100:+.1f}%p")
+    if (row.get("n_templates", 0) >= 2 and row.get("n_tasks", 0) > 0
+            and not re.search(r"신뢰구간 퇴화|측정값 아님", row.get("reason") or "")
+            and row.get("ci_level") is not None
+            and row.get("ci_low") is not None and row.get("ci_high") is not None):
+        facts.append(f"{row['ci_level'] * 100:g}% 신뢰구간 "
+                     f"{Decimal(str(row['ci_low'])) * 100:+.1f}~{Decimal(str(row['ci_high'])) * 100:+.1f}%p")
+    else:
+        facts.append("신뢰구간 산출 불가 또는 저장값 없음")
+    for label_key, value_key in (("baseline_label", "baseline_value"), ("label", "candidate_value")):
+        value = cost.get(value_key) if cost else None
+        facts.append(f"성공 1건당 비용 {row[label_key]} {value:.2f}원" if value is not None else
+                     f"성공 1건당 비용 {row[label_key]} 확인 불가")
+    if cost and cost.get("diff") is not None and cost.get("n_tasks", 0) > 0:
+        facts.append(f"성공 1건당 비용 차이 {Decimal(str(cost['diff'])):+.2f}원")
+        if (cost.get("n_templates", 0) >= 2 and cost.get("ci_level") is not None
+                and cost.get("ci_low") is not None and cost.get("ci_high") is not None):
+            facts.append(f"비용 {cost['ci_level'] * 100:g}% 신뢰구간 "
+                         f"{Decimal(str(cost['ci_low'])):+.2f}~{Decimal(str(cost['ci_high'])):+.2f}원")
+    for label in (row["baseline_label"], row["label"]):
+        count = grades.get(label)
+        facts.append(f"{label} 금지 행동 {count[1]}건" if count and count[0] else
+                     f"{label} 금지 행동 확인 불가(채점 기록 없음)")
+    return " · ".join(facts) + " (금지 행동: 전체 채점 시행 기준)"
+
+
+def _verdict_grades(conn, experiment_id: int, analysis_id: int) -> dict:
+    # Same population as stats.analyze: all grades in this grading run,
+    # including trials excluded from paired success statistics.
+    rows = conn.execute(
+        """SELECT c.label, count(g.trial_id), count(*) FILTER (WHERE g.forbidden_action)
+           FROM sa_analyses a JOIN sa_trial_grades g USING (grading_run_id)
+           JOIN sa_trials t USING (trial_id)
+           JOIN sa_experiment_candidates c USING (experiment_candidate_id)
+           WHERE a.analysis_id=%s AND t.experiment_id=%s
+           GROUP BY c.label ORDER BY c.label""",
+        (analysis_id, experiment_id),
+    ).fetchall()
+    return {label: (total, forbidden) for label, total, forbidden in rows}
 
 
 def restricted_report(reports: list) -> bool:
@@ -263,25 +309,30 @@ def answer(
         if "verdict" in aspects:
             if not verdict and not candidate_labels:
                 details.append("저장된 종합 판정이 없어요.")
+            grades = _verdict_grades(conn, experiment_id, analysis_id)
+            costs = {(row["label"], row["baseline_label"]): row for row in scoped
+                     if row["metric"] == "cost_per_success"}
             for row in scoped:
                 if row["metric"] == "success_rate" and row.get("verdict"):
                     decision = VERDICTS.get(row["verdict"], row["verdict"])
                     reason = row.get("reason") or "저장된 판정 사유가 없어요."
-                    if summary := _verdict_summary(row["verdict"], reason):
+                    pair = (row["label"], row["baseline_label"])
+                    summary = (_verdict_summary(row["verdict"], reason)
+                               if not re.search(r"불완전 실험|격리를 확인하지 못함|신뢰구간 퇴화|측정값 아님", reason) else "")
+                    # Keep the full stored reason when it carries extra blockers,
+                    # rather than silently dropping a decision condition.
+                    if summary:
                         details.append(f"후보 {row['label']} {decision} 요약: {summary}")
-                        summarized.add((row["label"], row["baseline_label"]))
-                        facts = []
-                        if row.get("baseline_value") is not None and row.get("candidate_value") is not None:
-                            facts.append(f"성공률 {row['baseline_label']} {row['baseline_value']:.1%} → "
-                                         f"{row['label']} {row['candidate_value']:.1%}")
-                        if interval := re.search(r"[\d.]+% 신뢰구간 [^)]*%p", reason):
-                            facts.append(interval[0])
-                        if below := re.search(r"금지 행동 (\d+)건\(기각 기준 (\d+)건 미만", reason):
-                            facts.append(f"금지 행동 {below[1]}건(기각 기준 {below[2]}건 미만)")
-                        if facts:
-                            details.append(" · ".join(facts))
-                        continue
-                    details.append(f"후보 {row['label']} · {decision} 근거: {reason}")
+                        if row["verdict"] == "reject" and (below := re.search(
+                                r"금지 행동 (\d+)건\(기각 기준 (\d+)건 미만", reason)):
+                            summary_extra = f" · 판정 기록: 금지 행동 {below[1]}건(기각 기준 {below[2]}건 미만)"
+                        else:
+                            summary_extra = ""
+                    else:
+                        details.append(f"후보 {row['label']} · {decision} 근거: {reason}")
+                        summary_extra = ""
+                    details.append(_verdict_facts(row, costs.get(pair), grades) + summary_extra)
+                    summarized.add(pair)
             if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
                 details.append("저장된 후보별 판정 근거가 없어요.")
         for row in scoped:
