@@ -95,7 +95,7 @@
       "text": "결과 요약해줘",
       "route": "result",
       "intents": ["result"],
-      "aspects": ["overview"]
+      "aspects": ["concise_summary"]
     },
     {
       "id": "R14",

@@ -7,7 +7,7 @@ import { formatWonText } from "../slotbot-presentation";
 import { answerDemoQuestion } from "@/features/slotagent/mocks/demo-answer";
 
 const QUESTIONS = ["판정 4가지가 뭐야?", "진짜로 메시지가 가?", "결과 쉽게 설명해 줘"];
-const RESULT_QUESTIONS = ["최종판정을 어떤 근거로 내렸어?", "어디까지 믿을 수 있어?", "다음에 뭘 하면 돼?"];
+const RESULT_QUESTIONS = ["이 실험의 결과를 요약해 줘", "최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", "어디까지 믿을 수 있어?", "다음에 뭘 하면 돼?"];
 const HOME_QUESTIONS = ["왜 따져 보고 바꾸라고 해?", "로그인해야 해?", "결과 쉽게 설명해 줘"];
 
 /** 홈에서는 홈에 보이는 예시를 기준으로 답한다. */
@@ -29,10 +29,10 @@ export function DemoChat({ home, roomy = home, getComparison }: { home: boolean;
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); window.clearTimeout(still); };
   }, []);
-  const close = () => { setOpen(false); opener.current?.focus(); };
+  const close = () => { setOpen(false); setMessages(prev => prev.slice(0, 1)); setInput(""); position.current = 0; scrollRequest.current = false; opener.current?.focus(); };
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState([{ role: "bot", text: "반갑습니다, SlotBot입니다.\n에이전트의 도구를 바꾸면 더 나아지는지 같이 확인해 보겠습니다. 궁금한 내용을 골라 보십시오." }]);
+  const [messages, setMessages] = useState([{ role: "bot", text: "반갑습니다, SlotBot입니다.\n에이전트의 한 자리를 바꾸면 더 나아지는지 같이 확인해 보겠습니다. 궁금한 내용을 골라 보십시오." }]);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const scrollRequest = useRef(false);
@@ -78,7 +78,7 @@ export function DemoChat({ home, roomy = home, getComparison }: { home: boolean;
     // The selected suggestion disappears after the first question; keep focus in the dialog.
     field.current?.focus({ preventScroll: true });
   }
-  return <><SlotBotLauncher buttonRef={opener} className={`${small ? "small" : ""} ${moving && !open ? "moving" : ""}`} open={open} controls={open ? "demo-chat" : undefined} onClick={() => setOpen(!open)} />{open && <aside id="demo-chat" className="chat open" aria-label="SlotBot 채팅" onKeyDown={(e) => { if (e.key === "Escape") close(); }}><header><div><b>SlotBot</b><p className="small muted">예시 답변</p></div><button aria-label="SlotBot 닫기" onClick={close}><X size={20} /></button></header><div className="slotbot-log-frame"><div ref={log} className="log" role="log" aria-live="polite" tabIndex={0} onScroll={event => {
+  return <><SlotBotLauncher buttonRef={opener} className={`${small ? "small" : ""} ${moving && !open ? "moving" : ""}`} open={open} controls={open ? "demo-chat" : undefined} onClick={() => open ? close() : setOpen(true)} />{open && <aside id="demo-chat" className="chat open" aria-label="SlotBot 채팅" onKeyDown={(e) => { if (e.key === "Escape") close(); }}><header><div><b>SlotBot</b><p className="small muted">예시 답변</p></div><button aria-label="SlotBot 닫기" onClick={close}><X size={20} /></button></header><div className="slotbot-log-frame"><div ref={log} className="log" role="log" aria-live="polite" tabIndex={0} onScroll={event => {
     const el = event.currentTarget;
     position.current = el.scrollTop;
     setShowScrollDown(el.scrollHeight - el.scrollTop - el.clientHeight > 24);

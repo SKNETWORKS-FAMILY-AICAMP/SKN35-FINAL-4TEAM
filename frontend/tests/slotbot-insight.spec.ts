@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-test("automatic summary, practice analysis and two separate improvement approvals", async ({ page }) => {
+test("no automatic summary, practice analysis and two separate improvement approvals", async ({ page }) => {
   const { kind: _kind, ...report } = example.report_content[0];
   const thread = "0123456789abcdef0123456789abcdef";
   const questions: { text: string; thread_id: string | null; experiment_id: number }[] = [];
@@ -40,7 +40,8 @@ test("automatic summary, practice analysis and two separate improvement approval
   await page.goto("/?experiment=7");
   await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const chat = page.getByRole("region", { name: "SlotBot" });
-  await expect(chat.getByRole("article", { name: "실험 결과 자동 요약" })).toContainText("판단 보류");
+  await expect(chat.getByLabel("추천 질문")).toBeVisible();
+  await expect(chat.getByRole("article", { name: "실험 결과 자동 요약" })).toHaveCount(0);
   expect(questions).toHaveLength(0);
   const input = chat.getByRole("textbox");
   const send = chat.getByRole("button", { name: "질문 보내기" });
