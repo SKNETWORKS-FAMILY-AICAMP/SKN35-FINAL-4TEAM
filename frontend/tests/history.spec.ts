@@ -52,9 +52,12 @@ test("shows server comparisons with the example, counts only real ones, and page
   await expect(kpis).toContainText("바꾸기를 권한 비교2번 이상"); // adopt 1 + conditional 1. 다른 요약도 불러온 것만 센 값이라 "이상"
   await expect(kpis).toContainText("진행 중1건 이상");
   await expect(page.getByRole("heading", { name: "최근 비교 21건 이상" })).toBeVisible();
-  await expect(page.getByText("예시 데이터", { exact: true })).toHaveCount(1); // 예시 줄에만 붙는다
-  await expect(page.getByRole("button", { name: /비교 기록 삭제$/ })).toHaveCount(1); // 실제 비교 줄에는 삭제가 없다
-  const table = page.getByRole("table");
+  // 표는 5건씩 끊어 보여 주고, 쪽 표시로 넘긴다. 최신순이라 첫 쪽은 #80~#76
+  const table = page.getByRole("table"), pager = page.getByRole("navigation", { name: "비교 기록 쪽 넘기기" });
+  const next = pager.getByRole("button", { name: "다음 5건" }), prev = pager.getByRole("button", { name: "이전 5건" });
+  await expect(table.getByRole("row")).toHaveCount(6); // 머리글 + 5
+  await expect(pager).toContainText("1 / 5쪽 · 1–5 / 21건");
+  await expect(prev).toBeDisabled();
   await expect(table.locator(".verdict-tag", { hasText: "진행 중" })).toBeVisible();
   await expect(table.locator(".verdict-tag", { hasText: "중단" })).toBeVisible();
   await expect(table.locator(".verdict-tag", { hasText: "실패" })).toBeVisible();
@@ -63,10 +66,23 @@ test("shows server comparisons with the example, counts only real ones, and page
   await expect(table.getByText("B 필요한 도구만 5개 · C 직접 만든 도구")).toBeVisible();
   await expect(page.getByRole("link", { name: "진행 화면 보기" }).first()).toHaveAttribute("href", "/?experiment=80");
   await expect(page.getByRole("link", { name: "결과 다시 보기" }).first()).toHaveAttribute("href", "/?experiment=79&step=5");
-  // 판정 필터는 그 판정을 받은 후보가 하나라도 있는 비교를 남긴다
+  await expect(page.getByText("예시 데이터", { exact: true })).toHaveCount(0); // 예시는 가장 오래돼 마지막 쪽에 있다
+  // 둘째 쪽: 기한 지남은 결과 대신 구독 안내
+  await next.click();
+  await expect(pager).toContainText("2 / 5쪽 · 6–10 / 21건");
+  await expect(table.getByText("운영 도우미 80")).toHaveCount(0);
+  const expiredRow = table.getByRole("row").filter({ hasText: "운영 도우미 70" });
+  await expect(expiredRow).toContainText("기한 지남");
+  await expiredRow.getByRole("button", { name: "결과 다시 보기" }).click();
+  const dialog = page.getByRole("dialog", { name: "조회 기한이 지난 비교입니다" });
+  await expect(dialog.getByRole("link", { name: "Plus 구독 안내" })).toHaveAttribute("href", "/pricing");
+  await dialog.getByRole("button", { name: "닫기" }).click();
+  // 판정 필터는 그 판정을 받은 후보가 하나라도 있는 비교를 남기고, 첫 쪽으로 돌아간다. 5건 이하면 쪽 표시가 없다
   await page.getByRole("button", { name: "채택", exact: true }).click();
   await expect(table.getByRole("row")).toHaveCount(2); // 머리글 + #79
+  await expect(pager).toHaveCount(0);
   await page.getByRole("button", { name: "전체" }).click();
+  await expect(pager).toContainText("1 / 5쪽");
   // 다음 쪽이 실패하면 불러온 비교는 그대로 두고, 다시 불러오기는 그 쪽부터 이어 받는다
   await page.getByRole("button", { name: "이전 비교 더 보기" }).click();
   const moreAlert = page.locator(".history-alert");
@@ -81,14 +97,16 @@ test("shows server comparisons with the example, counts only real ones, and page
   await expect(kpis).toContainText("진행 중1건");
   await expect(kpis).not.toContainText("이상");
   await expect(page.getByRole("button", { name: "이전 비교 더 보기" })).toHaveCount(0);
+  await expect(pager).toContainText("1 / 5쪽 · 1–5 / 22건");
+  // 마지막 쪽: 가장 오래된 서버 비교와 예시 줄. 삭제는 예시 줄에만 있다
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(pager).toContainText("5 / 5쪽 · 21–22 / 22건");
+  await expect(next).toBeDisabled();
   await expect(page.getByText("운영 도우미 55")).toBeVisible();
-  // 기한 지남: 결과 대신 구독 안내
-  const expiredRow = table.getByRole("row").filter({ hasText: "운영 도우미 70" });
-  await expect(expiredRow).toContainText("기한 지남");
-  await expiredRow.getByRole("button", { name: "결과 다시 보기" }).click();
-  const dialog = page.getByRole("dialog", { name: "조회 기한이 지난 비교입니다" });
-  await expect(dialog.getByRole("link", { name: "Plus 구독 안내" })).toHaveAttribute("href", "/pricing");
-  await dialog.getByRole("button", { name: "닫기" }).click();
+  await expect(page.getByText("예시 데이터", { exact: true })).toHaveCount(1); // 예시 줄에만 붙는다
+  await expect(page.getByRole("button", { name: /비교 기록 삭제$/ })).toHaveCount(1); // 실제 비교 줄에는 삭제가 없다
+  for (let i = 0; i < 4; i++) await prev.click();
+  await expect(pager).toContainText("1 / 5쪽");
   // 완료는 앱 안에서 결과 화면으로 간다
   await page.getByRole("link", { name: "결과 다시 보기" }).first().click();
   await expect(page).toHaveURL(/\?experiment=79&step=5$/);

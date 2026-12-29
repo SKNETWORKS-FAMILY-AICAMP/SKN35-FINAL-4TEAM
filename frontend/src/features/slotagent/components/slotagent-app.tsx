@@ -2,7 +2,7 @@
 
 import { usePageFade } from "@/features/slotagent/page-fade";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, Bot, Laptop, Link2, Lock, Sparkles, Check, ChevronDown, ChevronRight, Wrench, CircleCheck, CirclePause, ClipboardList, FileText, GitCompareArrows, History, Home, Moon, PanelLeft, Plus, Search, Settings, ShieldCheck, Sun } from "lucide-react";
+import { ArrowRight, Bot, Laptop, Link2, Lock, Sparkles, Check, ChevronDown, ChevronLeft, ChevronRight, Wrench, CircleCheck, CirclePause, ClipboardList, FileText, GitCompareArrows, History, Home, Moon, PanelLeft, Plus, Search, Settings, ShieldCheck, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger } from "@/components/ui/stepper";
 import { Registration, type RegistrationMethod } from "@/features/slotagent/components/registration";
@@ -151,6 +151,7 @@ function ToolTags({ tools }: { tools: string[] }) {
 }
 
 /** 비교 결과 조회 기한: Free 는 완료일부터 7일, Plus 는 구독 중이면 기한 없음 (pricing-page·faq-page 와 같게). 예전 기록은 "12월 24일 14:30" 글자에서 날짜를 읽는다(연도가 없어 올해로, 미래면 작년으로). */
+const HISTORY_PAGE = 5; // 비교 기록 표 한 쪽에 보여 주는 줄 수
 const FREE_KEEP_DAYS = 7;
 function keepUntil(h: DemoComparison): Date | null {
   let done = h.doneAt ? new Date(h.doneAt) : null;
@@ -243,6 +244,13 @@ function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove 
     }).catch(() => { if (alive.current) setFailed(true); }).finally(() => { if (alive.current) setLoading(false); });
   }, []);
   useEffect(() => { if (signedIn) load(null); }, [signedIn, round, load]);
+  const [page, setPage] = useState(0); // 표는 5건씩 끊어 보여 준다. 찾기·거르기·정렬이 바뀌면 첫 쪽으로
+  useEffect(() => { setPage(0); }, [query, filter, sort]);
+  const goPage = (n: number) => { // 쪽을 넘기면 표 머리가 화면 밖에 있을 때만 표 머리로 올린다 (휴대폰은 쪽 표시가 표 아래에 있다)
+    setPage(n);
+    const wrap = document.getElementById("history-table-wrap");
+    if (wrap && wrap.getBoundingClientRect().top < 0) wrap.scrollIntoView({ block: "start" });
+  };
   const base = candidates.B;
   const exampleRows: HistoryRow[] = history.map((h) => {
     const end = plus ? null : keepUntil(h);
@@ -269,6 +277,8 @@ function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove 
   const verdicts = [...new Set(rows.flatMap((r) => r.verdicts))];
   let shown = rows.filter((r) => (filter === "all" || r.verdicts.includes(filter)) && r.agent.toLowerCase().includes(query.trim().toLowerCase()));
   if (sort === "keep") shown = [...shown].sort((x, y) => (x.left ?? Infinity) - (y.left ?? Infinity));
+  const pages = Math.max(1, Math.ceil(shown.length / HISTORY_PAGE)), current = Math.min(page, pages - 1);
+  const pageRows = shown.slice(current * HISTORY_PAGE, (current + 1) * HISTORY_PAGE);
   const plain = (e: React.MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   return <>
     {real.length > 0 && <div className="history-kpis" aria-label="비교 기록 요약 (실제 비교만)">
@@ -289,12 +299,12 @@ function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove 
         <label className="sr-only" htmlFor="history-sort">정렬</label>
         <select id="history-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="new">최신순</option><option value="keep">기한 임박순</option></select>
       </div>
-      {!shown.length ? <p className="history-none">조건에 맞는 기록이 없습니다.</p> : <div className="tw"><table className="history-table" role="table">{/* 휴대폰에서는 CSS 로 줄마다 카드처럼 보인다. 표의 뜻은 role 로 지킨다 */}<thead role="rowgroup"><tr role="row"><th role="columnheader">에이전트</th><th role="columnheader">바꿔 본 것</th><th role="columnheader">판정</th><th role="columnheader">완료일 · 조회 기한</th><th role="columnheader"><span className="sr-only">결과</span></th></tr></thead><tbody role="rowgroup">{shown.map((r) => {
+      {!shown.length ? <p className="history-none">조건에 맞는 기록이 없습니다.</p> : <div className="tw" id="history-table-wrap"><table className="history-table" role="table">{/* 휴대폰에서는 CSS 로 줄마다 카드처럼 보인다. 표의 뜻은 role 로 지킨다 */}<thead role="rowgroup"><tr role="row"><th role="columnheader">에이전트</th><th role="columnheader">바꿔 본 것</th><th role="columnheader">판정</th><th role="columnheader">완료일 · 조회 기한</th><th role="columnheader"><span className="sr-only">결과</span></th></tr></thead><tbody role="rowgroup">{pageRows.map((r) => {
         if (r.example) {
           const h = r.example, pick = candidates[bestCandidate(h.candidates)];
           const before = base.correct / base.total * 100, after = pick.correct / pick.total * 100;
           return <tr role="row" key={r.key}>
-            <td role="cell" className="h-agent"><span className="h-agent-name">{h.agent.name}</span><span className="pill a">예시 데이터</span></td>
+            <td role="cell" className="h-agent-cell"><div className="h-agent"><span className="h-agent-name">{h.agent.name}</span><span className="pill a">예시 데이터</span></div></td>
             <td role="cell" data-label="바꿔 본 것"><span className="h-change"><span>GitHub {base.size} → {pick.size}개</span><small>정답률 {before.toFixed(1)}% → {after.toFixed(1)}% · 한 번 {pick.perRun.toFixed(2)}원</small></span></td>
             <td role="cell" data-label="판정"><span className={`verdict-tag ${verdictTone(r.verdicts[0])}`}>{r.verdicts[0]}</span></td>
             <td role="cell" data-label="완료일 · 조회 기한"><span className="h-date"><span className="h-date-done"><i className="h-date-label" aria-hidden="true">완료</i><span>{h.date}</span></span><KeepCell end={plus ? null : keepUntil(h)} state={plus || keepUntil(h) ? undefined : "unknown"} /></span></td>
@@ -308,7 +318,7 @@ function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove 
         const done = x.status === "done";
         const search = `?experiment=${x.experiment_id}${done ? "&step=5" : ""}`; // 완료는 결과(5단계), 진행 중·중단·실패는 진행 화면
         return <tr role="row" key={r.key}>
-          <td role="cell" className="h-agent"><span className="h-agent-name">{x.agent_name}</span><small className="muted">비교 #{x.experiment_id}{x.agent_version > 1 && ` · v${x.agent_version}`}</small></td>
+          <td role="cell" className="h-agent-cell"><div className="h-agent"><span className="h-agent-name">{x.agent_name}</span><small className="muted">비교 #{x.experiment_id}{x.agent_version > 1 && ` · v${x.agent_version}`}</small></div></td>
           <td role="cell" data-label="바꿔 본 것"><span className="h-change"><span>{x.slot_name}</span><small>{picks.length ? picks.map((c) => multi ? `${c.label} ${c.name}` : c.name).join(" · ") : "후보 없음"}</small></span></td>
           <td role="cell" data-label="판정"><span className="h-verdicts">{multi
             ? picks.filter((c) => c.verdict).map((c) => <span key={c.label} className={`verdict-tag ${verdictTone(VERDICT_NAME[c.verdict!])}`}>{c.label} {VERDICT_NAME[c.verdict!]}</span>)
@@ -320,7 +330,15 @@ function HistoryView({ history, plus, signedIn, onNew, onShow, onOpen, onRemove 
         </tr>;
       })}</tbody></table></div>}
       {loading && <p role="status" className="muted history-loading">비교 기록을 불러오고 있습니다.</p>}
-      {more && !loading && <div className="history-more"><Button variant="outline" onClick={() => load(nextBefore)}>이전 비교 더 보기</Button></div>}
+      {(pages > 1 || (more && !loading)) && <div className="history-foot">
+        {pages > 1 && <nav className="review-tools-pager history-pager" aria-label="비교 기록 쪽 넘기기">
+          <button type="button" aria-label="이전 5건" disabled={current === 0} onClick={() => goPage(current - 1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+          {pages <= 8 && <span className="review-tools-dots" aria-hidden="true">{Array.from({ length: pages }, (_, i) => <i key={i} className={i === current ? "on" : ""} />)}</span>}
+          <span className="tool-quiet-page" aria-live="polite">{current + 1} / {pages}쪽 <span className="muted">· {current * HISTORY_PAGE + 1}–{current * HISTORY_PAGE + pageRows.length} / {shown.length}건</span></span>
+          <button type="button" aria-label="다음 5건" disabled={current === pages - 1} onClick={() => goPage(current + 1)}><ChevronRight size={16} aria-hidden="true" /></button>
+        </nav>}
+        {more && !loading && <Button variant="outline" size="sm" onClick={() => load(nextBefore)}>이전 비교 더 보기</Button>}
+      </div>}
     </section>
     <ExpiredDialog item={expired} onClose={() => setExpired(null)} />
   </>;
