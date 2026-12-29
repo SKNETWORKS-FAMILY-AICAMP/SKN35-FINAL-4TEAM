@@ -5,7 +5,7 @@
 | 번호 | 단계 | 시기 | 산출물 | 원본 | 저장소 |
 |---|---|---|---|---|---|
 | 1 | 기획 | 2주 | WBS | [원본](https://docs.google.com/spreadsheets/d/1T3KgAi0324EIfP72GPkiZyH1G2Yu73eu/edit) | [WBS](SlotAgent_WBS.md) |
-| 2 | 기획 | 2주 | 프로젝트 기획서 | [원본](https://docs.google.com/document/d/1j3jNlTHOKCagOFuf__D26GGX-nh5CRex/edit) | [기획서](SlotAgent_프로젝트_기획서.md) |
+| 2 | 기획 | 2주 | 프로젝트 기획서 | [원본](https://docs.google.com/document/d/1j3jNlTHOKCagOFuf__D26GGX-nh5CRex/edit) · [최신본](https://docs.google.com/document/d/1NxYbYJlucGFzSc02ndIz3QZ_rXUDc3rjD433ucStvgM/edit) | [기획서](SlotAgent_프로젝트_기획서.md) · [기획서 업데이트](SlotAgent_프로젝트_기획서_업데이트.md) |
 | 3 | 기획 | 2주 | 요구사항 정의서 | [원본](https://docs.google.com/spreadsheets/d/1vvLr7mRdKJ6ji-Skb0Y-x-OpnQSy8Afa/edit) | [요구사항 정의서](SlotAgent_요구사항_정의서.md) |
 | 4 | 데이터 수집 및 저장 | 2주 | 수집 데이터 보고서 | [원본](https://docs.google.com/document/d/1R9pD4gvrPPS3OJ71ctD8EoMDCIE3r3lk/edit) | [보고서](SlotAgent_수집_데이터_보고서.md) |
 | 5 | 데이터 수집 및 저장 | 2주 | 데이터베이스/저장소 설계 문서 | [원본](https://docs.google.com/document/d/1QLpOhG4DKdZoUeh2Ly2JR44K4HmjvqXq/edit) | [설계 문서](SlotAgent_데이터베이스_저장소_설계_문서.md) · [ERD](../architecture/eng_erd.md) · [DB 이름 규칙](../../backend/db/README.md) |
@@ -22,9 +22,9 @@
 | 16 | 모델 배포 | 7주 | 시스템 구성도 | [원본](https://docs.google.com/document/d/1nu8myPqKVv5dNCODEQ5Wwdh8dQhP_XIk/edit) | [시스템 구성도](SlotAgent_시스템_구성도.md) · [시스템 구조](../architecture/eng_architecture.md) · [기술 스택](../architecture/SlotAgent_기술스택_1123.md) |
 | 17 | 모델 배포 | 7주 | 서비스 테스트 계획 및 결과 보고서 | [원본](https://docs.google.com/document/d/1FM7mstEc59HyCtboEKzU8xuvpDvAqSzT/edit) | [보고서](SlotAgent_서비스_테스트_계획_및_결과_보고서.md) |
 | 18 | 발표 및 시연 | 3주 | 중간 발표 PT 자료 | [원본](https://docs.google.com/presentation/d/1FJ-9IiOr9UoZIQ69x27dBENj53B-ZrTB/edit) | [중간 발표](SlotAgent_중간_발표.md) |
-| 19 | 발표 및 시연 | 8주 | 최종 발표 PT 자료 | - | [발표 데모 시나리오](SlotAgent_발표_데모_시나리오_1227.md) · [발표용 실험 정리](demo_1227/README.md) |
+| 19 | 발표 및 시연 | 8주 | 최종 발표 PT 자료 | [원본](https://drive.google.com/drive/folders/1B8de04pz6aZnemeRQspga0GynOk87LYh) | [발표 데모 시나리오](SlotAgent_발표_데모_시나리오_1227.md) · [발표용 실험 정리](demo_1227/README.md) |
 | 20 | 발표 및 시연 | 8주 | 프로젝트 개발 소스코드 | - | [저장소 README](../../README.md) |
-| 21 | 발표 및 시연 | 8주 | 시연영상 | - | - |
+| 21 | 발표 및 시연 | 8주 | 시연영상 | [원본](https://drive.google.com/drive/folders/1B8de04pz6aZnemeRQspga0GynOk87LYh) | - |
 
 목록 밖의 참고 자료: [프로젝트 개요](../overview/eng_overview.md), [본실험 결과](../experiments/main_results_20261223.md), [통계 판정과 리포트](../statistics/eng_statistics.md), [평가 안내](../evaluation/README.md)
 

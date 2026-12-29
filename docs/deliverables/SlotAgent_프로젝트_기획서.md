@@ -1,6 +1,6 @@
 # SlotAgent 프로젝트 기획서
 
-11월 19일 제출본을 옮긴 것이다. [구글 드라이브 원본](https://docs.google.com/document/d/1j3jNlTHOKCagOFuf__D26GGX-nh5CRex/edit)
+11월 19일 제출본을 옮긴 것이다. 최신 내용은 [기획서 업데이트](SlotAgent_프로젝트_기획서_업데이트.md)에 있다. [구글 드라이브 원본](https://docs.google.com/document/d/1j3jNlTHOKCagOFuf__D26GGX-nh5CRex/edit)
 
 SK 네트웍스 Family AI (기수 확인 필요) · 4팀 프로젝트 기획서
 
