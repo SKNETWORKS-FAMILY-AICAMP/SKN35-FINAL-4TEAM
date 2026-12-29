@@ -224,7 +224,7 @@ test("API registration explains diagnosis and never enables replacement verdicts
   await openRegistration(page);
   await expect(page.getByRole("heading", { name: "API 주소만 있습니다" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "준비 중인 방식" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics");
+  await expect(page.getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await page.getByRole("button", { name: /API 주소 적어 두기/ }).click();
   await expect(page.getByRole("link", { name: "서버 지정 API A/B 비교 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
@@ -237,8 +237,8 @@ test("API registration explains diagnosis and never enables replacement verdicts
   await page.screenshot({ path: `test-results/registration-${test.info().project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "이 브라우저에 저장", exact: true }).click();
   await page.getByRole("button", { name: /비교 만들기로/ }).click(); // 브라우저에 둔 에이전트는 카드를 누르면 바로 다음 단계로 간다
-  await expect(page.getByText("서버 지정 API의 실제 응답 진단과 A/B 참고 비교는 가능하지만", { exact: false })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics");
+  await expect(page.getByText("서버 지정 API의 A/B 참고 비교는 가능하지만", { exact: false })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await expect(page.getByRole("button", { name: "저장하고 실행 화면으로" })).toHaveCount(0); // 교체 비교는 만들 수 없다
 });
 

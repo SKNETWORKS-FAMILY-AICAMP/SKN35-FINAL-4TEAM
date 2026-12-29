@@ -116,7 +116,7 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
         <p className="small muted mt-4">나중에 이어서 해도 돼요. 내 에이전트 목록에 남아 있어요. <button type="button" className="underline" onClick={onList}>내 에이전트 보기</button></p>
       </>}
       {step === 2 && state?.version && <>
-        {title("내 PC와 연결됐어요", "이제 연습 문항을 풀 수 있어요. 푸는 동안 터미널을 닫지 마세요.")}
+        {title("내 PC와 연결됐습니다", "이제 연습 문항을 풀 수 있어요. 푸는 동안 터미널을 닫지 마세요.")}
         <section className="card"><h2>내 PC에서 알려 준 정보</h2>
           <dl className="friendly-facts"><dt>에이전트</dt><dd>{state.version.agent.name}</dd><dt>버전</dt><dd>{state.version.agent.version}</dd><dt>모델</dt><dd>{state.version.models.join(", ") || "알려 주지 않았어요"}</dd><dt>등록 버전</dt><dd>{state.version.version_no}번째</dd></dl>
           <p className="small muted mt-3">실행 명령이나 명령에 적은 파일이 바뀌면 새 버전으로 등록돼요.</p>

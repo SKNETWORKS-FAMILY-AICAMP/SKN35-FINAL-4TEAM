@@ -1,4 +1,4 @@
-"""Opt-in basic diagnostic report for an operator-configured API agent."""
+"""Reference-only A/B comparison of operator-configured API agents."""
 
 import os
 from collections import deque
@@ -19,14 +19,12 @@ router = APIRouter(prefix="/api/diagnostics")
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
-class BasicDiagnosticRequest(BaseModel):
+class CompareDiagnosticRequest(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
     questions: Annotated[list[Question], Field(min_length=1, max_length=5)]
     timeout_sec: Annotated[float, Field(ge=0.1, le=5, allow_inf_nan=False)] = 5
 
-
-class CompareDiagnosticRequest(BasicDiagnosticRequest):
     read_only_confirmed: Literal[True]
 
 
@@ -37,7 +35,7 @@ def configured_target(candidate: Literal["A", "B"] = "A") -> tuple[str, str, str
     key = os.environ.get(f"{prefix}_KEY", "")
     mode = os.environ.get(f"{prefix}_MODE", "local_demo")
     if not endpoint or not key:
-        raise HTTPException(503, "Local basic diagnostics are not configured")
+        raise HTTPException(503, "Comparison targets are not configured")
     if mode == "external_https":
         try:
             validate_https_endpoint(endpoint)
@@ -83,16 +81,6 @@ def external_batch(request_count: int):
         _external_lock.release()
 
 
-@router.post("/external/basic")
-def basic_diagnostic(req: BasicDiagnosticRequest) -> dict:
-    """Generate a separate report, without invoking experiment, grading or statistics workers."""
-    endpoint, key, mode = configured_target()
-    if mode == "local_demo":
-        return make_report(req, endpoint, key, mode)
-    with external_batch(len(req.questions)):
-        return make_report(req, endpoint, key, mode)
-
-
 @router.post("/external/compare")
 def compare_diagnostic(req: CompareDiagnosticRequest) -> dict:
     """Reference-only A/B comparison of user questions, not an experiment or grade."""
@@ -105,7 +93,7 @@ def compare_diagnostic(req: CompareDiagnosticRequest) -> dict:
         raise HTTPException(422, "Do not include credentials in questions")
 
     def compare() -> dict:
-        reports = {"A": make_report(req, *a), "B": make_report(req, *b)}
+        reports = {"A": run_candidate(req, *a), "B": run_candidate(req, *b)}
         by_trial = {label: {row["trial_id"]: row for row in report["results"]}
                     for label, report in reports.items()}
         pairs = []
@@ -113,7 +101,7 @@ def compare_diagnostic(req: CompareDiagnosticRequest) -> dict:
             pair = {"trial_id": index, "input": question}
             for label, report in reports.items():
                 row = by_trial[label].get(index)
-                pair[label] = ({"status": "not_run", "error_code": report["summary"]["stopped_reason"],
+                pair[label] = ({"status": "not_run", "error_code": report["stopped_reason"],
                                 "elapsed_ms": None, "http_status": None, "output": None}
                                if row is None else {k: row[k] for k in (
                                    "status", "error_code", "elapsed_ms", "http_status", "output")})
@@ -136,7 +124,7 @@ def compare_diagnostic(req: CompareDiagnosticRequest) -> dict:
     return compare()
 
 
-def make_report(req: BasicDiagnosticRequest, endpoint: str, key: str, mode: str) -> dict:
+def run_candidate(req: CompareDiagnosticRequest, endpoint: str, key: str, mode: str) -> dict:
     rows = []
     stopped_reason = None
     for index, question in enumerate(req.questions, start=1):
@@ -149,42 +137,4 @@ def make_report(req: BasicDiagnosticRequest, endpoint: str, key: str, mode: str)
             stopped_reason = result["error_code"]
             break
 
-    successes = [row for row in rows if row["status"] == "ok"]
-    auth_failures = sum(row["error_code"] == "authentication_failed" for row in rows)
-    eligible = len(rows) - auth_failures
-    diagnostic_errors = eligible - len(successes)
-    versions = sorted({row["agent_version"] for row in successes})
-    if len(versions) > 1:
-        consistency = "changed"
-    elif len(successes) >= 2 and len(successes) == len(req.questions):
-        consistency = "consistent"
-    else:
-        consistency = "insufficient"
-
-    return {
-        "schema_version": 1,
-        "kind": "external_api_basic_diagnostic",
-        "generated_at": datetime.now(UTC).isoformat(),
-        "scope": mode,
-        "control_level": "C1" if consistency == "consistent" else "C0",
-        "version_source": "agent_reported_unverified",
-        "version_consistency": consistency,
-        "agent_versions": versions,
-        "notice": "Response-only diagnosis; answer correctness and failure causes are not assessed.",
-        "unavailable_metrics": ["token_cost", "tool_diagnostics", "task_success_rate", "slot_replacement_verdict"],
-        "summary": {
-            "requested": len(req.questions),
-            "attempted": len(rows),
-            "succeeded": len(successes),
-            "failed": len(rows) - len(successes),
-            "authentication_failed": auth_failures,
-            "skipped": len(req.questions) - len(rows),
-            "stopped_reason": stopped_reason,
-            "diagnostic_error_rate": round(diagnostic_errors / eligible, 4) if eligible else None,
-            "diagnostic_error_rate_denominator": eligible,
-            "mean_success_elapsed_ms": (
-                round(sum(row["elapsed_ms"] for row in successes) / len(successes), 1) if successes else None
-            ),
-        },
-        "results": rows,
-    }
+    return {"scope": mode, "stopped_reason": stopped_reason, "results": rows}

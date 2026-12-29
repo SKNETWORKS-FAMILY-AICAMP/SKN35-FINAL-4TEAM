@@ -27,6 +27,7 @@ for (const mode of ["complete", "missing", "zero", "unavailable"] as const) test
   const row = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "예상 월 비용", exact: true }) });
   await expect(card).toContainText("월 호출 수 입력 필요");
   await input.fill("3000");
+  for (const link of await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).all()) await expect(link).toHaveAttribute("href", "/api/reports/86/pdf?monthly_calls=3000");
   if (mode === "unavailable") {
     await expect(page.getByText("평균 비용을 불러오지 못했습니다.", { exact: false })).toBeVisible();
     await expect(card).toContainText("산출 불가");
@@ -39,6 +40,7 @@ for (const mode of ["complete", "missing", "zero", "unavailable"] as const) test
     const delta = mode === "missing" ? "산출 불가" : mode === "zero" ? "-41,055원" : "-10,680원";
     await expect(row).toContainText(delta);
     await input.fill("10000");
+    for (const link of await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).all()) await expect(link).toHaveAttribute("href", "/api/reports/86/pdf?monthly_calls=10000");
     for (const section of [card, row]) await expect(section).toContainText("136,850원");
   }
   await input.fill("-1");

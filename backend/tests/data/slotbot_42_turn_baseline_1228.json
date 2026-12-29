@@ -311,7 +311,7 @@
       "scenario": 3,
       "turn": 5,
       "route": "guide",
-      "sha256": "9e9b186535d942b6e71cd0fc3d42c1135b70454e82083a48d5eb80b29393d65c",
+      "sha256": "3f760f57d427e1a25686d28342876b4164b1c9385303f670b6e5fa34d2f93743",
       "review": {
         "previous_sha256": "0764551075db12c71439d6f6aeaed327156b275b9fbebf670e9ec9d7e6f6ca02",
         "previous_route": "guide",
@@ -321,7 +321,7 @@
           "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
         ],
         "required_terms": [
-          "내 PC와 연결됐어요",
+          "내 PC와 연결됐습니다",
           "slotagent-runner agent",
           "doctor",
           "PASS",
@@ -356,7 +356,7 @@
       "scenario": 4,
       "turn": 1,
       "route": "guide",
-      "sha256": "00ea8ae3e8f49420d5a60998ceee66c75baf5c784c8ce2e197b4ecf83add755e",
+      "sha256": "17dd1ba3953115f98ef08330918f9a5e14d0ef4c4a4ade4746bb1bf9b358efe2",
       "review": {
         "previous_sha256": "4a556718bed6afc6f99349718a2e96433de7348c427c933fba6eba252be09d4c",
         "previous_route": "guide",
@@ -379,7 +379,7 @@
       "scenario": 4,
       "turn": 2,
       "route": "guide",
-      "sha256": "6cc329b1b62bb5da2f64429987d086eae910d9ad0f2a4383d3dc8e189c4601eb",
+      "sha256": "133033b86ca36c1f276458c4c5e034c8cabd0e6a1131ac0328e6c2df3193bf4a",
       "review": {
         "previous_sha256": "3e73932def5f5f0a4ed7e560fa13a5f6d01b7c851b1cf843d07f03e630dc727b",
         "previous_route": "guide",
@@ -428,7 +428,7 @@
       "scenario": 4,
       "turn": 4,
       "route": "guide",
-      "sha256": "5faa50beb3166c82bae8b9ed04b982f37009a45dcadc5be840693958b05e3cbe",
+      "sha256": "8946428ffea151e423b63328e7cda6bfce16fb4d9a20fbdafc1dbfff950ba8e9",
       "review": {
         "previous_sha256": "b27d8d9894a62c22a5c1b80c336901b57c23cc90e625222b8fe1fbd59df6c21d",
         "previous_route": "guide",

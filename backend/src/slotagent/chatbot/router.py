@@ -23,6 +23,7 @@ from langgraph.graph import END, START, StateGraph
 from slotagent.chatbot.guide import (
     CLI_RUNNER_TOPIC,
     cli_runner_heading,
+    no_install_connection_question,
     public_flow_topic,
     troubleshooting_heading,
     verdict_definition_question,
@@ -161,6 +162,10 @@ _PERFORMANCE_COMPARE = re.compile(r"성능\s*(?:을|를|의)?\s*(?:비교|분석
 _IMPROVE_CANDIDATE = re.compile(r"(?:개선|수정|고친)\s*(?:후보|초안).*(?:만들|생성|작성|보여|해\s*줘)|(?:개선|수정)\s*해\s*(?:줘|줄래)|고쳐\s*(?:줘|줄래|볼까)")
 _INSIGHT_FOLLOWUP = re.compile(r"(?:먼저\s*)?(?:뭘|무엇을|어떤\s*부분을|어디를)\s*(?:확인|고치|개선)|왜\s*(?:그런|그랬|이런)|(?:도구|검색).*어떻게\s*달라|어떻게\s*(?:개선|수정|고치)")
 _FORBIDDEN_ACTION = re.compile(r"금지\s*행동|금지된\s*(?:행동|호출|작업)|forbidden\s*action", re.I)
+_RECORDED_VERDICT_REASON = re.compile(
+    r"왜\s*(?:이\s*실험(?:은|이)?\s*)?(?:판단\s*)?(?:보류|기각|조건부\s*채택|채택)(?:야|예요|에요|인가요|됐|되었|된\s*거|인\s*거|인\s*이유|이유|\s*\?)"
+    r"|(?:판단\s*)?(?:보류|기각|조건부\s*채택|채택)(?:된|한|된\s*것의)?\s*(?:이유|근거|사유)(?:가|는|를|은|을)?\s*(?:뭐|무엇|알려|설명|보여)"
+)
 
 
 def latest_result_request(text: str) -> bool:
@@ -844,6 +849,10 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and not _DRAFT_FINAL.search(text) and not latest_result_request(text)
                 and not is_access_policy_question(text) and not plan_comparison_question(text)
                 and "out_of_scope" not in found["intents"]):
+            comparing_connections = previous_intent == "guide" and topic == _MULTIPLE_CONNECTIONS
+            if no_install_connection_question(text, contextual=comparing_connections):
+                subject = _MULTIPLE_CONNECTIONS if comparing_connections else "외부 API"
+                return selected("guide", query=f"{subject}: {text}")
             cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
             if cli:
                 return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
@@ -852,6 +861,15 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             return selected("result", ["hold_reason"])
         if verdict_definition_question(text):
             return selected("guide")
+        # A short question about why a verdict was assigned refers to the active
+        # experiment, even on the first turn. Keep public definitions and general
+        # policy/criteria questions separate; the reader verifies access.
+        active_experiment = mentioned_experiment(text) or experiment or (state.get("scope") or {}).get("experiment_id")
+        if (active_experiment is not None and _RECORDED_VERDICT_REASON.search(text)
+                and not _COMPOUND.search(text) and not is_access_policy_question(text)
+                and not re.search(r"일반적|보통|어떤\s*(?:경우|조건)|판정\s*기준(?:이|은|을)?\s*(?:뭐|무엇|알려)", text)):
+            aspects = [name for name, pattern in _ASPECTS.items() if pattern.search(text)]
+            return selected("result", _unique(["verdict", *aspects]))
         if (readers.guide is not None and troubleshooting_heading(text)
                 and not _has_result_target(text) and not _COMPOUND.search(text)
                 and "out_of_scope" not in found["intents"]):

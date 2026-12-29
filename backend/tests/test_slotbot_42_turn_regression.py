@@ -29,7 +29,7 @@ REVIEWED_CONTENT = {
     (3, 2): (("파일 명세:", "Runner:", "Plus 전용"), ("외부 API",)),
     (3, 3): (("Plus", "Python", "uv", "JSON/YAML"), ()),
     (3, 4): (("10분", "한 번", "연결 코드 받기"), ()),
-    (3, 5): (("내 PC와 연결됐어요", "slotagent-runner agent", "doctor", "PASS"), ()),
+    (3, 5): (("내 PC와 연결됐습니다", "slotagent-runner agent", "doctor", "PASS"), ()),
     (3, 6): (("CLI", "설정 파일형", "LINK_CODE_INVALID"), ()),
     (4, 1): (("API A/B 비교", "운영자"), ("Runner", "doctor")),
     (4, 2): (("운영자", "API A·B", "URL"), ("Runner", "doctor")),

@@ -95,7 +95,11 @@ _PUBLIC_FLOW_PATTERNS = {
         r"(?:어떤\s*(?:서비스|플랫폼|기능)(?:인가요|이야|이에요|이죠|이니)?|무슨\s*(?:서비스|플랫폼)(?:인가요|야|예요)?|"
         r"(?:뭐|뭘|무엇을)\s*하는\s*(?:서비스|곳)(?:인가요|야|예요)?|무엇(?:을\s*하는\s*(?:서비스|플랫폼))?(?:인가요|이야)?|뭐(?:야|예요|에요)?)", re.I),
     "connections": re.compile(
-        r"(?:(?:ai\s*)?에이전트(?:를|을|의|은|는)?\s*(?:연결|등록)(?:하려면|하려고\s*하면|하고\s*싶으면|하는\s*방법(?:에는|은|이)?|\s*(?:방법|방식|절차)(?:은|는|을|를|이)?|은|는)?\s*"
+        r"(?:(?:(?:이|해당)\s*(?:플랫폼|서비스)(?:에서|에선)|slot\s*agent(?:에서|에선))?\s*"
+        r"(?:ai\s*)?에이전트(?:를|을|끼리|간)?\s*(?:비교|평가)(?:하려면|하려고\s*하면|하고\s*싶으면|할\s*때)\s*"
+        r"(?:어떻게\s*(?:연결|등록)\s*(?:해야\s*(?:하나요|해(?:요)?|돼(?:요)?)|하나요|하면\s*돼(?:요)?|해(?:요)?)|"
+        r"(?:연결|등록)\s*(?:방법|방식)(?:은|는|이|가)?\s*(?:뭐(?:야|예요)|무엇인가요|어떻게\s*되나요))|"
+        r"(?:ai\s*)?에이전트(?:를|을|의|은|는)?\s*(?:연결|등록)(?:하려면|하려고\s*하면|하고\s*싶으면|하는\s*방법(?:에는|은|이)?|\s*(?:방법|방식|절차)(?:은|는|을|를|이)?|은|는)?\s*"
         r"(?:어떻게\s*(?:해야\s*(?:하나요|해(?:요)?|돼(?:요)?)|하나요|해(?:요)?|하면\s*(?:돼(?:요)?|되나요)|할\s*수\s*있나요)|"
         r"어떤\s*(?:것들이|방법이|방식이)\s*(?:있어(?:요)?|있나요)|뭐(?:야|예요|가\s*있어(?:요)?)|(?:알려|설명해)\s*(?:줘|주세요))|"
         r"(?:어떻게\s*)?(?:ai\s*)?에이전트(?:를|을|은|는)?\s*(?:어떻게\s*)?(?:연결|등록)\s*(?:하나요|해(?:요)?|하면\s*돼(?:요)?|하려면)|"
@@ -173,6 +177,11 @@ CLI_RUNNER_HEADINGS = frozenset((
 _CLI_EXPLICIT = re.compile(r"\bcli\b|slotagent-runner|실행\s*프로그램(?:\s*방식)?", re.I)
 _RUNNER_MENTION = re.compile(r"runner|러너", re.I)
 _CLI_INSTALL = re.compile(r"설치|저장소|다운\s*로드|설치\s*명령")
+_NO_LOCAL_INSTALL = re.compile(r"설치\s*(?:를\s*)?(?:없이|안\s*(?:하고|해도)|하지\s*(?:않고|않아도)|할\s*필요\s*없|가?\s*필요\s*없|하지\s*말고)")
+_NO_INSTALL_HEADINGS = (
+    "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?",
+    "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",
+)
 _CLI_PLAN = re.compile(r"무료|유료|free|plus|플러스|구독|요금제", re.I)
 _CLI_OWN = re.compile(r"실제\s*도구|own-tasks|로컬\s*결과|내\s*도구", re.I)
 _CLI_COMPARE = re.compile(r"버전|도구\s*구성|비교")
@@ -189,8 +198,23 @@ def cli_config_command_question(question: str) -> bool:
                 and _COMMAND_APPLICABILITY.search(question) and not _TROUBLESHOOTING_QUERY.search(question))
 
 
+def no_install_connection_question(question: str, *, contextual: bool = False) -> bool:
+    """Distinguish a request to avoid installation from a request to install Runner."""
+    if not _NO_LOCAL_INSTALL.search(question) or _TROUBLESHOOTING_QUERY.search(question):
+        return False
+    # An explicit single-method question remains about that method, not API.
+    methods = [name for name, pattern in _TROUBLESHOOTING_METHODS.items() if pattern.search(question)]
+    if methods in (["Runner"], ["파일 명세"]) and not re.search(r"가장|제일|다른\s*(?:방법|방식)|대신|중에서", question):
+        return False
+    if _CLI_EXPLICIT.search(question) and not methods and not contextual:
+        return False
+    return bool(contextual or re.search(r"연결|등록|방식|방법|에이전트|api", question, re.I))
+
+
 def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None:
     """Public CLI-specific workflow, never an arbitrary result or tool request."""
+    if no_install_connection_question(question):
+        return None
     if contextual and not _CLI_EXPLICIT.search(question) and any(
             pattern.search(question) for name, pattern in _TROUBLESHOOTING_METHODS.items() if name != "Runner"):
         return None
@@ -198,6 +222,12 @@ def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None
         return "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
     if re.search(r"slotagent-runner\s+(?:login|doctor|run)\b", question, re.I):
         return None
+    # A generic Runner conversation can ask whether a manifest is required without
+    # naming CLI. The shared preparation FAQ explains both supported methods.
+    if (_RUNNER_MENTION.search(question) and re.search(r"json|yaml", question, re.I)
+            and re.search(r"없이|필요|필수|있어야|없어도", question)
+            and not re.search(r"설정\s*파일형|MCP\s*설정|오류|실패", question, re.I)):
+        return "Runner를 사용하려면 무엇을 준비해야 하나요?"
     if not (_CLI_EXPLICIT.search(question) or contextual or (
             _RUNNER_MENTION.search(question) and (_CLI_INSTALL.search(question) or _CLI_PLAN.search(question)))):
         return None
@@ -268,6 +298,8 @@ def connection_workflow_headings(question: str) -> tuple[str, ...]:
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if no_install_connection_question(question):
+        return _NO_INSTALL_HEADINGS
     topic = public_flow_topic(question)
     if topic:
         return _PUBLIC_FLOW_HEADINGS[topic]
@@ -534,7 +566,7 @@ def search_public(question: str) -> tuple[GuideHit, ...]:
 
     index = get_guide_index()
     mode = guide_hybrid.mode()
-    if mode == "A":
+    if mode == "A" or no_install_connection_question(question):
         return index.search(question)
     if mode == "B":
         return guide_hybrid.normalized_hits(index, question)
@@ -561,6 +593,12 @@ def retrieve(query: dict) -> dict:
                       for hit in hits],
         "found": True,
     }
+    if no_install_connection_question(query.get("text", "")) and {hit.section.heading for hit in hits} == set(_NO_INSTALL_HEADINGS):
+        api_scope = next(hit.section.text for hit in hits if hit.section.heading == _NO_INSTALL_HEADINGS[0])
+        return {**data, "authoritative_guide": True, "answer": (
+            "이미 실행 가능한 외부 API 두 개가 준비되어 있다면 별도 Runner 설치 없이 웹에서 A/B 비교하는 방식이 간편합니다. "
+            + api_scope + "\n파일 명세 방식도 PC에 Runner를 설치할 필요는 없지만 SlotAgent JSON/YAML 명세를 등록해야 합니다. "
+            "Runner 방식은 내 PC에 Runner 설치가 필요합니다. 외부 API A/B 비교는 정식 평가·교체 판정과 구분됩니다.")}
     cli = cli_runner_heading(query.get("text", ""))
     if cli and len(hits) == 1 and hits[0].section.heading == cli:
         answer = hits[0].section.text
@@ -569,7 +607,7 @@ def retrieve(query: dict) -> dict:
         if cli == "Runner를 사용하려면 무엇을 준비해야 하나요?" and _CLI_PLAN.search(query.get("text", "")):
             answer = "무료 계정은 Runner 등록·연결 및 설치 명령 발급을 사용할 수 없습니다. " + answer
         if cli == "실행 프로그램을 CLI Runner에 어떻게 연결하나요?":
-            connection_check = " 연결 화면에 **내 PC와 연결됐어요**가 표시되면 연습 문항을 시작할 수 있습니다."
+            connection_check = " 연결 화면에 **내 PC와 연결됐습니다**가 표시되면 연습 문항을 시작할 수 있습니다."
             if cli_config_command_question(query.get("text", "")):
                 answer = ("실행 프로그램형은 login·doctor·run을 별도로 실행할 필요가 없습니다. "
                           "화면의 slotagent-runner agent 명령으로 연결하고 터미널을 유지하세요."
@@ -648,7 +686,7 @@ def retrieve(query: dict) -> dict:
                 "연결 확인에는 run을 실행할 필요가 없어요. 인증정보는 채팅에 입력하지 마세요."}
     if _runner_verification(text) and any(hit.section.heading == "doctor 는 무엇을 확인하나요?" for hit in hits):
         return {**data, "authoritative_guide": True, "answer":
-                "실행 프로그램형은 화면의 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 웹에 내 PC와 연결됐어요가 표시되면 연결 성공입니다. login·doctor는 필요하지 않습니다.\n설정 파일형은 Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
+                "실행 프로그램형은 화면의 slotagent-runner agent 명령을 실행하고 터미널을 유지하세요. 웹에 내 PC와 연결됐습니다가 표시되면 연결 성공입니다. login·doctor는 필요하지 않습니다.\n설정 파일형은 Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
                 "프로필·서명 키, 서버 주소·연결, Runner 토큰, 모델 API 키와 MCP 설정의 점검 항목이 모두 PASS이면 연결 검증을 통과한 것입니다. "
                 "doctor는 run 전에 실행하는 점검이므로 Runner가 작업을 실행 중일 필요는 없어요. "
                 "실패 코드가 있으면 해결 후 doctor를 다시 실행하고, 모두 통과한 뒤 run을 진행하세요."}
@@ -677,7 +715,7 @@ def retrieve(query: dict) -> dict:
             return {**data, "authoritative_guide": True, "answer":
                     "서버 지정 방식에서는 운영자가 API URL과 인증 정보를 준비하며, "
                     "A/B 비교에는 서로 다른 API A·B가 필요합니다.\n" + scope + "\n"
-                    "사용자는 로그인 후 API 진단 화면에서 읽기 전용 질문(최대 5개)을 입력하고 실행에 동의하세요. "
+                    "사용자는 로그인 후 API A/B 비교 화면에서 읽기 전용 질문(최대 5개)을 입력하고 실행에 동의하세요. "
                     "API 키나 비밀값은 챗봇에 입력하지 마세요. 참고용 진단은 정식 평가와 별개이며 "
                     "정식 외부 에이전트 평가는 Plus 전용입니다."}
         return {**data, "authoritative_guide": True, "answer": "\n\n".join(hit.section.text for hit in hits)}
