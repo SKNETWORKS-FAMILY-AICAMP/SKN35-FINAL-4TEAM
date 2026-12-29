@@ -45,7 +45,7 @@ def stored(monkeypatch):
 
 
 @pytest.mark.parametrize("premise", ["A · HTTP MCP 포함: 고정 자료 아님", "B · stdio MCP: 고객 실행 환경"])
-@pytest.mark.parametrize("aspects", [["concise_summary"], ["success_rate", "verdict", "overview"], ["detectable"],
+@pytest.mark.parametrize("aspects", [["concise_summary", "verdict"], ["concise_summary"], ["success_rate", "verdict", "overview"], ["detectable"],
                                     ["success_conclusion"], ["trial_records"], ["failed_trials", "paired_trials"]])
 def test_customer_display_policy_blocks_raw_values_and_trials(stored, premise, aspects):
     stored.content["premises"] = [premise]
@@ -92,3 +92,37 @@ def test_public_tool_aggregate_is_not_trial_sampling(stored):
     answer = results.answer(stored, 20, 1, "도구 사용 차이", aspects=["tool_usage"], candidates=[])
     assert "1.328초" in " ".join(answer["metrics"])
     assert not answer["trials"]
+
+
+@pytest.mark.parametrize("question", ["최근 실험의 판정은 어떤 근거로 내려졌어?", "마지막 실험의 판정 이유 알려줘", "최근 완료한 실험 판정 근거"])
+def test_latest_verdict_basis(stored, question):
+    assert router.latest_result_request(question)
+    stored.content["premises"] = ["연습용 서버 기준"]
+    answer = results.answer(stored, 20, 1, question, aspects=router.classify_rules(question)["aspects"], candidates=[])
+    text = " ".join(answer["metrics"])
+    assert "실험 #20" in text and "종합 판정: 판단 보류" in text
+    assert "후보 B · 판단 보류 근거: 신뢰구간 산출 불가" in text
+    assert not answer["trials"]
+
+
+def test_latest_verdict_exclusions():
+    for question in ("최근 실험의 판정 목록", "최근 실험 판정 기준은?"):
+        assert not router.latest_result_request(question)
+
+
+@pytest.mark.parametrize("reason", ["금지 행동 발생", None])
+def test_verdict_graph_uses_stored_reason(stored, monkeypatch, reason):
+    stored.content.update(verdict="reject", premises=["연습용 서버 기준"])
+    row = results.comparisons_for_analysis()[0]
+    row.update(verdict="reject", reason=reason)
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [row])
+    question = "최근 실험의 판정은 어떤 근거로 내려졌어?"
+
+    def read(query):
+        return results.answer(stored, query["experiment_id"], 1, question,
+                              aspects=query["aspects"], candidates=query["candidates"])
+
+    graph = router.build(readers=router.Readers(result=read)).compile()
+    reply = router.ask(graph, question, user_id=1, context={"experiment_id": 20, "labels": ["A", "B"]})
+    assert reply["route"] == "result"
+    assert "후보 B · 기각 근거: " + (reason or "저장된 판정 사유가 없어요.") in json.dumps(reply, ensure_ascii=False)

@@ -135,6 +135,10 @@ _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부|후보별"
 _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:을|를|이|가)?\s*(?:더\s*)?(?:우선|중요)")
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
 _EXPERIMENT_LIST = re.compile(r"실험\s*(?:목록|리스트|이력|내역)|(?:최근|지난|내가\s*진행한|내가\s*만든|내)\s*실험(?:들)?\s*(?:을|를)?\s*(?:보여|알려|조회)")
+_LATEST_VERDICT = re.compile(
+    r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험(?:의|에서|은|이)?\s*(?:결과의?\s*)?"
+    r"(?:최종\s*|종합\s*)?(?:판정|결론)(?!\s*(?:기준|규칙|종류|방법))"
+)
 _LATEST_RESULT = re.compile(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험\s*(?:결과\s*)?(?:을|를|은|는|이|가)?\s*(?:보여|알려|조회|어떻게|확인|뭐)")
 _GUIDE_RECAP = re.compile(r"(?:지금까지|처음|앞서|아까|전체).*(?:정리|순서|과정|절차|돌아가)")
 _GUIDE_RETURN = re.compile(r"(?:아까|처음|앞서).*(?:연결\s*방식|연결\s*방법).*(?:돌아가|준비|절차|정리)")
@@ -170,11 +174,13 @@ _RECORDED_VERDICT_REASON = re.compile(
 
 def latest_result_request(text: str) -> bool:
     """An explicit latest-result request is not a subscription FAQ or list request."""
-    return bool(_LATEST_RESULT.search(text) and not _POLICY_PERIOD.search(text)
+    return bool((_LATEST_RESULT.search(text) or _LATEST_VERDICT.search(text)) and not _POLICY_PERIOD.search(text)
                 and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
 
 
 def _latest_aspects(text: str) -> list[str]:
+    if _LATEST_VERDICT.search(text):
+        return ["concise_summary", "verdict"]
     # A completed-experiment identification is not a request for its result cards.
     if re.search(r"완료한\s*실험", text) and not re.search(r"결과|요약|판정|지표|비용|성공률|응답\s*시간|리포트|상세|전체", text):
         return ["experiment_identity"]

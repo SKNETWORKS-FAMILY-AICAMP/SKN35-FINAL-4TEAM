@@ -223,11 +223,21 @@ def answer(
                 "verdict": None, "diagnostic_only": True, "focused": True,
                 "metrics": _tool_lines(reports, candidate_labels, scoped),
                 "notes": ["저장된 채점 완료 시행의 도구별 집계(상위 10개 기록)이며 전체 응답 시간과는 다릅니다."], "trials": []}
-    if set(aspects or ()) == {"concise_summary"}:
+    if set(aspects or ()) in ({"concise_summary"}, {"concise_summary", "verdict"}):
         verdict = next((content.get("verdict") for _, content in reports if content.get("verdict")), None)
         details = [f"실험 #{experiment_id} 핵심 결과"]
         if verdict and not candidate_labels:
             details.append(f"종합 판정: {VERDICTS.get(verdict, verdict)}")
+        if "verdict" in aspects:
+            if not verdict and not candidate_labels:
+                details.append("저장된 종합 판정이 없어요.")
+            for row in scoped:
+                if row["metric"] == "success_rate" and row.get("verdict"):
+                    decision = VERDICTS.get(row["verdict"], row["verdict"])
+                    reason = row.get("reason") or "저장된 판정 사유가 없어요."
+                    details.append(f"후보 {row['label']} · {decision} 근거: {reason}")
+            if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
+                details.append("저장된 후보별 판정 근거가 없어요.")
         for row in scoped:
             if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0:
                 details.append(metric_line(row, include_verdict=bool(candidate_labels)))
