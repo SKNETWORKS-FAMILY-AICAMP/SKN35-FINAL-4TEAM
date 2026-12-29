@@ -350,6 +350,27 @@ test("old assistant display branding is normalized without editing user question
 });
 
 
+test("recent comparison shows owned experiment metadata before the result", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  await page.route("**/api/chat/ask", route => route.fulfill({ json: {
+    thread_id: thread, message: "", next_action: null, sections: [{
+      kind: "result", available: true, data: {
+        experiment_id: 76, analysis_id: 11, report_ids: [], verdict: null, diagnostic_only: true,
+        comparison_completed_at_kst: "2026-12-30 00:30",
+        metrics: ["판단 보류"], notes: [], trials: [],
+      },
+    }],
+  } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+  await widget.getByRole("textbox").fill("최근 비교 결과를 보여주세요.");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByText("실험 #76", { exact: true })).toBeVisible();
+  await expect(widget.getByText("비교 완료 일시: 2026-12-30 00:30 (KST)", { exact: true })).toBeVisible();
+  await expect(widget.getByText("결과 해석", { exact: true })).toBeVisible();
+});
+
 test("statistical diagnostic does not imply missing verdict or trial history", async ({ page }) => {
   await mockApi(page, () => 10, []);
   await page.route("**/api/chat/ask", route => route.fulfill({ json: {

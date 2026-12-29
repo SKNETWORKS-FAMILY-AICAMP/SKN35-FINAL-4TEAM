@@ -173,6 +173,7 @@ export const answerChat = (threadId: string, kind: "goal" | "plan", action: "app
 export type ResultAnswer = { message: string } | {
   experiment_id: number;
   analysis_id: number;
+  comparison_completed_at_kst?: string | null;
   report_ids: number[];
   report_only?: boolean;
   diagnostic_only?: boolean;
