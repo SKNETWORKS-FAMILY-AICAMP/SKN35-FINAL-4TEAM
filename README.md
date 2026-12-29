@@ -164,30 +164,7 @@ Runner CLI는 이름 등록·Python/uv 설치 명령·1회용 연결 코드 및 
 
 ## 5. 시스템 아키텍처
 
-~~~mermaid
-flowchart TB
-    U[사용자] --> UI[Next.js 웹]
-    UI --> API[FastAPI · 계약 및 권한 검증]
-    API --> DB[(PostgreSQL · 실험 / Trace / 작업 큐)]
-    API --> BOT[ChatBot / LangGraph]
-    BOT --> RAG[매뉴얼 Hybrid 검색]
-    BOT --> READ[권한 기반 결과 분석 및 승인된 초안 API]
-    READ --> DB
-    DB <--> W[실행 워커]
-    W --> LLM[모델 어댑터]
-    W --> MCP[Docker 격리 · 연습 MCP · 승인/가짜 쓰기]
-    W --> EXT[외부 에이전트 CLI 게이트웨이]
-    RN[사용자 PC Runner] <-->|작업 임대·서명 제출| API
-    CLI[사용자 PC CLI 에이전트] <-->|연결 코드·연습 문항·관문 기록| GATE[원격 CLI 관문]
-    GATE --> API
-    API --> DIAG[독립 외부 API A/B 비교]
-    DIAG --> EAPI[외부 에이전트 HTTPS API]
-    DB --> G[규칙 우선 채점 · LLM 판정기]
-    G --> S[통계 분석 · 판정]
-    S --> REPORT[리포트 및 PDF]
-    REPORT --> DB
-    REPORT --> UI
-~~~
+![시스템 아키텍처](docs/images/readme_architecture.png)
 
 - 사용자 요청과 실험·결과의 원본은 API 및 PostgreSQL을 통해 일관되게 관리합니다.
 - 실행 워커는 고정된 실험 스냅샷을 기반으로 작업을 임대하고 지원되는 모델과 도구를 호출합니다.

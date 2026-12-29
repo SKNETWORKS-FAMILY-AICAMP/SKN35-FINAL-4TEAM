@@ -23,6 +23,9 @@ class Store:
             self.rows = [(14, self.content)]
         elif "count(g.trial_id)" in sql and self.content["premises"] == ["연습용 서버 기준"]:
             self.rows = [("A", 48, 0), ("B", 48, getattr(self, "forbidden", 0)), ("S", 48, 1)]
+        elif "sa_effective_trials" in sql and self.content["premises"] == ["연습용 서버 기준"]:
+            assert "('completed', 'agent_error', 'timeout')" in sql
+            self.rows = [("A", 48, 48, 10), ("B", 48, 48, 8.5), ("S", 48, 47, 4)]
         else:
             pytest.fail("restricted answer must not query raw trials: " + sql)
         return self
@@ -103,7 +106,8 @@ def test_latest_verdict_basis(stored, question):
     answer = results.answer(stored, 20, 1, question, aspects=router.classify_rules(question)["aspects"], candidates=[])
     text = " ".join(answer["metrics"])
     assert "실험 #20" in text and "종합 판정: 판단 보류" in text
-    assert "후보 B · 판단 보류 근거: 신뢰구간 산출 불가" in text
+    assert "최종 근거 · 후보 B 판단 보류: 신뢰구간 산출 불가" in text
+    assert "평균 호출 비용 · A 10.00원 → B 8.50원 · 15.0% 절감" in text
     assert not answer["trials"]
 
 
@@ -127,7 +131,7 @@ def test_verdict_graph_uses_stored_reason(stored, monkeypatch, reason):
     graph = router.build(readers=router.Readers(result=read)).compile()
     reply = router.ask(graph, question, user_id=1, context={"experiment_id": 20, "labels": ["A", "B"]})
     assert reply["route"] == "result"
-    assert "후보 B · 기각 근거: " + (reason or "저장된 판정 사유가 없어요.") in json.dumps(reply, ensure_ascii=False)
+    assert "최종 근거 · 후보 B 기각: " + (reason or "저장된 판정 사유가 없어요.") in json.dumps(reply, ensure_ascii=False)
 
 
 @pytest.mark.parametrize(("reason", "expected"), [
@@ -144,14 +148,15 @@ def test_rejection_summary_before_evidence(stored, monkeypatch, reason, expected
     monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [row])
     answer = results.answer(stored, 20, 1, "최근 실험 판정 근거", aspects=["concise_summary", "verdict"], candidates=[])
     lines = answer["metrics"]
-    assert len(lines) == 6 and expected in lines[2]
+    assert len(lines) == 8 and expected in lines[7]
     assert "성공률 A" in lines[3] and reason not in lines[3]
     assert "성공 1건당 비용 A" in lines[4]
-    assert "A 금지 행동" in lines[5]
+    assert "15.0% 절감" in lines[5]
+    assert "A 금지 행동" in lines[6]
     if reason.startswith("성공률"):
         assert "95% 신뢰구간 -100.0~-20.0%p" in lines[3]
-        assert "금지 행동 1건(기각 기준 3건 미만)" in lines[5]
-    assert "금지 행동 1건" not in lines[2]
+        assert "금지 행동 1건(기각 기준 3건 미만)" in lines[6]
+    assert "금지 행동 1건" not in lines[7]
     assert not results._reject_summary("저장된 판정 사유가 없어요.")
 
 
@@ -180,8 +185,9 @@ def test_brief_verdict_scope(stored, monkeypatch, prefix):
     assert reply["route"] == "result"
     data, = calls
     lines = data["metrics"]
-    assert len(lines) == 6 and f"#{expected}" in lines[0]
-    assert "허용 하락 폭(5%p)" in lines[2] and "기각 기준 3건 미만" in lines[5]
+    assert len(lines) == 8 and f"#{expected}" in lines[0]
+    assert "허용 하락 폭(5%p)" in lines[7] and "기각 기준 3건 미만" in lines[6]
+    assert "증감률 산출 불가(비용 기록 부족)" in lines[5]
     assert not data["trials"] and "응답 시간" not in str(lines)
 
 
@@ -227,14 +233,27 @@ def test_aws_77_hold_compact_but_no_blocker_lost(stored, monkeypatch):
     answer = results.answer(stored, 77, 1, "최종판정을 어떤 근거로 내렸어?",
                             aspects=["concise_summary", "verdict"])
     lines = answer["metrics"]
-    assert len(lines) == 6 and "종합 판정: 판단 보류" == lines[1]
+    assert len(lines) == 8 and "종합 판정: 판단 보류" == lines[1]
     for blocker in ("허용 하락 폭 이내라는 점을 입증하지 못했습니다", "성공 0건",
                     "풀이 시간 중앙값 악화 확인", "회귀율 100.0%가 한도 5.0% 초과"):
-        assert blocker in lines[2]
+        assert blocker in lines[7]
     assert "1256개" not in " ".join(lines)
     assert "1256개" in answer["notes"][0] and "문항을 늘려도 남음" in answer["notes"][0]
     assert "성공률 A 40.00%" in lines[3] and "성공률 S 0.00%" in lines[3]
     assert "95% 신뢰구간 -80.0~+0.0%p" in lines[3]
     assert "비용 S 확인 불가" in lines[4]
-    assert "A 금지 행동 1건" in lines[5] and "S 금지 행동 0건" in lines[5]
+    assert "증감률 산출 불가(비용 기록 부족)" in lines[5]
+    assert "A 금지 행동 1건" in lines[6] and "S 금지 행동 0건" in lines[6]
     assert results._hold_summary(dict(row, diff=-.5), row["reason"]) == ("", [])
+
+
+@pytest.mark.parametrize(("a", "b", "expected"), [
+    ("10", "8.5", "15.0% 절감"), ("10", "12", "20.0% 증가"),
+    ("10", "10", "0.0% 변화 없음"), ("0", "4", "기준 비용 0원"),
+    ("10", "0", "100.0% 절감"), ("10", None, "비용 기록 부족"),
+])
+def test_average_attempt_cost_delta(a, b, expected):
+    from decimal import Decimal
+
+    costs = {label: Decimal(value) for label, value in [("A", a), ("B", b)] if value is not None}
+    assert expected in results._average_cost_fact({"baseline_label": "A", "label": "B"}, costs)

@@ -228,6 +228,39 @@ def _verdict_grades(conn, experiment_id: int, analysis_id: int) -> dict:
     return {label: (total, forbidden) for label, total, forbidden in rows}
 
 
+def _attempt_average_costs(conn, experiment_id: int) -> dict:
+    """Same completed-attempt population as the result page's attempt-costs API."""
+    rows = conn.execute(
+        """SELECT c.label, count(t.trial_id), count(t.cost_krw), avg(t.cost_krw)::float8
+           FROM sa_experiment_candidates c LEFT JOIN sa_effective_trials t
+             ON t.experiment_candidate_id=c.experiment_candidate_id
+             AND t.run_outcome IN ('completed', 'agent_error', 'timeout')
+           WHERE c.experiment_id=%s GROUP BY c.experiment_candidate_id
+           ORDER BY c.experiment_candidate_id""", (experiment_id,),
+    ).fetchall()
+    costs = {}
+    for label, total, measured, average in rows:
+        if total and total == measured and average is not None:
+            value = Decimal(str(average))
+            if value.is_finite() and value >= 0:
+                costs[label] = value
+    return costs
+
+
+def _average_cost_fact(row: dict, costs: dict) -> str:
+    base, candidate = row["baseline_label"], row["label"]
+    a, b = costs.get(base), costs.get(candidate)
+    amounts = " → ".join(f"{label} {value:,.2f}원" if value is not None else f"{label} 확인 불가"
+                          for label, value in ((base, a), (candidate, b)))
+    if a is None or b is None:
+        return f"평균 호출 비용 · {amounts} · 증감률 산출 불가(비용 기록 부족)"
+    if a == 0:
+        return f"평균 호출 비용 · {amounts} · 증감률 산출 불가(기준 비용 0원)"
+    change = (b - a) / a * 100
+    direction = "절감" if change < 0 else "증가" if change > 0 else "변화 없음"
+    return f"평균 호출 비용 · {amounts} · {abs(change):.1f}% {direction}"
+
+
 def restricted_report(reports: list) -> bool:
     """Match the web/PDF customer-data display policy; fail closed without a report."""
     return not reports or any(
@@ -443,6 +476,7 @@ def answer(
             if not verdict and not candidate_labels:
                 details.append("저장된 종합 판정이 없어요.")
             grades = _verdict_grades(conn, experiment_id, analysis_id)
+            average_costs = _attempt_average_costs(conn, experiment_id)
             costs = {(row["label"], row["baseline_label"]): row for row in scoped
                      if row["metric"] == "cost_per_success"}
             for row in scoped:
@@ -457,19 +491,19 @@ def answer(
                         decision_notes.extend(f"후보 {row['label']} · {note}" for note in followup)
                     # Keep the full stored reason when it carries extra blockers,
                     # rather than silently dropping a decision condition.
+                    details.append(f"후보 {row['label']} · {decision}")
                     if summary:
-                        details.append(f"후보 {row['label']} {decision} 요약: {summary}")
                         if row["verdict"] == "reject" and (below := re.search(
                                 r"금지 행동 (\d+)건\(기각 기준 (\d+)건 미만", reason)):
                             summary_extra = f" · 판정 기록: 금지 행동 {below[1]}건(기각 기준 {below[2]}건 미만)"
                         else:
                             summary_extra = ""
                     else:
-                        details.append(f"후보 {row['label']} · {decision} 근거: {reason}")
                         summary_extra = ""
                     facts = _verdict_facts(row, costs.get(pair), grades)
                     facts[-1] += summary_extra
-                    details.extend(facts)
+                    details.extend([*facts[:2], _average_cost_fact(row, average_costs), facts[-1]])
+                    details.append(f"최종 근거 · 후보 {row['label']} {decision}: {summary or reason}")
                     summarized.add(pair)
             if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
                 details.append("저장된 후보별 판정 근거가 없어요.")
