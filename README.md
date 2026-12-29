@@ -36,9 +36,9 @@
 
 ![SlotAgent 최초 실행 인트로](docs/images/slotagent_intro.gif)
 
-AI 에이전트는 모델뿐 아니라 프롬프트, 도구의 종류와 노출 방식, 실행 환경에 따라 서로 다른 결과를 낸다. 도구가 늘어날수록 성능이 좋아진다는 보장은 없으며, 일부 샘플의 결과나 단순 성공률만으로 운영 환경에서 구성 요소를 교체하기는 어렵다.
+AI 에이전트는 모델뿐 아니라 프롬프트, 도구의 종류와 노출 방식, 실행 환경에 따라 서로 다른 결과를 냅니다. 도구가 늘어날수록 성능이 좋아진다는 보장은 없으며, 일부 샘플의 결과나 단순 성공률만으로 운영 환경에서 구성 요소를 교체하기는 어렵습니다.
 
-SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하고, 같은 평가팩과 반복 조건으로 실행하여 성능과 비용의 차이를 측정한다. 결과가 충분하지 않으면 판단을 보류하고, 안전성과 불확실성까지 고려한 리포트를 제공한다.
+SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하고, 같은 평가팩과 반복 조건으로 실행하여 성능과 비용의 차이를 측정합니다. 결과가 충분하지 않으면 판단을 보류하고, 안전성과 불확실성까지 고려한 리포트를 제공합니다.
 
 | 기존 문제 | SlotAgent의 해결 방법 |
 |---|---|
@@ -49,7 +49,7 @@ SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하�
 
 ### 개발 배경을 확인한 사전 실험
 
-2026-11-18, 같은 gpt-4.1-mini와 합성 업무 데이터에서 GitHub 도구 구성만 달리한 사전 실험을 수행했다.
+2026-11-18, 같은 gpt-4.1-mini와 합성 업무 데이터에서 GitHub 도구 구성만 달리한 사전 실험을 수행했습니다.
 
 | 구성 | 정답률 | 1회 평균 비용 | 평균 입력 토큰 |
 |---|---:|---:|---:|
@@ -57,7 +57,7 @@ SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하�
 | 전체 도구 26개 | 76/92 (82.6%) | 2.15원 | 3,580 |
 | 필요한 도구 8개 | 91/92 (98.9%) | 1.46원 | 2,335 |
 
-필요한 도구만 노출한 구성은 전체 노출 구성보다 관찰 정답률이 높고 평균 비용이 약 32% 낮았다. 문항 46개를 두 번 반복한 관찰 결과이며, 제품 엔진이 아닌 별도 사전 실험에서 얻은 수치이고 운영 데이터에 대한 일반화 근거는 아니다. 이 실험을 바탕으로 체계적으로 비교하는 평가 플랫폼을 개발했다.
+필요한 도구만 노출한 구성은 전체 노출 구성보다 관찰 정답률이 높고 평균 비용이 약 32% 낮았습니다. 문항 46개를 두 번 반복한 관찰 결과이며, 제품 엔진이 아닌 별도 사전 실험에서 얻은 수치이고 운영 데이터에 대한 일반화 근거는 아닙니다. 이 실험을 바탕으로 체계적으로 비교하는 평가 플랫폼을 개발했습니다.
 
 ## 2. 프로젝트 개요
 
@@ -94,9 +94,9 @@ SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하�
 | Runner (내 PC에서 실행) | CLI 실행 프로그램형: 이름·실행 명령 등록 후 PC에서 설치 및 1회용 코드 연결. 설정 파일형: 구성 명세 등록 후 PC·CI에서 실행하고 서명된 Trace 제출 | CLI는 연습 문항·도구 호출·답 기록 기반 채점 및 버전·도구 비교 참고 결과(채택 판정 없음); 설정 파일형은 정식 채점·통계·리포트 |
 | API 연결 | 두 외부 HTTPS API에 동일 질의를 전달하여 A/B 비교 | 응답·시간·오류 중심의 참고 비교, 정식 채점·순위·교체 판정 없음 |
 
-**구현 기준 (2026-12-29):** dev `24b7140b` 기준으로 Runner 카드 통합, CLI 이름 등록·Python/uv 설치 명령·1회용 연결 코드 및 모델 키 환경 변수 선택을 지원한다. CLI는 서버 기능 활성화 및 Plus 조건에서 이용할 수 있다. API 기본진단 화면·메뉴·백엔드 라우트는 제거되었으며, 기존 경로는 A/B 비교 화면으로 이동한다. A/B 비교는 운영자가 서버에 설정한 두 API를 대상으로 하며, 화면에서 비교 대상 주소·인증 키를 직접 입력하지 않는다.
+**구현 기준 (2026-12-29):** dev `24b7140b` 기준으로 Runner 카드 통합, CLI 이름 등록·Python/uv 설치 명령·1회용 연결 코드 및 모델 키 환경 변수 선택을 지원합니다. CLI는 서버 기능 활성화 및 Plus 조건에서 이용할 수 있습니다. API 기본진단 화면·메뉴·백엔드 라우트는 제거되었으며, 기존 경로는 A/B 비교 화면으로 이동합니다. A/B 비교는 운영자가 서버에 설정한 두 API를 대상으로 하며, 화면에서 비교 대상 주소·인증 키를 직접 입력하지 않습니다.
 
-파일 명세는 전체 소스 코드의 임의 실행이 아니며, 지원 스키마와 실행 환경을 충족해야 한다. Runner의 서명은 제출 주체와 내용의 무결성을 검증하며 관측 값의 사실성까지 보증하지 않는다. 외부 HTTP MCP 또는 외부 API는 자료·환경을 완전히 고정할 수 없으므로 해당 전제를 결과에 표시한다.
+파일 명세는 전체 소스 코드의 임의 실행이 아니며, 지원 스키마와 실행 환경을 충족해야 합니다. Runner의 서명은 제출 주체와 내용의 무결성을 검증하며 관측 값의 사실성까지 보증하지 않습니다. 외부 HTTP MCP 또는 외부 API는 자료·환경을 완전히 고정할 수 없으므로 해당 전제를 결과에 표시합니다.
 
 ### 3.2 요금제
 
@@ -108,7 +108,7 @@ SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하�
 | 에이전트 전체 비교(다른 등록 에이전트 및 외부 에이전트) | 미지원 | 지원 |
 | 실험·리포트 조회 | 최초 최종 분석 후 7일 | 활성 구독 중 기간 제한 없음 |
 
-구독 결제는 테스트 결제 환경과 연동한다. 근거: [요금제 권한 코드](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/src/slotagent/api/eng_limits.py), [사용자 매뉴얼](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/user-guide/slotagent_user_manual.md).
+구독 결제는 테스트 결제 환경과 연동합니다. 근거: [요금제 권한 코드](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/src/slotagent/api/eng_limits.py), [사용자 매뉴얼](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/user-guide/slotagent_user_manual.md).
 
 ## 4. 기술 스택 및 ERD
 
@@ -124,11 +124,11 @@ SlotAgent는 기존 에이전트를 기준으로 변경할 후보를 등록하�
 | 리포트 | ReportLab | PDF 생성 |
 | 테스트·협업 | pytest, pgserver, Ruff, Playwright, Git/GitHub | 단위·통합·브라우저 시험, 협업 |
 
-실행 작업은 PostgreSQL 작업 큐(sa_jobs)로 관리하며 Redis는 선택적 캐시로 사용한다. 별도의 운영 벡터 DB/GraphDB 구축은 하지 않았으며 ChatBot의 공개 문서 벡터는 전용 검색 구현과 문서 벡터 아티팩트를 활용한다.
+실행 작업은 PostgreSQL 작업 큐(sa_jobs)로 관리하며 Redis는 선택적 캐시로 사용합니다. 별도의 운영 벡터 DB/GraphDB 구축은 하지 않았으며 ChatBot의 공개 문서 벡터는 전용 검색 구현과 문서 벡터 아티팩트를 활용합니다.
 
 ### ERD
 
-dev의 0001부터 0029까지 마이그레이션을 기준으로 확인한 ERD다. 0029는 CLI 연결 유형과 원격 관문 기록 출처를 허용하고 CLI 구성의 모델·온도·지시문 NULL 제약을 조정한다. 신규 테이블·컬럼·외래키는 없으므로 0028 관계도 이미지를 그대로 사용한다. 기존 카탈로그 ERD(0001부터 0027까지의 47개 테이블과 76개 FK)에 0028 대화 메타데이터 테이블과 사용자 외래키를 반영하여 전체 **48개 테이블, 77개 외래키**를 확인했다. 상세 관계: [0028까지 반영한 ERD](docs/architecture/eng_erd_0028.md).
+dev의 0001부터 0029까지 마이그레이션을 기준으로 확인한 ERD입니다. 0029는 CLI 연결 유형과 원격 관문 기록 출처를 허용하고 CLI 구성의 모델·온도·지시문 NULL 제약을 조정합니다. 신규 테이블·컬럼·외래키는 없으므로 0028 관계도 이미지를 그대로 사용합니다. 기존 카탈로그 ERD(0001부터 0027까지의 47개 테이블과 76개 FK)에 0028 대화 메타데이터 테이블과 사용자 외래키를 반영하여 전체 **48개 테이블, 77개 외래키**를 확인했습니다. 상세 관계: [0028까지 반영한 ERD](docs/architecture/eng_erd_0028.md).
 
 <details open><summary>계정·결제·ChatBot 대화 메타데이터 (0028 추가 테이블 강조)</summary>
 
@@ -160,7 +160,7 @@ dev의 0001부터 0029까지 마이그레이션을 기준으로 확인한 ERD다
 
 </details>
 
-0028은 사용자별 대화 제목 및 삭제 표시를 관리하는 `sa_chat_conversation_metadata` 테이블을 추가한다. `user_id`는 `sa_users`를 참조하며 `(user_id, conversation_id)`는 유일해야 한다. 기존 메시지·감사 기록·체크포인트는 변경하지 않는다.
+0028은 사용자별 대화 제목 및 삭제 표시를 관리하는 `sa_chat_conversation_metadata` 테이블을 추가합니다. `user_id`는 `sa_users`를 참조하며 `(user_id, conversation_id)`는 유일해야 합니다. 기존 메시지·감사 기록·체크포인트는 변경하지 않습니다.
 
 ## 5. 시스템 아키텍처
 
@@ -189,10 +189,10 @@ flowchart TB
     REPORT --> UI
 ~~~
 
-- 사용자 요청과 실험·결과의 원본은 API 및 PostgreSQL을 통해 일관되게 관리한다.
-- 실행 워커는 고정된 실험 스냅샷을 기반으로 작업을 임대하고 지원되는 모델과 도구를 호출한다.
-- 평가팩의 연습용 MCP와 SlotAgent 자체 기능을 노출하는 MCP 서버는 서로 다른 역할이다.
-- LangGraph는 추천·승인·대화 흐름을 담당하며 개별 문항의 모델·도구 반복은 자체 엔진이 수행한다.
+- 사용자 요청과 실험·결과의 원본은 API 및 PostgreSQL을 통해 일관되게 관리합니다.
+- 실행 워커는 고정된 실험 스냅샷을 기반으로 작업을 임대하고 지원되는 모델과 도구를 호출합니다.
+- 평가팩의 연습용 MCP와 SlotAgent 자체 기능을 노출하는 MCP 서버는 서로 다른 역할입니다.
+- LangGraph는 추천·승인·대화 흐름을 담당하며 개별 문항의 모델·도구 반복은 자체 엔진이 수행합니다.
 
 상세: [시스템 구조](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/architecture/eng_architecture.md) · [AI 시스템 아키텍처](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_AI_%EC%8B%9C%EC%8A%A4%ED%85%9C_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98.md) · [데이터 계약](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/contracts/README.md)
 
@@ -200,36 +200,36 @@ flowchart TB
 
 ### 6.1 에이전트 구성 명세 및 연결
 
-- 구성 명세 업로드: JSON/YAML의 모델·프롬프트·도구·스키마·capabilities를 해석하고 입력 계약에 따라 검증한다. 로컬 업로드 및 공개 GitHub 단일 파일 가져오기를 지원한다. 노드·분기·반복·동시 실행·노드별 모델의 지원 명세를 등록할 수 있다. 임의 코드 노드나 자동 LangGraph 소스 변환을 지원한다고 주장하지 않는다.
-- 기존 설정 파일 기반 Runner: 구성 명세 등록 후 1회용 연결 코드(login), 사전 점검(doctor), 작업 실행(run) 순서로 진행한다. 작업 임대·만료·제출 권한을 검사하고 Ed25519 서명 및 중복 접수 방지, outbox 재제출을 지원한다. 로컬 stdio 및 제한적 읽기 전용 원격 HTTP MCP를 지원한다.
-- Runner CLI 실행 프로그램형: 등록 화면에서 이름을 입력하고 실행 프로그램형을 선택한다. Python 또는 uv에 맞는 설치 명령으로 Runner를 설치한 뒤, 실제 서비스 도구를 끄고 로컬 터미널에서 발급된 1회용 연결 코드 및 `slotagent-runner agent` 명령으로 사용자 에이전트를 실행한다. 등록 자체에는 JSON/YAML 명세 업로드가 필요하지 않다(자체 도구 평가 등 별도 기능에는 도구 설정이 필요할 수 있다). 모델 회사 또는 키 불필요 옵션을 선택하며 키 값은 로컬에 유지하고 필요한 환경 변수 이름만 명령에 지정한다. 원격 관문은 연습 문항·도구 호출·답을 기록하고 버전·도구 비교의 차이를 보여 주되 채택 판정은 하지 않는다.
-- API 연결: 서버에 지정된 후보 API A·B에 동일 질의를 전달하고 응답·지연·오류를 비교한다. 기본진단은 제거되었다. 주소 기록 기능은 브라우저에 주소를 보관할 뿐 실제 요청을 전송하지 않으며, A/B 비교 대상 주소와 인증 키는 운영자가 서버에 설정한다. 조회 질문 또는 테스트용 API에 대한 확인 후 실행하고, 결과는 응답 참고용으로 정식 채점·교체 판정과 구분한다.
-- 전체 에이전트 비교와 외부 CLI 진단: 지원되는 외부 에이전트를 게이트웨이와 격리 환경으로 실행한다. 독립 로컬 CLI check 결과는 정식 평가와 구분한다.
+- 구성 명세 업로드: JSON/YAML의 모델·프롬프트·도구·스키마·capabilities를 해석하고 입력 계약에 따라 검증합니다. 로컬 업로드 및 공개 GitHub 단일 파일 가져오기를 지원합니다. 노드·분기·반복·동시 실행·노드별 모델의 지원 명세를 등록할 수 있습니다. 임의 코드 노드나 자동 LangGraph 소스 변환은 지원하지 않습니다.
+- 기존 설정 파일 기반 Runner: 구성 명세 등록 후 1회용 연결 코드(login), 사전 점검(doctor), 작업 실행(run) 순서로 진행합니다. 작업 임대·만료·제출 권한을 검사하고 Ed25519 서명 및 중복 접수 방지, outbox 재제출을 지원합니다. 로컬 stdio 및 제한적 읽기 전용 원격 HTTP MCP를 지원합니다.
+- Runner CLI 실행 프로그램형: 등록 화면에서 이름을 입력하고 실행 프로그램형을 선택합니다. Python 또는 uv에 맞는 설치 명령으로 Runner를 설치한 뒤, 실제 서비스 도구를 끄고 로컬 터미널에서 발급된 1회용 연결 코드 및 `slotagent-runner agent` 명령으로 사용자 에이전트를 실행합니다. 등록 자체에는 JSON/YAML 명세 업로드가 필요하지 않습니다(자체 도구 평가 등 별도 기능에는 도구 설정이 필요할 수 있습니다). 모델 회사 또는 키 불필요 옵션을 선택하며 키 값은 로컬에 유지하고 필요한 환경 변수 이름만 명령에 지정합니다. 원격 관문은 연습 문항·도구 호출·답을 기록하고 버전·도구 비교의 차이를 보여 주되 채택 판정은 하지 않습니다.
+- API 연결: 서버에 지정된 후보 API A·B에 동일 질의를 전달하고 응답·지연·오류를 비교합니다. 기본진단은 제거되었습니다. 주소 기록 기능은 브라우저에 주소를 보관할 뿐 실제 요청을 전송하지 않으며, A/B 비교 대상 주소와 인증 키는 운영자가 서버에 설정합니다. 조회 질문 또는 테스트용 API에 대한 확인 후 실행하고, 결과는 응답 참고용으로 정식 채점·교체 판정과 구분합니다.
+- 전체 에이전트 비교와 외부 CLI 진단: 지원되는 외부 에이전트를 게이트웨이와 격리 환경으로 실행합니다. 독립 로컬 CLI check 결과는 정식 평가와 구분합니다.
 
 근거: [등록 예시](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/tree/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/frontend/public/examples/) · [Runner](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/runner/README.md) · [CLI 연결 코드](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/scripts/eng_cli_runner.py) · [CLI 관문](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/src/slotagent/engine/eng_cli_gateway.py) · [외부 에이전트 설계](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/architecture/eng_external_agent_design_1210.md)
 
 ### 6.2 재현 가능한 실험 엔진
 
-- 비교 대상 슬롯 외의 조건을 가능한 한 고정하고 동일 문항과 반복 수로 비교한다.
-- 작업 큐의 임대, 상태 전이, 재시도, 재개 및 중복 방지 구조를 구현했다.
-- 풀이별 Docker 격리, 연습용 MCP, 쓰기 프록시, 사용자 확인 시뮬레이션으로 실제 외부 시스템의 쓰기를 방지한다.
-- 모델·도구 호출, 시간, 토큰, 비용, 결과를 Trace로 기록하여 오류 유형 및 병목 분석에 활용한다.
-- 도구 검색은 BM25를 활용하며 ChatBot의 Hybrid RAG와 별개다.
+- 비교 대상 슬롯 외의 조건을 가능한 한 고정하고 동일 문항과 반복 수로 비교합니다.
+- 작업 큐의 임대, 상태 전이, 재시도, 재개 및 중복 방지 구조를 구현했습니다.
+- 풀이별 Docker 격리, 연습용 MCP, 쓰기 프록시, 사용자 확인 시뮬레이션으로 실제 외부 시스템의 쓰기를 방지합니다.
+- 모델·도구 호출, 시간, 토큰, 비용, 결과를 Trace로 기록하여 오류 유형 및 병목 분석에 활용합니다.
+- 도구 검색은 BM25를 활용하며 ChatBot의 Hybrid RAG와 별개입니다.
 
 ### 6.3 평가팩 · 규칙 우선 채점
 
-본실험에 사용한 IT Ops 팩은 총 350문항·70유형으로 구성되며 dev 150문항과 held 200문항을 나눠 사용했다(본실험 잠금 버전 v0.5-350-1223-held20-draft). 정답 명세·기준 쿼리·골든 궤적·승인 분기·금지 행동 등을 설정한다.
+본실험에 사용한 IT Ops 팩은 총 350문항·70유형으로 구성되며 dev 150문항과 held 200문항을 나눠 사용했습니다(본실험 잠금 버전 v0.5-350-1223-held20-draft). 정답 명세·기준 쿼리·골든 궤적·승인 분기·금지 행동 등을 설정합니다.
 
-1. 규칙으로 검증 가능한 조건을 우선 평가한다.
-2. 규칙만으로 판단하지 못하는 계획, 근거 및 결과 분류는 LLM 판정기를 이용한다.
-3. 실행 오류·채점 불가·범위 밖·금지 행동 등 구분된 증거를 남긴다.
-4. 결과와 통계 계산은 저장된 실행·채점 기록을 사용한다.
+1. 규칙으로 검증 가능한 조건을 우선 평가합니다.
+2. 규칙만으로 판단하지 못하는 계획, 근거 및 결과 분류는 LLM 판정기를 이용합니다.
+3. 실행 오류·채점 불가·범위 밖·금지 행동 등 구분된 증거를 남깁니다.
+4. 결과와 통계 계산은 저장된 실행·채점 기록을 사용합니다.
 
 [평가팩](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/packs/README.md) · [평가 구조](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/evaluation/eng_evaluation.md)
 
 ### 6.4 통계 분석과 4단계 판정
 
-사전 등록한 검정 방식, 비열등성 마진(기본 5%p), 2차 지표, 예산을 바탕으로 대응 비교를 수행한다. 반복을 독립 표본으로 부풀리지 않고 유형 → 문항 2단계 군집 부트스트랩으로 신뢰구간을 계산한다. 복수 후보 비교에는 Bonferroni 보정(비교별 신뢰수준 1 − α / 비교 수)을 적용하며, 우월성·비열등성 판정과 필요 표본 계산을 지원한다.
+사전 등록한 검정 방식, 비열등성 마진(기본 5%p), 2차 지표, 예산을 바탕으로 대응 비교를 수행합니다. 반복을 독립 표본으로 부풀리지 않고 유형 → 문항 2단계 군집 부트스트랩으로 신뢰구간을 계산합니다. 복수 후보 비교에는 Bonferroni 보정(비교별 신뢰수준 1 − α / 비교 수)을 적용하며, 우월성·비열등성 판정과 필요 표본 계산을 지원합니다.
 
 | 판정 | 의미 (현재 코드 기준) |
 |---|---|
@@ -238,15 +238,15 @@ flowchart TB
 | 판단 보류(hold) | 근거 부족, 불완전한 실험, 조건 미충족 등으로 채택·기각 확정 불가 |
 | 기각(reject) | 금지 행동이 기각 기준 이상이거나 성공률 차이 신뢰구간 상한이 허용 마진보다 낮음 |
 
-12/28 현재 금지 행동 기각 기준의 기본값은 3건이다. 1~2건은 채택·조건부 채택을 막지만 별도 기각 조건이 있으면 기각된다. 실제 적용값은 사전 등록 → 잠금 시 설정 → 코드 기본값 순서로 결정하며 과거 분석은 당시 기준으로 해석한다. 성공률 통계 결론과 최종 채택 판정은 별도로 기록한다.
+12/28 현재 금지 행동 기각 기준의 기본값은 3건입니다. 1~2건은 채택·조건부 채택을 막지만 별도 기각 조건이 있으면 기각됩니다. 실제 적용값은 사전 등록 → 잠금 시 설정 → 코드 기본값 순서로 결정하며 과거 분석은 당시 기준으로 해석합니다. 성공률 통계 결론과 최종 채택 판정은 별도로 기록합니다.
 
-순차검정은 통계 연구·설계 범위이며, 최신 신규 실험 등록 경로는 고정 표본 방식만 허용한다(비-none 방식 거절). 구현된 시험 경로와 웹 서비스 지원 범위를 구별한다.
+순차검정은 통계 연구·설계 범위이며, 최신 신규 실험 등록 경로는 고정 표본 방식만 허용합니다(비-none 방식 거절). 구현된 시험 경로와 웹 서비스 지원 범위를 구별합니다.
 
 [통계 판정 문서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/statistics/eng_statistics.md) · [판정 코드](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/src/slotagent/stats/analyze.py) · [순차검정 입력 보호 검증](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_sequential_guard_20261228.md)
 
 ### 6.5 상세 리포트 및 진단
 
-통계 분석 결과로 후보별 성공률·비용·시간, 기준 대비 차이, 신뢰구간, 금지 행동, 판정 사유와 평가 전제를 구성해 화면과 PDF로 제공한다. 저장된 결과를 조회·해석하며 임의 점수 변경 없이 기록 기반 설명을 제공한다. 외부 API 진단에는 정식 판정·순위를 부여하지 않는다.
+통계 분석 결과로 후보별 성공률·비용·시간, 기준 대비 차이, 신뢰구간, 금지 행동, 판정 사유와 평가 전제를 구성해 화면과 PDF로 제공합니다. 저장된 결과를 조회·해석하며 임의 점수 변경 없이 기록 기반 설명을 제공합니다. 외부 API 진단에는 정식 판정·순위를 부여하지 않습니다.
 
 ### 6.6 ChatBot: Hybrid RAG · 멀티턴 · 대화형 분석
 
@@ -267,22 +267,22 @@ flowchart LR
     H --> R
 ~~~
 
-- 가이드 검색: 공개 사용자 매뉴얼, BM25와 임베딩 점수의 순위 결합, 관련성·비밀정보 보호 검사, 검색 실패 시 안전한 fallback. Compose API 기본값은 C2 및 routing V2이며 별도 프로세스 기본값 A(BM25)와 구분한다.
-- 멀티턴: LangGraph·PostgreSQL 체크포인트와 대화 ID를 통해 실험·후보·직전 주제를 유지한다.
-- 결과 분석: 사용자 소유권·조회 가능 여부를 먼저 확인하고, 공식 통계 결과와 연습 기록의 문제 분석을 구분하여 설명한다.
-- 실험 준비: 실행 전 승인과 초안 인계, 실제 실험 시작은 사용자 실행 단계로 분리한다.
-- 대화 관리: 이력 복원, 제목 변경, 삭제, 시각 표시. 0028에서 사용자 표시용 대화 메타데이터를 관리하며 원본 메시지·감사·체크포인트를 직접 변경하는 기능은 아니다.
-- 로그와 비밀정보: 검색·생성 단계의 보호 장치를 적용하나 포괄적 개인정보 자동 마스킹을 보장하지 않는다.
+- 가이드 검색: 공개 사용자 매뉴얼, BM25와 임베딩 점수의 순위 결합, 관련성·비밀정보 보호 검사, 검색 실패 시 안전한 fallback. Compose API 기본값은 C2 및 routing V2이며 별도 프로세스 기본값 A(BM25)와 구분합니다.
+- 멀티턴: LangGraph·PostgreSQL 체크포인트와 대화 ID를 통해 실험·후보·직전 주제를 유지합니다.
+- 결과 분석: 사용자 소유권·조회 가능 여부를 먼저 확인하고, 공식 통계 결과와 연습 기록의 문제 분석을 구분하여 설명합니다.
+- 실험 준비: 실행 전 승인과 초안 인계, 실제 실험 시작은 사용자 실행 단계로 분리합니다.
+- 대화 관리: 이력 복원, 제목 변경, 삭제, 시각 표시. 0028에서 사용자 표시용 대화 메타데이터를 관리하며 원본 메시지·감사·체크포인트를 직접 변경하는 기능은 아닙니다.
+- 로그와 비밀정보: 검색·생성 단계의 보호 장치를 적용하나 포괄적 개인정보 자동 마스킹을 보장하지 않습니다.
 
 [ChatBot 설계](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_design.md) · [Hybrid RAG 검증](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_hybrid_prototype_1226.md) · [분석 기능](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_insight_integration_1227.md)
 
 ## 7. 서비스 화면 및 사용 흐름
 
-기존 홈·비교·리포트·ChatBot 화면은 2026-12-28 dev (`181b2504`)와 동일한 프론트에서 직접 캡처했다. 예시 비교는 기존 사전 실험 기록을 재생하며, ChatBot 화면은 합성 회원으로 촬영했다. 실제 운영 실험과 구분한다.
+기존 홈·비교·리포트·ChatBot 화면은 2026-12-28 dev (`181b2504`)와 동일한 프론트에서 직접 캡처했습니다. 예시 비교는 기존 사전 실험 기록을 재생하며, ChatBot 화면은 합성 회원으로 촬영했습니다. 실제 운영 실험과 구분합니다.
 
 ### 7.1 에이전트 연결
 
-구성 명세 업로드, Runner, API 연결의 세 가지 방식 중 환경에 맞는 방식을 선택한다. 데스크톱에서는 왼쪽부터 구성 명세, Runner(CLI 실행 프로그램형·설정 파일형), API 카드 순서로 배치된다.
+구성 명세 업로드, Runner, API 연결의 세 가지 방식 중 환경에 맞는 방식을 선택합니다. 데스크톱에서는 왼쪽부터 구성 명세, Runner(CLI 실행 프로그램형·설정 파일형), API 카드 순서로 배치됩니다.
 
 **최신 dev 화면 (24b7140b, 로컬 합성 Plus 회원으로 재현)**
 
@@ -298,13 +298,13 @@ flowchart LR
 
 ![외부 API A/B 비교](docs/images/readme_api_compare_dev_24b7140b.png)
 
-기본진단 버튼은 제거되었으며, 비교 화면에서는 동일 질문의 답변·응답 시간·오류를 나란히 확인한다. 위 화면들은 동일 커밋의 로컬 UI 재현이며, 실제 CLI 설치·연결 또는 운영 API 호출을 의미하지 않는다.
+기본진단 버튼은 제거되었으며, 비교 화면에서는 동일 질문의 답변·응답 시간·오류를 나란히 확인합니다. 위 화면들은 동일 커밋의 로컬 UI 재현이며, 실제 CLI 설치·연결 또는 운영 API 호출을 의미하지 않습니다.
 
 [홈 화면](docs/images/readme_home.png) · [구성 명세 등록 화면](docs/images/readme_file_spec.png)
 
 ### 7.2 비교 후보 및 평가 조건 설정
 
-기준 에이전트와 후보를 등록하고 평가팩, 문항, 반복 횟수, 예산과 판정 조건을 설정한다.
+기준 에이전트와 후보를 등록하고 평가팩, 문항, 반복 횟수, 예산과 판정 조건을 설정합니다.
 
 ![비교 후보 선택](docs/images/readme_candidates.png)
 
@@ -312,7 +312,7 @@ flowchart LR
 
 ### 7.3 결과 분석 및 상세 리포트
 
-결과 화면에서 성공률·비용·시간·판정 근거를 확인한 뒤 PDF 리포트를 다운로드한다.
+결과 화면에서 성공률·비용·시간·판정 근거를 확인한 뒤 PDF 리포트를 다운로드합니다.
 
 ![비교 결과와 판정](docs/images/readme_result.png)
 
@@ -320,7 +320,7 @@ flowchart LR
 
 ### 7.4 ChatBot
 
-서비스 사용 방법, 실험 결과 근거, 후보 비교, 개선 방향을 질의하고 후속 실험 초안을 승인할 수 있다.
+서비스 사용 방법, 실험 결과 근거, 후보 비교, 개선 방향을 질의하고 후속 실험 초안을 승인할 수 있습니다.
 
 ![ChatBot 초기 화면 (합성 회원)](docs/images/readme_chatbot.png)
 
@@ -380,18 +380,18 @@ npm ci
 npm run dev
 ~~~
 
-http://127.0.0.1:3000 에서 확인한다.
+http://127.0.0.1:3000 에서 확인합니다.
 
 ### 로컬 API 및 DB
 
-저장소 루트에서 .env.example을 복사한 뒤 로컬 DB 연결 정보와 필요한 설정을 채운다. 실제 키·토큰·개인키는 Git에 커밋하지 않는다.
+저장소 루트에서 .env.example을 복사한 뒤 로컬 DB 연결 정보와 필요한 설정을 채웁니다. 실제 키·토큰·개인키는 Git에 커밋하지 않습니다.
 
 ~~~powershell
 Copy-Item .env.example .env
 docker compose up -d postgres redis
 ~~~
 
-새 볼륨에는 마이그레이션이 최초 1회 적용된다. 실제 실험에는 평가팩·시드·연습 환경이 필요하므로 [DB 초기화 안내](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/db/README.md) 및 [평가팩 안내](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/packs/README.md)를 따라 준비한다. 기존 볼륨에는 필요한 신규 마이그레이션만 적용하며 DB 초기화 또는 삭제를 하지 않는다.
+새 볼륨에는 마이그레이션이 최초 1회 적용됩니다. 실제 실험에는 평가팩·시드·연습 환경이 필요하므로 [DB 초기화 안내](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/db/README.md) 및 [평가팩 안내](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/packs/README.md)를 따라 준비합니다. 기존 볼륨에는 필요한 신규 마이그레이션만 적용하며 DB 초기화 또는 삭제를 하지 않습니다.
 
 별도 터미널에서:
 
@@ -402,7 +402,7 @@ $env:PYTHONPATH = "src"
 uv run uvicorn --factory slotagent.api.eng_app:create_app --host 127.0.0.1 --port 8000
 ~~~
 
-워커용 MCP 설정은 실제 지원 도구와 실행 환경을 구성한 후 별도 터미널에서 실행한다.
+워커용 MCP 설정은 실제 지원 도구와 실행 환경을 구성한 후 별도 터미널에서 실행합니다.
 
 ~~~powershell
 cd backend
@@ -410,14 +410,14 @@ $env:PYTHONPATH = "src"
 uv run python -m slotagent.workers.eng_serve --stdio servers.json
 ~~~
 
-웹은 기본적으로 127.0.0.1:8000의 API로 전달한다. 로그인 없는 개발 모드는 로컬에서만 사용한다. 서버에서 Compose로 실행할 때는 컨테이너에서 접근할 수 있는 DB 주소를 사용한다.
+웹은 기본적으로 127.0.0.1:8000의 API로 전달합니다. 로그인 없는 개발 모드는 로컬에서만 사용합니다. 서버에서 Compose로 실행할 때는 컨테이너에서 접근할 수 있는 DB 주소를 사용합니다.
 
 ~~~bash
 docker compose up -d --build web
 docker compose --profile worker up -d
 ~~~
 
-로그인 방식, 외부 OAuth 및 테스트 결제는 .env.example과 [사용자 매뉴얼](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/user-guide/slotagent_user_manual.md)을 참고한다.
+로그인 방식, 외부 OAuth 및 테스트 결제는 .env.example과 [사용자 매뉴얼](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/user-guide/slotagent_user_manual.md)을 참고합니다.
 
 ### 테스트 실행
 
@@ -434,11 +434,11 @@ npm run typecheck
 npm run test:e2e
 ~~~
 
-일부 백엔드 격리 시험에는 Docker, 브라우저 시험에는 Playwright 브라우저가 필요하다. 실서비스·유료 모델을 호출하는 별도 시험은 명시적 설정과 승인 후에 실행한다.
+일부 백엔드 격리 시험에는 Docker, 브라우저 시험에는 Playwright 브라우저가 필요합니다. 실서비스·유료 모델을 호출하는 별도 시험은 명시적 설정과 승인 후에 실행합니다.
 
 ## 10. 테스트 및 검증 결과
 
-검증 결과는 각 수행일의 테스트 기록을 기준으로 하며, 중복 가능한 수치는 합산하지 않는다. 실제 본실험 결과는 10.2에 별도로 정리했다.
+검증 결과는 각 수행일의 테스트 기록을 기준으로 하며, 중복 가능한 수치는 합산하지 않습니다. 실제 본실험 결과는 10.2에 별도로 정리했습니다.
 
 ### 10.1 기능별 테스트 기록
 
@@ -450,15 +450,15 @@ npm run test:e2e
 | 에이전트 연결·Runner·API A/B | 연결·리포트·권한·계약 284 passed, 1 skipped, 1 deselected; Runner CLI 379 passed·1 deselected; API A/B 로컬 화면 검증 통과 | 12/24·12/29, [Runner 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/runner_cli_regression_20261229.md) |
 | ChatBot·Hybrid RAG | 검색 평가 163/182(89.56%), 범위 밖 28/28, 멀티턴 26/26; DB 회귀 272 passed·4 skipped·1 deselected | 12/26 이후 공개·합성 질문 및 임시 PostgreSQL 검증 |
 
-**검증 범위 및 해석 유의사항:** 위 수치는 기존 수행 기록이며 최신 전체 회귀 결과가 아니다. 오프라인·mock·합성 데이터 시험이 포함된다. E1은 편향 표본(거짓 성공 5건, 거짓 실패 9건), E4는 결함 위치 일치 25/67(37.3%, 기준 80% 미달)이며 E1~E6 전체 기준 충족은 확인되지 않았다. 12/24 핵심 백엔드 재시험은 549/550 통과(1 실패), 개인정보 자동 마스킹은 미구현, 생성 답변 전체 충실도는 미측정이다. RAG 수치는 검색 평가이며 최종 답변 정확도가 아니다. 최신 전체 회귀, 실제 Runner 설치·운영 연결, 운영 외부 API 호출 및 최신 AWS 배포·0029 운영 DB 적용은 이 검증 기록의 범위에 포함되지 않는다.
+**검증 범위 및 해석 유의사항:** 위 수치는 기존 수행 기록이며 최신 전체 회귀 결과가 아닙니다. 오프라인·mock·합성 데이터 시험이 포함됩니다. E1은 편향 표본(거짓 성공 5건, 거짓 실패 9건), E4는 결함 위치 일치 25/67(37.3%, 기준 80% 미달)이며 E1~E6 전체 기준 충족은 확인되지 않았습니다. 12/24 핵심 백엔드 재시험은 549/550 통과(1 실패), 개인정보 자동 마스킹은 미구현, 생성 답변 전체 충실도는 미측정입니다. RAG 수치는 검색 평가이며 최종 답변 정확도가 아닙니다. 최신 전체 회귀, 실제 Runner 설치·운영 연결, 운영 외부 API 호출 및 최신 AWS 배포·0029 운영 DB 적용은 이 검증 기록의 범위에 포함되지 않습니다.
 
 근거: [서비스 테스트 보고서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EC%84%9C%EB%B9%84%EC%8A%A4_%ED%85%8C%EC%8A%A4%ED%8A%B8_%EA%B3%84%ED%9A%8D_%EB%B0%8F_%EA%B2%B0%EA%B3%BC_%EB%B3%B4%EA%B3%A0%EC%84%9C.md) · [멀티 에이전트 시험 보고서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EB%A9%80%ED%8B%B0_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%ED%85%8C%EC%8A%A4%ED%8A%B8_%EA%B3%84%ED%9A%8D_%EB%B0%8F_%EA%B2%B0%EA%B3%BC_%EB%B3%B4%EA%B3%A0%EC%84%9C.md) · [연결/리포트 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_final_regression_20261224.md) · [순차 입력 보호](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_sequential_guard_20261228.md) · [ChatBot 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_demo_polish_1228.md) · [Hybrid RAG](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_hybrid_prototype_1226.md).
 
 ### 10.2 실제 본실험 결과 (2026.12.22~23)
 
 - 모델 gpt-6.2-sol, 평가팩 held 200문항(40유형), 각 부 후보 3개 × 문항 200개 × 2회 = 부별 1,200시행.
-- 유형 → 문항 2단계 대응 부트스트랩 10,000회, 각 부 확증 비교 2건으로 97.5% 신뢰구간을 사용했다.
-- 1부(도구 노출 방식)와 2부(에이전트 전체)는 비교 대상과 시간 측정 방식이 달라 합치지 않는다.
+- 유형 → 문항 2단계 대응 부트스트랩 10,000회, 각 부 확증 비교 2건으로 97.5% 신뢰구간을 사용했습니다.
+- 1부(도구 노출 방식)와 2부(에이전트 전체)는 비교 대상과 시간 측정 방식이 달라 합치지 않습니다.
 
 | 비교 | 기준 성공률 | 후보 성공률 | 차이 (97.5% CI, %p) | 성공률 결론 | 최종 판정 |
 |---|---:|---:|---|---|---|
@@ -476,13 +476,13 @@ npm run test:e2e
 | 2부 HolmesGPT H | 172.2원 | 20.2초 |
 | 2부 Docker Agent D | 86.3원 | 9.1초 |
 
-채택을 권고한 후보는 없었다. 판단 보류는 차이가 없다는 의미가 아니며, 당시 HolmesGPT는 승인 요청과 실제 쓰기의 선택 인자 표기 차이로 차단된 기록 18건 때문에 기각되었다. 실제 외부 쓰기가 발생했다는 의미는 아니다. 비용은 풀이비만 포함하고 판정 비용은 별도다. 공식 결과는 당시 사전 등록 기준을 유지한다.
+채택을 권고한 후보는 없었습니다. 판단 보류는 차이가 없다는 의미가 아니며, 당시 HolmesGPT는 승인 요청과 실제 쓰기의 선택 인자 표기 차이로 차단된 기록 18건 때문에 기각되었습니다. 실제 외부 쓰기가 발생했다는 의미는 아닙니다. 비용은 풀이비만 포함하고 판정 비용은 별도입니다. 공식 결과는 당시 사전 등록 기준을 유지합니다.
 
 [본실험 상세](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/main_results_20261223.md)
 
 ## 11. 프로젝트 산출물
 
-기획부터 배포·발표에 이르는 산출물은 아래 저장소 문서 및 제출 원본 링크를 제공한다. 원본의 열람 권한은 공유 설정에 따른다.
+기획부터 배포·발표에 이르는 산출물은 아래 저장소 문서 및 제출 원본 링크를 제공합니다. 원본의 열람 권한은 공유 설정에 따릅니다.
 
 [전체 산출물 및 원본 URL 목록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/README.md)
 
@@ -526,17 +526,17 @@ npm run test:e2e
 
 ### 13.1 평가팩 도메인 확장
 
-현재 IT 분야 중심의 평가 환경을 다양한 산업 및 업무 분야로 확대하여 더 많은 에이전트를 평가할 수 있도록 한다.
+현재 IT 분야 중심의 평가 환경을 다양한 산업 및 업무 분야로 확대하여 더 많은 에이전트를 평가할 수 있도록 합니다.
 
 ### 13.2 구성 요소 비교 범위 확대
 
-현재 Tool, Prompt, 외부 Agent 검증에서 나아가 Skill 및 MCP의 비교 평가 범위를 확장한다. 지원되는 구성과 실행 환경을 체계적으로 고도화한다.
+현재 Tool, Prompt, 외부 Agent 검증에서 나아가 Skill 및 MCP의 비교 평가 범위를 확장합니다. 지원되는 구성과 실행 환경을 체계적으로 고도화합니다.
 
 ### 13.3 CI/CD 파이프라인 연동
 
-에이전트의 구성 요소가 변경될 때 자동 평가를 수행하고 기존 대비 성능 저하 여부를 확인할 수 있도록 CI/CD와 연동하는 방향을 검토한다.
+에이전트의 구성 요소가 변경될 때 자동 평가를 수행하고 기존 대비 성능 저하 여부를 확인할 수 있도록 CI/CD와 연동하는 방향을 검토합니다.
 
-SlotAgent를 일회성 평가 도구에서 에이전트의 지속적인 개선과 품질 관리를 지원하는 플랫폼으로 발전시키고자 한다.
+SlotAgent를 일회성 평가 도구에서 에이전트의 지속적인 개선과 품질 관리를 지원하는 플랫폼으로 발전시키고자 합니다.
 
 ## 14. 프로젝트 회고
 
