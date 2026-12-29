@@ -154,3 +154,37 @@ def test_new_computed_verdict_without_database(monkeypatch, expected, forbidden)
         assert f"B 금지 행동 {forbidden}건" in answer
         assert not data["trials"]
     assert saved == original
+
+
+def test_monthly_projection_from_new_postgresql_experiment(bigger):
+    """Use new actual engine/grade rows and report, then compare chatbot with PDF projection."""
+    from slotagent.reports.monthly_projection import with_monthly_projection
+
+    conn, build = bigger
+    grading_id = build(lambda label, t, k, rep: {
+        "success": label == "A" or k == 0,
+        "cost": {"A": 10.25, "B": 4.75, "C": 10.25}[label],
+    }, prereg={"forbidden_reject_min": 3})
+    analysis_id = analyze(conn, grading_id)
+    experiment_id, owner = conn.execute(
+        "SELECT experiment_id, created_by FROM sa_analyses JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s",
+        (analysis_id,),
+    ).fetchone()
+    build_report(conn, analysis_id, "unified")
+    report = conn.execute("SELECT content FROM sa_reports WHERE analysis_id=%s", (analysis_id,)).fetchone()[0]
+    before = comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)
+    graph = router.build(readers=router.Readers(result=lambda q: results.answer(
+        conn, q["experiment_id"], q["user_id"], q["text"], aspects=q["aspects"], candidates=q["candidates"],
+    ))).compile()
+    reply = router.ask(graph, "이번 실험 월 예상 비용을 월 10,000회 기준으로 알려줘.",
+                       user_id=owner, context={"experiment_id": experiment_id, "labels": ["A", "B", "C"]})
+    data = reply["sections"][0]["data"]
+    projection = with_monthly_projection({"content": report}, 10000, {"candidates": [
+        {"label": "A", "avg_cost_krw": 10.25}, {"label": "B", "avg_cost_krw": 4.75},
+        {"label": "C", "avg_cost_krw": 10.25},
+    ]})["content"]
+    for candidate in projection["candidates"]:
+        assert f"{candidate['label']} · 월 예상 비용 {candidate['monthly_cost_krw']:,.2f}원" in "\n".join(data["metrics"])
+    assert "월 10,000회" in data["notes"][0]
+    assert conn.execute("SELECT content FROM sa_reports WHERE analysis_id=%s", (analysis_id,)).fetchone()[0] == report
+    assert comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True) == before
