@@ -177,6 +177,11 @@ CLI_RUNNER_HEADINGS = frozenset((
 _CLI_EXPLICIT = re.compile(r"\bcli\b|slotagent-runner|실행\s*프로그램(?:\s*방식)?", re.I)
 _RUNNER_MENTION = re.compile(r"runner|러너", re.I)
 _CLI_INSTALL = re.compile(r"설치|저장소|다운\s*로드|설치\s*명령")
+_NO_LOCAL_INSTALL = re.compile(r"설치\s*(?:를\s*)?(?:없이|안\s*(?:하고|해도)|하지\s*(?:않고|않아도)|할\s*필요\s*없|가?\s*필요\s*없|하지\s*말고)")
+_NO_INSTALL_HEADINGS = (
+    "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?",
+    "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",
+)
 _CLI_PLAN = re.compile(r"무료|유료|free|plus|플러스|구독|요금제", re.I)
 _CLI_OWN = re.compile(r"실제\s*도구|own-tasks|로컬\s*결과|내\s*도구", re.I)
 _CLI_COMPARE = re.compile(r"버전|도구\s*구성|비교")
@@ -193,8 +198,23 @@ def cli_config_command_question(question: str) -> bool:
                 and _COMMAND_APPLICABILITY.search(question) and not _TROUBLESHOOTING_QUERY.search(question))
 
 
+def no_install_connection_question(question: str, *, contextual: bool = False) -> bool:
+    """Distinguish a request to avoid installation from a request to install Runner."""
+    if not _NO_LOCAL_INSTALL.search(question) or _TROUBLESHOOTING_QUERY.search(question):
+        return False
+    # An explicit single-method question remains about that method, not API.
+    methods = [name for name, pattern in _TROUBLESHOOTING_METHODS.items() if pattern.search(question)]
+    if methods in (["Runner"], ["파일 명세"]) and not re.search(r"가장|제일|다른\s*(?:방법|방식)|대신|중에서", question):
+        return False
+    if _CLI_EXPLICIT.search(question) and not methods and not contextual:
+        return False
+    return bool(contextual or re.search(r"연결|등록|방식|방법|에이전트|api", question, re.I))
+
+
 def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None:
     """Public CLI-specific workflow, never an arbitrary result or tool request."""
+    if no_install_connection_question(question):
+        return None
     if contextual and not _CLI_EXPLICIT.search(question) and any(
             pattern.search(question) for name, pattern in _TROUBLESHOOTING_METHODS.items() if name != "Runner"):
         return None
@@ -278,6 +298,8 @@ def connection_workflow_headings(question: str) -> tuple[str, ...]:
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if no_install_connection_question(question):
+        return _NO_INSTALL_HEADINGS
     topic = public_flow_topic(question)
     if topic:
         return _PUBLIC_FLOW_HEADINGS[topic]
@@ -544,7 +566,7 @@ def search_public(question: str) -> tuple[GuideHit, ...]:
 
     index = get_guide_index()
     mode = guide_hybrid.mode()
-    if mode == "A":
+    if mode == "A" or no_install_connection_question(question):
         return index.search(question)
     if mode == "B":
         return guide_hybrid.normalized_hits(index, question)
@@ -571,6 +593,12 @@ def retrieve(query: dict) -> dict:
                       for hit in hits],
         "found": True,
     }
+    if no_install_connection_question(query.get("text", "")) and {hit.section.heading for hit in hits} == set(_NO_INSTALL_HEADINGS):
+        api_scope = next(hit.section.text for hit in hits if hit.section.heading == _NO_INSTALL_HEADINGS[0])
+        return {**data, "authoritative_guide": True, "answer": (
+            "이미 실행 가능한 외부 API 두 개가 준비되어 있다면 별도 Runner 설치 없이 웹에서 A/B 비교하는 방식이 간편합니다. "
+            + api_scope + "\n파일 명세 방식도 PC에 Runner를 설치할 필요는 없지만 SlotAgent JSON/YAML 명세를 등록해야 합니다. "
+            "Runner 방식은 내 PC에 Runner 설치가 필요합니다. 외부 API A/B 비교는 정식 평가·교체 판정과 구분됩니다.")}
     cli = cli_runner_heading(query.get("text", ""))
     if cli and len(hits) == 1 and hits[0].section.heading == cli:
         answer = hits[0].section.text

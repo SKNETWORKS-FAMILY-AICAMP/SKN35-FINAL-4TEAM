@@ -1111,3 +1111,29 @@ def test_conversation_management_api_ownership_and_replay(monkeypatch):
     assert client.post("/api/chat/threads/from-result", json={"thread_id": thread, "handoff_id": uuid4().hex}).status_code == 404
     assert store.chat_records == original and store.audit_records == audit_before
     assert client.post("/api/chat/ask", json={"text": "new question"}).status_code == 200
+
+
+@pytest.mark.parametrize("mode", ["A", "C2"])
+@pytest.mark.parametrize("question", [
+    "그중에서 설치 없이 가장 간편하게 연결하는 방법은 무엇인가요?",
+    "그럼 프로그램을 설치하지 않고 연결하려면?",
+    "그중에서 설치 안 해도 되는 건 뭐야?",
+])
+def test_no_install_connection_followup_prefers_api(monkeypatch, mode, question):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", mode)
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
+        first = client.post("/api/chat/ask", json={"text": "파일명세, Runner, API 연결 방식의 차이점은 무엇인가요?"}).json()
+        assert first["route"] == "guide"
+        response = client.post("/api/chat/ask", json={"text": question, "thread_id": first["thread_id"]})
+        assert response.status_code == 200
+        answer = response.json()
+        assert answer["route"] == "guide"
+        data = answer["sections"][0]["data"]
+        assert data["authoritative_guide"] and "외부 API" in data["lines"][0]
+        assert "별도 Runner 설치 없이" in data["answer"] and "참고용" in data["answer"]

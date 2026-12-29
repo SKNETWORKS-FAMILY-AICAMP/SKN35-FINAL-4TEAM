@@ -23,6 +23,7 @@ from langgraph.graph import END, START, StateGraph
 from slotagent.chatbot.guide import (
     CLI_RUNNER_TOPIC,
     cli_runner_heading,
+    no_install_connection_question,
     public_flow_topic,
     troubleshooting_heading,
     verdict_definition_question,
@@ -848,6 +849,10 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and not _DRAFT_FINAL.search(text) and not latest_result_request(text)
                 and not is_access_policy_question(text) and not plan_comparison_question(text)
                 and "out_of_scope" not in found["intents"]):
+            comparing_connections = previous_intent == "guide" and topic == _MULTIPLE_CONNECTIONS
+            if no_install_connection_question(text, contextual=comparing_connections):
+                subject = _MULTIPLE_CONNECTIONS if comparing_connections else "외부 API"
+                return selected("guide", query=f"{subject}: {text}")
             cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
             if cli:
                 return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
