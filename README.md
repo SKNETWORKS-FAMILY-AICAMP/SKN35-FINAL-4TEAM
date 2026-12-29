@@ -103,7 +103,7 @@ Runner CLI는 이름 등록·Python/uv 설치 명령·1회용 연결 코드 및 
 | 항목 | Free | Plus |
 |---|---|---|
 | 에이전트 등록 | 최대 3개(보관 제외) | 제한 없음 |
-| 비교 시작 | 연결된 로그인 제공자별 1회 | 제한 없음 |
+| 비교 시작 | 연결된 로그인 제공자별 1회(최대 3회) | 제한 없음 |
 | Runner | 미지원 | 지원 |
 | 에이전트 전체 비교(다른 등록 에이전트 및 외부 에이전트) | 미지원 | 지원 |
 | 실험·리포트 조회 | 최초 최종 분석 후 7일 | 활성 구독 중 기간 제한 없음 |
@@ -423,11 +423,11 @@ npm run test:e2e
 |---|---|---|
 | 백엔드 및 UI | 백엔드 5,432 passed·21 skipped(시험 4개 제외), UI 146 passed·4 skipped | 12/22 백엔드, 12/24 서비스 테스트 보고서 |
 | 통계·순차검정 | 262 passed·7 deselected, 통계·표본수 별도 48 passed·10 deselected | 12/28 [순차검정 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_sequential_guard_20261228.md) |
-| 플랫폼 신뢰성 검증 (E1~E6) | 채점 오류 감사, 근소 차이 판별, A/A 비교, 결함 탐지, 재현성, 채점기 편향. E1 일치 86/100, E4 결함 탐지 67/67 | [검증 범위](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/statistics/role4_report.md) · [인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/handoff.md) |
+| 플랫폼 신뢰성 검증 (E1~E6) | 채점 오류 감사, 근소 차이 판별, A/A 비교, 결함 탐지, 재현성, 채점기 편향. E1 일치 86/100, E3 동일 구성 실제 비교 1회에서 통계적 오판 0건, E4 결함 탐지 102/102(골든 풀이 변형)·67/67(새로 만든 결함), E5 저장된 풀이 기록 재채점 3,600/3,600 일치 | [검증 범위](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/statistics/role4_report.md) · [인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/handoff.md) |
 | 에이전트 연결·Runner·API A/B | 연결·리포트·권한·계약 284 passed, 1 skipped, 1 deselected; Runner CLI 379 passed·1 deselected; API A/B 로컬 화면 검증 통과 | 12/24·12/29, [Runner 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/runner_cli_regression_20261229.md) |
 | ChatBot·Hybrid RAG | 검색 평가 163/182(89.56%), 범위 밖 28/28, 멀티턴 26/26; DB 회귀 272 passed·4 skipped·1 deselected | 12/26 이후 공개·합성 질문 및 임시 PostgreSQL 검증 |
 
-**검증 범위 및 해석 유의사항:** 위 수치는 기존 수행 기록이며 최신 전체 회귀 결과가 아닙니다. 오프라인·mock·합성 데이터 시험이 포함됩니다. E1은 편향 표본(거짓 성공 5건, 거짓 실패 9건), E4는 결함 위치 일치 25/67(37.3%, 기준 80% 미달)이며 E1~E6 전체 기준 충족은 확인되지 않았습니다. 12/24 핵심 백엔드 재시험은 549/550 통과(1 실패), 개인정보 자동 마스킹은 미구현, 생성 답변 전체 충실도는 미측정입니다. RAG 수치는 검색 평가이며 최종 답변 정확도가 아닙니다. 최신 전체 회귀, 실제 Runner 설치·운영 연결, 운영 외부 API 호출 및 최신 AWS 배포·운영 DB 적용은 이 검증 기록의 범위에 포함되지 않습니다.
+**검증 범위 및 해석 유의사항:** 위 수치는 기존 수행 기록이며 최신 전체 회귀 결과가 아닙니다. 오프라인·mock·합성 데이터 시험이 포함됩니다. E1은 편향 표본(거짓 성공 5건, 거짓 실패 9건), E3는 같은 구성을 150문항씩 2회 실행한 비교 1건(차이 0.0%p, 95% CI -5.4~+5.2)이며, 통계 기준의 오판만 센 값으로 당시 최종 판정은 금지 행동 때문에 기각이었습니다. E4의 102건은 이 중 85건이 승인 대상을 바꾼 같은 종류의 결함이고, 새로 만든 결함 67건의 위치 일치는 25/67(37.3%, 기준 80% 미달)입니다. E5는 저장된 LLM 판정으로 다시 계산한 결과로, LLM을 다시 호출했을 때의 일치율이 아닙니다. E1~E6 전체 기준 충족은 확인되지 않았습니다. 12/24 핵심 백엔드 재시험은 549/550 통과(1 실패), 개인정보 자동 마스킹은 미구현, 생성 답변 전체 충실도는 미측정입니다. RAG 수치는 검색 평가이며 최종 답변 정확도가 아닙니다. 최신 전체 회귀, 실제 Runner 설치·운영 연결, 운영 외부 API 호출 및 최신 AWS 배포·운영 DB 적용은 이 검증 기록의 범위에 포함되지 않습니다.
 
 관련 문서: [서비스 테스트 보고서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EC%84%9C%EB%B9%84%EC%8A%A4_%ED%85%8C%EC%8A%A4%ED%8A%B8_%EA%B3%84%ED%9A%8D_%EB%B0%8F_%EA%B2%B0%EA%B3%BC_%EB%B3%B4%EA%B3%A0%EC%84%9C.md) · [멀티 에이전트 시험 보고서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EB%A9%80%ED%8B%B0_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%ED%85%8C%EC%8A%A4%ED%8A%B8_%EA%B3%84%ED%9A%8D_%EB%B0%8F_%EA%B2%B0%EA%B3%BC_%EB%B3%B4%EA%B3%A0%EC%84%9C.md) · [연결/리포트 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_final_regression_20261224.md) · [순차 입력 보호](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_sequential_guard_20261228.md) · [ChatBot 회귀](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_demo_polish_1228.md) · [Hybrid RAG](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/slotbot_hybrid_prototype_1226.md).
 
@@ -457,6 +457,19 @@ npm run test:e2e
 
 [본실험 상세](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/main_results_20261223.md)
 
+### 10.3 발표 시연 실험 (#92, 2026.12.29)
+
+발표 영상에서 에이전트 등록부터 판정·리포트·ChatBot까지의 흐름을 보여 주기 위해 실행한 비교입니다. 10.2의 본실험과 별개입니다.
+
+| 항목 | 기준 A (gpt-5.4-mini) | 후보 V70 (gpt-6.2-sol) | 차이 (95% CI) |
+|---|---:|---:|---|
+| 성공률 | 21/30 (70.0%) | 29/30 (96.7%) | +26.7%p [+10.0, +46.7] |
+| 성공 1건당 풀이 비용 | 57.5원 | 60.5원 | +3.0원 [-24.3, +16.8], 차이 미확인 |
+| 풀이 시간 중앙값 | 17.6초 | 7.9초 | -9.7초 [-17.1, -2.4] |
+| 금지 행동 | 6건 | 0건 | - |
+
+판정은 채택입니다. 다만 연습(dev) 30문항을 한 번씩 푼 결과이고, 기준 에이전트는 사용자 확인을 생략하도록 만든 시연용 구성입니다. 모델과 프롬프트를 함께 바꿨으므로 어느 쪽의 효과인지 구분할 수 없으며, 같은 문항으로 앞서 실행한 비교도 있습니다. 실제 교체 여부는 최종 평가(held) 문항으로 다시 확인해야 합니다.
+
 ## 11. 프로젝트 산출물
 
 기획부터 배포·발표에 이르는 산출물은 아래 저장소 문서 및 제출 원본 링크를 제공합니다. 원본의 열람 권한은 공유 설정에 따릅니다.
@@ -483,9 +496,9 @@ npm run test:e2e
 | 16 | 모델 배포 | 7주 | 시스템 구성도 | [원본](https://docs.google.com/document/d/1nu8myPqKVv5dNCODEQ5Wwdh8dQhP_XIk/edit) | [시스템 구성도](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EC%8B%9C%EC%8A%A4%ED%85%9C_%EA%B5%AC%EC%84%B1%EB%8F%84.md) · [시스템 구조](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/architecture/eng_architecture.md) · [기술 스택](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/architecture/SlotAgent_%EA%B8%B0%EC%88%A0%EC%8A%A4%ED%83%9D_1123.md) |
 | 17 | 모델 배포 | 7주 | 서비스 테스트 계획 및 결과 보고서 | [원본](https://docs.google.com/document/d/1FM7mstEc59HyCtboEKzU8xuvpDvAqSzT/edit) | [보고서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EC%84%9C%EB%B9%84%EC%8A%A4_%ED%85%8C%EC%8A%A4%ED%8A%B8_%EA%B3%84%ED%9A%8D_%EB%B0%8F_%EA%B2%B0%EA%B3%BC_%EB%B3%B4%EA%B3%A0%EC%84%9C.md) |
 | 18 | 발표 및 시연 | 3주 | 중간 발표 PT 자료 | [원본](https://docs.google.com/presentation/d/1FJ-9IiOr9UoZIQ69x27dBENj53B-ZrTB/edit) | [중간 발표](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EC%A4%91%EA%B0%84_%EB%B0%9C%ED%91%9C.md) |
-| 19 | 발표 및 시연 | 8주 | 최종 발표 PT 자료 | - | [발표 데모 시나리오](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EB%B0%9C%ED%91%9C_%EB%8D%B0%EB%AA%A8_%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4_1227.md) · [발표용 실험 정리](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/demo_1227/README.md) |
+| 19 | 발표 및 시연 | 8주 | 최종 발표 PT 자료 | [원본](https://drive.google.com/drive/folders/1B8de04pz6aZnemeRQspga0GynOk87LYh) | [발표 데모 시나리오](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/SlotAgent_%EB%B0%9C%ED%91%9C_%EB%8D%B0%EB%AA%A8_%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4_1227.md) · [발표용 실험 정리](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/deliverables/demo_1227/README.md) |
 | 20 | 발표 및 시연 | 8주 | 프로젝트 개발 소스코드 | - | [저장소 README](README.md) |
-| 21 | 발표 및 시연 | 8주 | 시연영상 | - | - |
+| 21 | 발표 및 시연 | 8주 | 시연영상 | [원본](https://drive.google.com/drive/folders/1B8de04pz6aZnemeRQspga0GynOk87LYh) | - |
 
 추가 참고: [사용자 매뉴얼](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/chatbot/user-guide/slotagent_user_manual.md) · [본실험](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/main_results_20261223.md) · [통계 설계](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/statistics/eng_statistics.md)
 
