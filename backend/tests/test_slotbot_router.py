@@ -463,3 +463,44 @@ def test_comparison_action_does_not_select_latest_or_list():
     assert "experiments" not in router.classify_rules(question, ["A", "B"])["intents"]
     assert router.mentioned_experiment("비교 76번 결과 보여줘") == 76
     assert router.mentioned_experiment("비교 #76 최종판정 근거") == 76
+
+
+@pytest.mark.parametrize("question", [
+    "내가 한 실험 no 들은?",
+    "아니 내가 했던 실험 번호 어떻게 돼",
+    "제가 진행했던 비교 ID 알려주세요",
+    "내 실험 번호는?",
+])
+def test_personal_experiment_ids_use_account_list_not_guide(question):
+    calls, guides, results = [], [], []
+    classifier = FakeClassifier({"intents": ["guide"]})
+
+    def experiments(query):
+        calls.append(query)
+        return {"experiments": [{"experiment_id": 76}]}
+
+    def guide(query):
+        guides.append(query)
+        return {"found": True, "lines": ["안내"], "citations": []}
+
+    graph = router.build(classifier=classifier, readers=router.Readers(
+        result=_readers(results).result, guide=guide, experiments=experiments,
+    )).compile(checkpointer=InMemorySaver())
+    router.ask(graph, "파일 명세 등록 방법 알려줘", user_id=41, context=BASE, thread_id="id-list")
+    guide_count = len(guides)
+    classifier.seen.clear()
+    reply = router.ask(graph, question, user_id=41, context=BASE, thread_id="id-list")
+    assert router.classify_rules(question)["intents"] == ["experiments"]
+    assert reply["route"] == "experiments"
+    assert calls == [{"user_id": 41}]
+    assert len(guides) == guide_count and not results and not classifier.seen
+    assert reply["sections"][0]["data"]["experiments"][0]["experiment_id"] == 76
+
+
+@pytest.mark.parametrize("question", [
+    "실험 번호는 어디서 확인하나요?",
+    "내가 했던 실험 76번의 최종 판정은?",
+    "내가 했던 실험 번호를 바꾸려면 어떻게 해?",
+])
+def test_personal_experiment_ids_do_not_capture_procedure_or_specific_result(question):
+    assert not router._OWN_EXPERIMENT_IDS.fullmatch(question)
