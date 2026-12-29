@@ -635,6 +635,17 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .global-slotbot .global-slotbot-answer ul, .global-slotbot .global-slotbot-answer ol { padding-inline-start: 1.25rem; }
 .slotbot-readable-text { white-space: pre-wrap; line-height: 1.65; }
 .slotbot-answer-actions { display: flex; justify-content: center; text-align: center; margin-top: 14px; }
+.slotbot-result-summary { box-sizing: border-box; min-width: 0; margin: 0 0 12px; padding: 12px; border-radius: 10px; background: var(--subtle); color: var(--ink); }
+.slotbot-result-summary-id { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.slotbot-result-summary-date { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.slotbot-result-summary-decision { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
+.slotbot-result-summary-decision strong { font-size: 14px; font-weight: 700; }
+.slotbot-result-summary + h3 { font-size: 14px; font-weight: 700; }
+.slotbot-result-summary-verdict { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 15px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.slotbot-result-summary-verdict[data-verdict="채택"] { background: var(--greenSoft); color: var(--green); }
+.slotbot-result-summary-verdict[data-verdict="조건부 채택"] { background: var(--brandSoft); color: var(--brand); }
+.slotbot-result-summary-verdict[data-verdict="판단 보류"] { background: var(--amberSoft); color: var(--amber); }
+.slotbot-result-summary-verdict[data-verdict="기각"] { background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red); }
 .slotbot-result-list { list-style: disc; padding-inline-start: 1.25rem; margin-block: 8px 12px; }
 .slotbot-result-list > li { margin-bottom: 10px; white-space: pre-wrap; line-height: 1.65; }
 .slotbot-result-label, .slotbot-result-detail { display: block; }

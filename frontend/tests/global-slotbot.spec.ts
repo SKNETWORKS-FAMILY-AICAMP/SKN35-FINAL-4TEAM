@@ -350,26 +350,59 @@ test("old assistant display branding is normalized without editing user question
 });
 
 
-test("recent comparison shows owned experiment metadata before the result", async ({ page }) => {
-  await mockApi(page, () => 10, []);
-  await page.route("**/api/chat/ask", route => route.fulfill({ json: {
-    thread_id: thread, message: "", next_action: null, sections: [{
-      kind: "result", available: true, data: {
-        experiment_id: 76, analysis_id: 11, report_ids: [], verdict: null, diagnostic_only: true,
-        comparison_completed_at_kst: "2026-12-30 00:30",
-        metrics: ["판단 보류"], notes: [], trials: [],
-      },
-    }],
-  } }));
-  await page.goto("/");
-  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
-  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
-  await widget.getByRole("textbox").fill("최근 비교 결과를 보여주세요.");
-  await widget.getByRole("button", { name: "질문 보내기" }).click();
-  await expect(widget.getByText("실험 #76", { exact: true })).toBeVisible();
-  await expect(widget.getByText("비교 완료 일시: 2026-12-30 00:30 (KST)", { exact: true })).toBeVisible();
-  await expect(widget.getByText("결과 해석", { exact: true })).toBeVisible();
-});
+for (const verdict of ["채택", "조건부 채택", "판단 보류", "기각"]) {
+  test(`recent comparison shows owned experiment metadata and ${verdict} badge`, async ({ page }) => {
+    await mockApi(page, () => 10, []);
+    await page.route("**/api/chat/ask", route => route.fulfill({ json: {
+      thread_id: thread, message: "", next_action: null, sections: [{
+        kind: "result", available: true, data: {
+          experiment_id: 76, analysis_id: 11, report_ids: [], verdict: null, diagnostic_only: true,
+          comparison_completed_at_kst: "2026-12-30 00:30",
+          focused: true, restricted_result: true,
+          metrics: [
+            `종합 판정: ${verdict}`,
+            "고객 자료 평가: 성공률, 정답 건수, 차이 및 신뢰구간 수치는 표시 제한 대상입니다. 최종 판정은 성능이 같다는 의미가 아닙니다.",
+            ...(verdict === "판단 보류" ? ["후보 S · 판단 보류: 평가 유형 1개라 신뢰구간을 산출할 수 없습니다. 추가 확인이 필요합니다."] : []),
+            "성공 1건당 비용 · 산출 불가 · 저장된 비교 수치가 없어요.",
+            "응답 시간 · 산출 불가 · 저장된 비교 수치가 없어요.",
+          ], notes: [], trials: [],
+        },
+      }],
+    } }));
+    await page.goto("/");
+    await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+    const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+    await widget.getByRole("textbox").fill("최근 비교 결과를 보여주세요.");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    const summary = widget.locator(".slotbot-result-summary");
+    await expect(summary.getByText("실험 #76", { exact: true })).toBeVisible();
+    await expect(summary.getByText("비교 완료 일시: 2026-12-30 00:30 (KST)", { exact: true })).toBeVisible();
+    await expect(summary.getByText("종합 판정", { exact: true })).toBeVisible();
+    const badge = summary.locator(".slotbot-result-summary-verdict");
+    await expect(badge).toHaveText(verdict);
+    await expect(badge).toHaveCSS("font-size", "15px");
+    await expect(summary.locator(".slotbot-result-summary-decision strong")).toHaveCSS("font-weight", "700");
+    await expect(summary.locator(".slotbot-result-summary-decision strong")).toHaveCSS("font-size", "14px");
+    await expect(summary.locator(".slotbot-result-summary-date")).toHaveCSS("font-size", "12px");
+    await expect(summary.locator(".slotbot-result-summary-id")).toHaveCSS("font-size", "17px");
+    await expect(widget.getByText("판정 근거", { exact: true })).toBeVisible();
+    await expect(widget.getByText(`종합 판정: ${verdict}`, { exact: true })).toHaveCount(0);
+    const metrics = widget.locator(".slotbot-result-list > li");
+    await expect(metrics).toHaveCount(verdict === "판단 보류" ? 4 : 3);
+    await expect(metrics.nth(0)).toHaveText("고객 자료 평가: 성공률, 정답 건수, 차이 및 신뢰구간 수치는 표시 제한 대상입니다. 최종 판정은 성능이 같다는 의미가 아닙니다.");
+    if (verdict === "판단 보류") {
+      await expect(metrics.nth(1).locator("strong")).toHaveText("후보 S");
+      await expect(metrics.nth(1)).toContainText("판단 보류: 평가 유형 1개라 신뢰구간을 산출할 수 없습니다. 추가 확인이 필요합니다.");
+    }
+    for (const title of ["성공 1건당 비용", "응답 시간"]) {
+      const row = metrics.filter({ has: page.getByText(title, { exact: true }) });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator("strong")).toHaveText(title);
+      await expect(row.getByText("산출 불가", { exact: true })).toBeVisible();
+      await expect(row.getByText("저장된 비교 수치가 없어요.", { exact: true })).toBeVisible();
+    }
+  });
+}
 
 test("statistical diagnostic does not imply missing verdict or trial history", async ({ page }) => {
   await mockApi(page, () => 10, []);
@@ -377,6 +410,7 @@ test("statistical diagnostic does not imply missing verdict or trial history", a
     thread_id: thread, message: "", next_action: null, sections: [{
       kind: "result", available: true, data: {
         experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: null, diagnostic_only: true,
+        comparison_completed_at_kst: "2026-12-30 00:30",
         metrics: ["평가 유형이 1개뿐이라 신뢰구간을 산출할 수 없습니다."], notes: [], trials: [],
       },
     }],
@@ -387,6 +421,7 @@ test("statistical diagnostic does not imply missing verdict or trial history", a
   await widget.getByRole("textbox").fill("그 차이가 통계적으로 유의미해?");
   await widget.getByRole("button", { name: "질문 보내기" }).click();
   await expect(widget.getByText("결과 해석", { exact: true })).toBeVisible();
+  await expect(widget.locator(".slotbot-result-summary-verdict")).toHaveCount(0);
   await expect(widget).toContainText("평가 유형이 1개뿐");
   await expect(widget).not.toContainText("리포트에 종합 판정이 없습니다");
   await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없습니다");
