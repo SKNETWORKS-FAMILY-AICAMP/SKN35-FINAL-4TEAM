@@ -38,7 +38,9 @@ def test_aws_partial_guide_answers(monkeypatch, mode, topic, question):
         assert data["authoritative_guide"]
         assert data["citations"][0]["heading"] == "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
         assert answer.startswith("실행 프로그램형은 login·doctor·run을 별도로 실행할 필요가 없습니다.")
-        assert "slotagent-runner agent" in answer and "설정 파일형은 login → doctor → run" in answer
+        assert "slotagent-runner agent" in answer
+        assert "설정 파일형은 slotagent-runner start로 연결·점검·비교 대기를 한 번에 진행합니다" in answer
+        assert "기존 login → doctor → run도 사용할 수 있습니다" in answer
     elif topic == "api":
         assert data["authoritative_guide"]
         assert all(term in answer for term in ("운영자", "API URL", "인증 정보", "API A·B",
