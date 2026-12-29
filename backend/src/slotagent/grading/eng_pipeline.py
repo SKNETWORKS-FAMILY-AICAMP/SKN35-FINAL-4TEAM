@@ -20,7 +20,7 @@ from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ALL_COMPLETED, FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
@@ -31,6 +31,7 @@ from slotagent.common.hashing import canonical_hash, canonical_json
 from slotagent.common.llm import ModelError
 from slotagent.engine import advance
 from slotagent.grading.eng_context import from_snapshot
+from slotagent.grading.eng_hold import hold
 from slotagent.grading.eng_policy import PolicyResult, check_policy, policy_context
 from slotagent.grading.eng_rules import RulePolicyRequired, TraceError, check
 
@@ -209,6 +210,16 @@ def check_conditions(conditions: list[dict], trace: dict, context: dict) -> tupl
     return tuple(results)
 
 
+def hold_unseen(results: tuple[ConditionResult, ...], conditions: list[dict], trace: dict, context: dict,
+                snapshot: dict) -> tuple[ConditionResult, ...]:
+    """관문 밖을 볼 수 없는 실행(고객 PC 의 CLI, network=open)이면 떨어진 조회 조건을 실패가 아니라 보류로 바꿉니다 (② 12/28)."""
+    if snapshot.get("whole_agent", {}).get("network") != "open":
+        return results
+    codes = [r.passed is False and hold(c, trace, snapshot["tools"], context, held=False, observed=False)
+             for r, c in zip(results, conditions, strict=True)]
+    return tuple(replace(r, passed=None, evidence={}, undecided=code) if code else r for r, code in zip(results, codes, strict=True))
+
+
 def _run(conn, grading_run_id):
     with queue.transaction(conn), conn.cursor(row_factory=dict_row) as cur:
         run = cur.execute("SELECT * FROM sa_grading_runs WHERE grading_run_id=%s", (grading_run_id,)).fetchone()
@@ -305,7 +316,7 @@ def _grade_rules(conn, run, trial_id, job) -> GradeItem | None:
         if not unreadable:
             try:
                 # 기록 오류(TraceError)만 풀이 탓입니다. 조건·코드 결함은 그대로 올려 채점을 멈춥니다.
-                results = check_conditions(conditions, trace, context)
+                results = hold_unseen(check_conditions(conditions, trace, context), conditions, trace, context, trial["config_snapshot"])
                 policy_results = check_policy(
                     policy, trace, policy_ctx=policy_context(trial["config_snapshot"]), **context
                 )

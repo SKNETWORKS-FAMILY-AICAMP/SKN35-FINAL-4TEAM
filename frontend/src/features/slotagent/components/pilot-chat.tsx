@@ -27,9 +27,9 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
       if (e instanceof ApiError && e.code === "secret_detected") {
         retry.current = null;
         setText("");
-        setError("API 키나 비밀키로 보이는 값이 있어 목표 입력이 차단됐어요. 키 없이 다시 입력해 주세요.");
+        setError("API 키나 비밀키로 보이는 값이 있어 목표 입력이 차단되었습니다. 키 없이 다시 입력해 주십시오.");
       } else {
-        setError(`${(e as Error).message} 승인 처리 여부를 확인할 수 없다면 같은 요청으로 재시도하고, 계속 실패하면 담당자에게 문의해 주세요.`);
+        setError(`${(e as Error).message} 승인 처리 여부를 확인할 수 없다면 같은 요청으로 재시도하고, 계속 실패하면 담당자에게 문의해 주십시오.`);
       }
     }
     finally { setBusy(false); }
@@ -57,7 +57,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
     <h2>SlotBot으로 실험 준비</h2>
     {error && <p role="alert" className="err">{error}</p>}
     {!pending && handoff && <div>
-      <p>실험 #{handoff.experiment_id}의 비교 맥락을 이어받아요.</p>
+      <p>실험 #{handoff.experiment_id}의 비교 맥락을 이어받습니다.</p>
       {handoff.goal && <p>이전 목표: {handoff.goal}</p>}
       <p>현재 요청: {handoff.request}</p>
       {handoff.priority && <p>우선 기준: {priorityLabel[handoff.priority] ?? handoff.priority}</p>}
@@ -67,7 +67,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
       </Button></div>
     </div>}
     {!pending && context && <form onSubmit={(event) => { event.preventDefault(); beginGoal(); }}>
-      <div className="field"><label htmlFor="pilot-chat-goal">무엇을 비교하고 싶나요?</label>
+      <div className="field"><label htmlFor="pilot-chat-goal">무엇을 비교하고 싶습니까?</label>
         <input id="pilot-chat-goal" value={text} maxLength={500} onChange={(event) => setText(event.target.value)} /></div>
       <div className="slotbot-answer-actions"><Button type="submit" disabled={busy || !text.trim()}>목표 보내기</Button></div>
     </form>}
@@ -82,8 +82,8 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
         <p>후보 {pending.summary.candidates.map((id) => `#${id}`).join(", ")} · 문항 {pending.summary.n_tasks}개 · 반복 {pending.summary.reps}회 · 총 {pending.summary.trials}회</p>
         {pending.summary.reason && <p>{pending.summary.reason}</p>}
       </>}
-      {pending?.kind === "draft" && <p>실험 #{pending.experiment_id} 초안을 저장했어요.</p>}
-      {pending?.kind === "blocked" && <p>대화가 중단됐어요. ({pending.error.code})</p>}
+      {pending?.kind === "draft" && <p>실험 #{pending.experiment_id} 초안을 저장했습니다.</p>}
+      {pending?.kind === "blocked" && <p>대화가 중단되었습니다. ({pending.error.code})</p>}
     </div>
     {(pending?.kind === "goal" || pending?.kind === "plan") && <div className="slotbot-answer-actions gap-2 flex-wrap">
       <Button disabled={busy} onClick={() => answer("approve")}>{pending.kind === "goal" ? "목표 확인" : "계획 승인 및 초안 저장"}</Button>

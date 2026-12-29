@@ -3,7 +3,7 @@ import random
 
 from slotagent.common import contracts, queue
 from slotagent.common.checks import CheckError
-from slotagent.engine import advance
+from slotagent.engine import advance, eng_cli
 from slotagent.engine.eng_tool_check import check_practice_tools
 
 
@@ -48,23 +48,24 @@ def lock_and_enqueue(conn, experiment_id: int) -> dict:
         if row is None:
             raise CheckError("not_found", ["실험이 없습니다."])
         if row[0] == "draft":
-            # 러너로 등록한 에이전트의 풀이는 플랫폼 워커가 아니라 러너가 가져갑니다.
+            # 러너로 등록한 에이전트의 풀이는 플랫폼 워커가 아니라 러너가, 고객 PC 의 에이전트 풀이는 원격 관문이 가져갑니다.
             connection = conn.execute(
                 """SELECT v.connection_type FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id)
                    WHERE e.experiment_id=%s""",
                 (experiment_id,),
             ).fetchone()[0]
-            source = "runner" if connection == "runner" else "platform"
+            source = {"runner": "runner", "cli": "gateway"}.get(connection, "platform")
             if source == "runner":
                 _reject_runner_test_space(conn, experiment_id)
+            eng_cli.check_experiment(conn, experiment_id)
             check_practice_tools(conn, experiment_id)
             conn.execute("SELECT lock_experiment(%s)", (experiment_id,))
             trials = conn.execute(
                 "SELECT trial_id, task_id, rep, batch_no FROM sa_trials WHERE experiment_id=%s ORDER BY trial_id",
                 (experiment_id,),
             ).fetchall()
-            if source == "runner":
-                conn.execute("UPDATE sa_trials SET record_source='runner' WHERE experiment_id=%s", (experiment_id,))
+            if source != "platform":
+                conn.execute("UPDATE sa_trials SET record_source=%s WHERE experiment_id=%s", (source, experiment_id))
             for trial_id in run_order(experiment_id, trials):
                 advance.enqueue_trial(conn, trial_id, source)
             advance.mark_running(conn, experiment_id)

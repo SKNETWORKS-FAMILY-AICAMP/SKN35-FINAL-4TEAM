@@ -164,7 +164,7 @@ function StepperIndicator({ className, children, ...props }: ComponentProps<"spa
       {state === "complete" ? (
         <>
           <CheckIcon aria-hidden="true" strokeWidth={3} />
-          <span className="sr-only">{step + 1}</span>
+          <span className="sr-only">{children ?? step + 1}</span>
         </>
       ) : (
         (children ?? step + 1)

@@ -14,6 +14,7 @@ from test_eng_worker import experiment as experiment
 from slotagent.api import eng_auth
 from slotagent.api.eng_app import create_app
 from slotagent.common import session
+from slotagent.intake.runner_credentials import token_hash
 
 PUBLIC = "http://localhost:3000"
 
@@ -311,3 +312,37 @@ def test_withdrawal_ends_every_login_and_rejoining_gives_no_new_comparison(membe
     conn.execute("UPDATE sa_free_used_identities SET withdrawn_at=now() - interval '366 days'")
     assert rejoin() == [1, 2, 3]
     assert conn.execute("SELECT count(*) FROM sa_free_used_identities").fetchone()[0] == 0
+
+
+def test_only_plus_gets_a_download_address(member, monkeypatch):
+    """로그인 안 함·Free·구독 끝남은 주소를 못 받고, 받은 주소는 로그인 없이(uv) 10분만."""
+    from slotagent.api import eng_runner_package as package
+    conn, _, user, client = member
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", "x" * 40)
+    outside = TestClient(create_app(lambda: None))
+    assert outside.post("/api/runner/install").status_code == 401
+    assert client.post("/api/runner/install").status_code in (403, 422)
+    subscribe(conn, user)
+    path = client.post("/api/runner/install").json()["path"]
+    got = outside.get(path)
+    assert got.status_code == 200 and got.content == package.wheel() and path.endswith("-py3-none-any.whl")
+    subscribe(conn, user, "-1 second")
+    assert client.post("/api/runner/install").status_code in (403, 422)
+    until, signature = path.split("/")[-2].split(".")
+    for ticket in (f"{int(until) + 9999}.{signature}", f"{until}.x", until, "가.나", "."):   # 기한을 늘리거나 지어낸 표
+        assert outside.get(path.replace(f"{until}.{signature}", ticket)).status_code == 404
+    monkeypatch.setattr(package.time, "time", lambda: int(until) + 1)
+    assert outside.get(path).status_code == 404
+    monkeypatch.delenv("SLOTAGENT_AUTH_SECRET")
+    assert outside.get(path).status_code >= 500   # 비밀값이 없는 서버는 지어낸 표를 받지 않음
+
+
+def test_runner_token_tells_the_plan(member):
+    """토큰은 구독이 끝나도 남아 있어 요금제를 따로 물어봅니다."""
+    conn, _, user, client = member
+    conn.execute("""UPDATE sa_agents SET runner_token_hash=%s, runner_public_key=decode(repeat('00', 32), 'hex')
+                    WHERE agent_id=(SELECT min(agent_id) FROM sa_agents WHERE owner_id=%s)""", (token_hash("plan-token"), user))
+    ask = lambda token="plan-token": client.get("/runner/v1/plan", headers={"Authorization": f"Bearer {token}"})  # noqa: E731
+    assert ask().json() == {"plus": False} and ask("x").status_code == 401 and client.get("/runner/v1/plan").status_code == 401
+    subscribe(conn, user)
+    assert ask().json() == {"plus": True}

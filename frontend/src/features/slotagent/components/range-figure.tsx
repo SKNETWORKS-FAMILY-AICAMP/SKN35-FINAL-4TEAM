@@ -12,6 +12,6 @@ export function RangeFigure({ range }: { range: Range }) {
       <span className="end" style={{ left: at(range.from) }}>{signed(range.from, 1)}%p</span><span className="end" style={{ left: at(range.to) }}>{signed(range.to, 1)}%p</span>
       <em className="line-label five-label" style={{ left: at(-5) }}>허용 한도 −5%p</em><em className="line-label zero-label" style={{ left: at(0) }}>0 · 지금과 같음</em>
     </div>
-    <figcaption>정답률 차이가 흔들리는 범위는 {rangeText(range)}예요. 막대가 허용 한도(−5%p)보다 오른쪽에 있으면 크게 나빠지지 않는다는 뜻이에요. 예시 기록의 값이에요.</figcaption>
+    <figcaption>정답률 차이가 흔들리는 범위는 {rangeText(range)}입니다. 막대가 허용 한도(−5%p)보다 오른쪽에 있으면 크게 나빠지지 않는다는 뜻입니다. 예시 기록의 값입니다.</figcaption>
   </figure>;
 }

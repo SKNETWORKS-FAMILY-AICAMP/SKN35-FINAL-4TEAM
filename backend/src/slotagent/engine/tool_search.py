@@ -28,6 +28,19 @@ SEARCH_TOOL = {
     "origin": "builtin",
 }
 
+# 고객 PC 의 에이전트는 도구 목록을 처음 한 번만 읽는 것이 많아, 찾은 도구를 목록에 더하지 않고 이 도구로 부르게 합니다 (eng_gateway).
+USE = "use_found_tool"
+USE_TOOL = {
+    "name": USE,
+    "description": f"{SEARCH} 로 찾은 도구를 실행합니다. name 에 찾은 도구의 이름을, arguments 에 그 도구의 parameters 에 맞는 값을 적습니다.",
+    "parameters": {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["name", "arguments"],
+        "properties": {"name": {"type": "string", "minLength": 1}, "arguments": {"type": "object"}},
+    },
+}
+
 
 def tokenize(text: str) -> list[str]:
     """영문·숫자는 낱말(camelCase·snake_case 나눔, 복수형 s 뗌), 한글은 두 글자씩. 조사가 붙어도 겹치는 조각이 남습니다."""

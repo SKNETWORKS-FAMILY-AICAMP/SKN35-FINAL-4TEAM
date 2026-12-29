@@ -2,12 +2,14 @@
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
 from test_eng_queue import clean_queue as clean_queue
 from test_eng_queue import expire
 from test_eng_worker import dependencies
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
+from slotagent.api.eng_app import create_app
 from slotagent.common import queue
 from slotagent.common.checks import CheckError
 from slotagent.engine import advance, runner_queue
@@ -168,3 +170,20 @@ def test_runner_start_rejects_test_space_writes_until_runner_sends_them(experime
     assert err.value.code == "not_lockable" and "B:create_issue" in err.value.errors[0]
     assert one(conn, "SELECT status FROM sa_experiments WHERE experiment_id=%s", exp) == "draft"
     assert one(conn, "SELECT count(*) FROM sa_trials WHERE experiment_id=%s", exp) == 0
+
+
+def test_progress_screen_knows_the_runner_is_missing(runner, engine_db, monkeypatch):
+    conn, agent, exp, ids = runner
+    monkeypatch.delenv("SLOTAGENT_PUBLIC_URL", raising=False)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(conn.execute("SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0]))
+    client = TestClient(create_app(lambda: psycopg.connect(engine_db, autocommit=True)))
+    ask = lambda number=exp: client.get(f"/api/experiments/{number}/runner")  # noqa: E731
+    assert ask().json() == {"connection": "runner", "agent_id": agent, "linked": False, "waiting": True, "providers": ["openai"], "servers": ["github"]}
+    assert ask(ids["experiment"]).json() == {"connection": None}   # 서버가 푸는 실험
+    assert ask(10**9).status_code == 404
+    given = assign(conn, agent)
+    assert given and ask().json()["waiting"] is False   # 한 개를 푸는 중. 나머지가 줄에 있어도 기다리는 것이 아님
+    conn.execute("UPDATE sa_jobs SET lease_until=now()-interval '5 minutes', updated_at=now()-interval '5 minutes' WHERE lease_until IS NOT NULL")
+    assert ask().json()["waiting"] is True   # 풀다가 꺼진 러너
+    advance.stop_experiment(conn, exp, "user")
+    assert ask().json()["waiting"] is False

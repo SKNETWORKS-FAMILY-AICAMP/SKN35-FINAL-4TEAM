@@ -1,0 +1,94 @@
+"""Synthetic reproduction of AWS report visibility and analysis questions; no DB writes."""
+import json
+
+import pytest
+from langgraph.checkpoint.memory import InMemorySaver
+
+from slotagent.chatbot import insight_answer, results, router
+
+
+class Store:
+    def __init__(self, premise="A · HTTP MCP 포함: 고정 자료 아님"):
+        self.content = {"verdict": "hold", "premises": [premise],
+                        "candidates": [{"label": "A", "success": {"k": 1, "n": 1}}],
+                        "evidence": [{"comparison_id": 1, "text": "A 100%, B 100%"}],
+                        "detail": {"by_template": [{"label": "A", "template_code": "GITHUB_LIVE_CHECK", "k": 1, "n": 1}],
+                                   "tool_time_top": [{"tool": "list_branches", "label": "A", "calls": 1, "median_sec": 1.328, "total_sec": 1.328},
+                                                     {"tool": "list_branches", "label": "B", "calls": 1, "median_sec": 1.266, "total_sec": 1.266}]}}
+
+    def execute(self, sql, params):
+        if "SELECT 1 FROM sa_experiments" in sql:
+            self.rows = [(1,)]
+        elif "FROM sa_reports" in sql:
+            self.rows = [(14, self.content)]
+        else:
+            pytest.fail("restricted answer must not query raw trials: " + sql)
+        return self
+
+    def fetchone(self):
+        return self.rows[0]
+
+    def fetchall(self):
+        return self.rows
+
+
+@pytest.fixture
+def stored(monkeypatch):
+    monkeypatch.setattr(results, "final_analysis_id", lambda *_: 11)
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [{
+        "metric": "success_rate", "label": "B", "baseline_label": "A", "diff": 0.0,
+        "baseline_value": 1.0, "candidate_value": 1.0, "ci_low": -1.0, "ci_high": 1.0,
+        "ci_level": None, "n_templates": 1, "n_tasks": 1, "verdict": "hold", "reason": "신뢰구간 산출 불가",
+        "comparison_id": 1, "diagnostics": {}, "extra_needed": {"templates": 4219, "tasks": 4219, "cost_krw": 68288.45},
+    }])
+    return Store()
+
+
+@pytest.mark.parametrize("premise", ["A · HTTP MCP 포함: 고정 자료 아님", "B · stdio MCP: 고객 실행 환경"])
+@pytest.mark.parametrize("aspects", [["concise_summary"], ["success_rate", "verdict", "overview"], ["detectable"],
+                                    ["success_conclusion"], ["trial_records"], ["failed_trials", "paired_trials"]])
+def test_customer_display_policy_blocks_raw_values_and_trials(stored, premise, aspects):
+    stored.content["premises"] = [premise]
+    answer = results.answer(stored, 20, 1, "실험 결과", aspects=aspects, candidates=[])
+    rendered = json.dumps(answer, ensure_ascii=False)
+    assert "표시 제한" in rendered and "판단 보류" in rendered
+    assert "100%" not in rendered and "100.00%" not in rendered and "0.0%p" not in rendered
+    assert "GITHUB_LIVE_CHECK" not in rendered and not answer["trials"]
+
+
+def test_aws_six_turns_use_saved_aggregates_and_legacy_followup(stored):
+    graph = router.build(readers=router.Readers(result=lambda q: results.answer(
+        stored, q["experiment_id"], q["user_id"], q["text"], aspects=q["aspects"], candidates=q["candidates"],
+    ))).compile(checkpointer=InMemorySaver())
+    cases = [
+        ("이 실험의 결과를 후보별 성공률, 비용, 응답 시간과 최종 판정을 중심으로 설명해줘.", "표시 제한"),
+        ("그럼 왜 판단 보류야? 성능이 같다는 의미인지, 신뢰구간과 표본 수를 기준으로 설명해줘.", "평가 유형 1개"),
+        ("그럼 이 실험에서 A와 B가 사용한 도구의 호출 횟수와 시간 차이를 알려줘.", "1.328초"),
+        ("판단 보류를 해소하려면 추가로 몇 유형, 몇 문항이 필요하고 비용은 얼마나 예상돼?", "68,288.45원"),
+        ("이 실험의 도구 사용 차이를 보여줘.", "1.266초"),
+        ("이 실험의 추가 필요 문항 수를 알려줘.", "4219문항"),
+    ]
+    for i, (question, expected) in enumerate(cases):
+        reply = router.ask(graph, question, user_id=1, thread_id="result-review", context={"experiment_id": 20, "labels": ["A", "B"]} if i == 0 else None)
+        assert reply["route"] == "result", (i, question, reply)
+        data = reply["sections"][0]["data"]
+        assert data["experiment_id"] == 20
+        text = " ".join(data["metrics"])
+        assert expected in text, (question, reply)
+        assert "100%" not in text and "100.00%" not in text
+        if i in (3, 5):
+            assert "참고값(총비용 아님)" in text
+
+
+def test_practice_insight_cannot_bypass_customer_display_policy(stored, monkeypatch):
+    monkeypatch.setattr(insight_answer.insight, "problems", lambda *_: {"analysis_id": 11})
+    result = insight_answer.answer(stored, 20, 1, candidates=[], offer=True)
+    assert result["restricted_result"] and not result["improvement_offer"] and not result["trials"]
+    assert insight_answer.combine(result, {"metrics": ["100%"]}) == result
+
+
+def test_public_tool_aggregate_is_not_trial_sampling(stored):
+    stored.content["premises"] = ["연습용 서버 기준"]
+    answer = results.answer(stored, 20, 1, "도구 사용 차이", aspects=["tool_usage"], candidates=[])
+    assert "1.328초" in " ".join(answer["metrics"])
+    assert not answer["trials"]

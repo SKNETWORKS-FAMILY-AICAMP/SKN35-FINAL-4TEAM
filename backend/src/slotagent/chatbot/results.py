@@ -43,6 +43,66 @@ def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     return f"{line} · {VERDICTS.get(verdict, verdict)}" if include_verdict and verdict is not None else line
 
 
+def restricted_report(reports: list) -> bool:
+    """Match the web/PDF customer-data display policy; fail closed without a report."""
+    return not reports or any(
+        "HTTP MCP 포함" in premise or "고객 실행 환경" in premise
+        for _, content in reports for premise in content.get("premises", [])
+    )
+
+
+def _tool_lines(reports: list, labels: list[str], scoped: list[dict]) -> list[str]:
+    # The report already contains the grade-run aggregate; never infer counts from sample traces.
+    rows = next((c.get("detail", {}).get("tool_time_top", []) for _, c in reports
+                 if c.get("detail", {}).get("tool_time_top")), [])
+    selected = set(labels) | {row["baseline_label"] for row in scoped} if labels else set()
+    lines = []
+    for row in rows:
+        if selected and row["label"] not in selected:
+            continue
+        median = f"{row['median_sec']:.3f}초" if row.get("median_sec") is not None else "산출 불가"
+        total = f"{row['total_sec']:.3f}초" if row.get("total_sec") is not None else "산출 불가"
+        lines.append(f"{row['tool']} · 후보 {row['label']} · {row['calls']}회 · 중앙값 {median} · 합계 {total}")
+    return lines or ["저장된 도구별 호출 집계가 없어요."]
+
+
+def _restricted_answer(experiment_id, analysis_id, reports, scoped, chosen, aspects, labels):
+    """Allowlisted result projection: never emit raw success metrics, trial outcomes or free-text evidence."""
+    verdict = next((c.get("verdict") for _, c in reports if c.get("verdict")), None)
+    primary = [row for row in scoped if row["metric"] == "success_rate"]
+    if labels:
+        verdict_text = " · ".join(f"후보 {row['label']} {VERDICTS.get(row['verdict'], row['verdict'])}"
+                                  for row in primary if row.get("verdict"))
+    else:
+        verdict_text = VERDICTS.get(verdict)
+    metrics = [f"실험 #{experiment_id} 핵심 결과"] if "concise_summary" in aspects else []
+    if verdict_text:
+        metrics.append(f"종합 판정: {verdict_text}")
+    metrics.append("고객 자료 평가: 성공률, 정답 건수, 차이 및 신뢰구간 수치는 표시 제한 대상입니다. 최종 판정은 성능이 같다는 의미가 아닙니다."
+                   if reports else "저장된 리포트가 없어 결과 표시 정책을 확인할 수 없습니다. 비교 수치는 표시하지 않아요.")
+    if reports:
+        for row in primary:
+            n = row.get("n_templates")
+            if row.get("verdict") == "hold" and n is not None and n < 2:
+                metrics.append(f"후보 {row['label']} · 판단 보류: 평가 유형 {n}개라 신뢰구간을 산출할 수 없습니다. 추가 확인이 필요합니다.")
+        for metric, title in (("cost_per_success", "성공 1건당 비용"), ("latency_p50", "응답 시간")):
+            if metric not in chosen and not set(aspects) & {"overview", "concise_summary"}:
+                continue
+            available = [row for row in scoped if row["metric"] == metric and row.get("diff") is not None and row.get("n_tasks", 0) > 0]
+            metrics.extend([metric_line(row, include_verdict=False) for row in available] or [f"{title} · 산출 불가 · 저장된 비교 수치가 없어요."])
+        if "tool_usage" in aspects:
+            metrics.extend(_tool_lines(reports, labels, scoped))
+            metrics.append("저장된 채점 완료 시행의 도구별 집계(상위 10개 기록)이며 전체 응답 시간과는 다릅니다.")
+        if "next_experiment" in aspects:
+            metrics.extend(statistic_lines(primary, {"next_experiment"}))
+        if set(aspects) & {"problem_analysis", "improve_candidate", "trial_records", "paired_trials", "failed_trials", "cause"}:
+            metrics.append("고객 자료의 개별 시행 성공·실패 및 문제점 관찰 기록은 표시하지 않아요.")
+    return {"experiment_id": experiment_id, "analysis_id": analysis_id,
+            "report_ids": [rid for rid, _ in reports], "verdict": None, "focused": True,
+            "diagnostic_only": True, "restricted_result": True, "metrics": list(dict.fromkeys(metrics)),
+            "notes": [], "trials": []}
+
+
 def answer(
     conn, experiment_id: int, user_id: int, question: str, *,
     aspects: list[str] | None = None, candidates: list[str] | None = None,
@@ -111,6 +171,20 @@ def answer(
             "metrics": [], "notes": [], "trials": [],
         }
 
+    reports = conn.execute(
+        """SELECT report_id, content FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s
+           ORDER BY CASE kind WHEN 'unified' THEN 0 WHEN 'one_pager' THEN 1 ELSE 2 END, report_id""",
+        (experiment_id, analysis_id),
+    ).fetchall()
+    if restricted_report(reports):
+        comparisons = [{**row, "metric": METRIC_ALIASES.get(row["metric"], row["metric"])}
+                       for row in comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)] if reports else []
+        labels = candidates or []
+        alternatives = {row["label"] for row in comparisons if row["label"] in labels}
+        scoped = [row for row in comparisons if not labels or row["label"] in alternatives
+                  or (not alternatives and row["baseline_label"] in labels)]
+        return _restricted_answer(experiment_id, analysis_id, reports, scoped, chosen, aspects or ["overview"], labels)
+
     if (detectable_question and not hold_question and not statistics
             and not set(aspects or ()) & {"forbidden_actions", "trial_records", "failed_trials", "cause"}):
         rows = conn.execute(
@@ -135,11 +209,6 @@ def answer(
                 "metrics": notes, "notes": [], "trials": [],
             }
 
-    reports = conn.execute(
-        """SELECT report_id, content FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s
-           ORDER BY CASE kind WHEN 'unified' THEN 0 WHEN 'one_pager' THEN 1 ELSE 2 END, report_id""",
-        (experiment_id, analysis_id),
-    ).fetchall()
     comparisons = [
         {**row, "metric": METRIC_ALIASES.get(row["metric"], row["metric"])}
         for row in comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)
@@ -149,6 +218,11 @@ def answer(
         if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
     })
     scoped = [row for row in comparisons if not candidate_labels or row["label"] in candidate_labels]
+    if "tool_usage" in (aspects or ()):
+        return {"experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
+                "verdict": None, "diagnostic_only": True, "focused": True,
+                "metrics": _tool_lines(reports, candidate_labels, scoped),
+                "notes": ["저장된 채점 완료 시행의 도구별 집계(상위 10개 기록)이며 전체 응답 시간과는 다릅니다."], "trials": []}
     if set(aspects or ()) == {"concise_summary"}:
         verdict = next((content.get("verdict") for _, content in reports if content.get("verdict")), None)
         details = [f"실험 #{experiment_id} 핵심 결과"]

@@ -19,14 +19,14 @@ export function AgentLimitDialog({ open, onClose }: { open: boolean; onClose: ()
   }, [open]);
   return <dialog ref={dialog} className="confirm-dialog limit-dialog" aria-labelledby={id} aria-describedby={`${id}-body`}
     onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
-    <h2 id={id}>에이전트를 더 등록하려면 Plus로 업그레이드해 주세요</h2>
+    <h2 id={id}>에이전트를 더 등록하려면 Plus로 업그레이드해 주십시오</h2>
     <div id={`${id}-body`}>
-      <p>Free 요금제는 에이전트를 {FREE_AGENT_LIMIT}개까지 등록할 수 있어요.<br />Plus는 개수 제한 없이 등록할 수 있어요.</p>
-      <p className="small muted">쓰지 않는 에이전트를 삭제해도 자리가 생겨요.</p>
+      <p>Free 요금제는 에이전트를 {FREE_AGENT_LIMIT}개까지 등록할 수 있습니다.<br />Plus는 개수 제한 없이 등록할 수 있습니다.</p>
+      <p className="small muted">쓰지 않는 에이전트를 삭제해도 자리가 생깁니다.</p>
     </div>
     <div className="confirm-actions">
       <Button variant="outline" autoFocus onClick={() => dialog.current?.close()}>닫기</Button>
-      <Button asChild><Link href="/pricing">Plus로 업그레이드</Link></Button>
+      <Button asChild><Link href="/checkout">Plus로 업그레이드</Link></Button>
     </div>
   </dialog>;
 }
@@ -43,13 +43,13 @@ export function PlusCompareDialog({ open, onClose }: { open: boolean; onClose: (
   }, [open]);
   return <dialog ref={dialog} className="confirm-dialog limit-dialog" aria-labelledby={id} aria-describedby={`${id}-body`}
     onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
-    <h2 id={id}>다른 에이전트와 비교하려면 Plus로 업그레이드해 주세요</h2>
+    <h2 id={id}>다른 에이전트와 비교하려면 Plus로 업그레이드해 주십시오</h2>
     <div id={`${id}-body`}>
-      <p>Free 요금제는 내 에이전트의 도구를 바꿔 평가할 수 있어요.<br />Plus는 내 다른 에이전트, 다른 사용자의 에이전트, 외부 CLI 에이전트와도 비교할 수 있어요.</p>
+      <p>Free 요금제는 내 에이전트의 도구를 바꿔 평가할 수 있습니다.<br />Plus는 내 다른 에이전트, 다른 사용자의 에이전트, 외부 CLI 에이전트와도 비교할 수 있습니다.</p>
     </div>
     <div className="confirm-actions">
       <Button variant="outline" autoFocus onClick={() => dialog.current?.close()}>닫기</Button>
-      <Button asChild><Link href="/pricing">Plus로 업그레이드</Link></Button>
+      <Button asChild><Link href="/checkout">Plus로 업그레이드</Link></Button>
     </div>
   </dialog>;
 }

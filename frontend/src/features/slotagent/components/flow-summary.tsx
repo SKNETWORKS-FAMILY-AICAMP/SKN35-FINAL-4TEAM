@@ -10,22 +10,22 @@ export function FlowSummary({ step, agentName, ids, preference, design }: {
   const unitCost = (ids ?? []).reduce((sum, id) => sum + candidates[id].perRun, 0);
   const estimate = design ? unitCost * design.tasks * design.repeats : 0;
   const over = valid && !!design && estimate > design.budget;
-  const later = (n: number) => <dd className="is-empty">{n}단계에서 정해요</dd>;
+  const later = (n: number) => <dd className="is-empty">{n}단계에서 정합니다</dd>;
   return <aside className="card flow-summary" aria-labelledby="flow-summary-title">
     <h2 id="flow-summary-title">이번 비교</h2>
     <dl>
-      <div><dt>에이전트</dt>{agentName ? <dd>{agentName}</dd> : <dd className="is-empty">아직 안 골랐어요</dd>}</div>
-      <div><dt>함께 시험할 도구</dt>{step >= 1 && ids ? <dd>{ids.length > 1 ? ids.map((id) => `${candidates[id].name} ${candidates[id].size}개`).join(" · ") : "후보를 골라 주세요"}</dd> : later(2)}</div>
+      <div><dt>에이전트</dt>{agentName ? <dd>{agentName}</dd> : <dd className="is-empty">아직 안 골랐습니다</dd>}</div>
+      <div><dt>함께 시험할 도구</dt>{step >= 1 && ids ? <dd>{ids.length > 1 ? ids.map((id) => `${candidates[id].name} ${candidates[id].size}개`).join(" · ") : "후보를 골라 주십시오"}</dd> : later(2)}</div>
       <div><dt>가장 중요한 것</dt>{step >= 2 && preference ? <dd>{PREFERENCE_SHORT[preference] ?? preference}</dd> : later(3)}</div>
-      <div><dt>규모</dt>{step >= 2 && design && ids ? <dd>{valid ? `${design.tasks}문제 × ${design.repeats}번 × 도구 ${ids.length}개 = ${design.tasks * design.repeats * ids.length}번` : "입력을 확인해 주세요"}</dd> : later(3)}</div>
+      <div><dt>규모</dt>{step >= 2 && design && ids ? <dd>{valid ? `${design.tasks}문제 × ${design.repeats}번 × 도구 ${ids.length}개 = ${design.tasks * design.repeats * ids.length}번` : "입력을 확인해 주십시오"}</dd> : later(3)}</div>
     </dl>
     {step >= 2 && design && <div className={`flow-cost${over ? " over" : ""}`}>
       <span>예상 비용</span>
-      <b>{valid ? `약 ${won(estimate)}` : "입력하면 계산해요"}</b>
+      <b>{valid ? `약 ${won(estimate)}` : "입력하면 계산합니다"}</b>
       {valid && <span className="flow-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (estimate / design.budget) * 100)}%` }} /></span>}
       {valid && <small>예산 {won(design.budget)} {over ? "초과" : "안"}</small>}
     </div>}
-    <p className="flow-zero">예시 기록이라 실제로 나가는 돈은 0원이에요.</p>
-    {step >= 2 && <p className="flow-note">예상 비용은 예시 기록에서 도구마다 1번 답할 때 든 평균 비용 × 문제 수 × 반복 횟수예요. 실제 견적이 아니고, 바꿔도 예시 결과의 숫자는 그대로예요.</p>}
+    <p className="flow-zero">예시 기록이라 실제로 나가는 돈은 0원입니다.</p>
+    {step >= 2 && <p className="flow-note">예상 비용은 예시 기록에서 도구마다 1번 답할 때 든 평균 비용 × 문제 수 × 반복 횟수입니다. 실제 견적이 아니고, 바꿔도 예시 결과의 숫자는 그대로입니다.</p>}
   </aside>;
 }

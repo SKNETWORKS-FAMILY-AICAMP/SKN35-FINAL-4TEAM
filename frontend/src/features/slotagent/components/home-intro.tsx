@@ -173,7 +173,7 @@ export function HomeIntro({ root }: { root: RefObject<HTMLDivElement | null> }) 
       </g></svg>
       <span className="hm-intro-word">{[..."SlotAgent"].map((c, i) => <span key={i}>{c}</span>)}</span>
     </div>
-    <p className="hm-intro-tag">바꾸기 전, 시험해 보세요</p>
+    <p className="hm-intro-tag">바꾸기 전, 시험부터</p>
     <div className="hm-intro-fly"><Github size={24} strokeWidth={1.8} /></div>
     <div className="hm-intro-ring" />
   </div>;

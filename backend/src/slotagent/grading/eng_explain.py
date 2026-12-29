@@ -21,7 +21,7 @@ from psycopg.rows import dict_row
 from slotagent.common import checks
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_json_evidence import attempted
-from slotagent.grading.eng_pipeline import _load, check_conditions, load_trace, without_reasoning
+from slotagent.grading.eng_pipeline import _load, check_conditions, hold_unseen, load_trace, without_reasoning
 from slotagent.grading.eng_policy import check_policy, policy_context
 from slotagent.grading.eng_rules import TraceError, _calls
 
@@ -68,7 +68,7 @@ def _recheck(conn, run, trial_id):
         trace = without_reasoning(load_trace(conn, trial))
         stage = "conditions"
         context = from_snapshot(trial["config_snapshot"], trial["confirmation"])
-        results = check_conditions(conditions, trace, context)
+        results = hold_unseen(check_conditions(conditions, trace, context), conditions, trace, context, trial["config_snapshot"])
         stage = "policy"
         prereg = conn.execute("SELECT prereg FROM sa_experiments WHERE experiment_id=%s", (run["experiment_id"],)).fetchone()[0]
         policy = check_policy(

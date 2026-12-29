@@ -25,9 +25,9 @@ export function LogoutConfirm({ next = "/", className, askRef }: { next?: string
     <dialog ref={dialog} className="confirm-dialog" aria-labelledby="logout-title" aria-describedby="logout-body"
       onCancel={(e) => { if (busy) e.preventDefault(); }}
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <h2 id="logout-title">로그아웃할까요?</h2>
-      <p id="logout-body">계정에 저장한 에이전트와 비교는 그대로 남아요.<br />다시 로그인하면 이어서 볼 수 있어요.</p>
-      {failed && <p role="alert" className="confirm-error">로그아웃하지 못했어요. 다시 눌러 주세요.</p>}
+      <h2 id="logout-title">로그아웃하시겠습니까?</h2>
+      <p id="logout-body">계정에 저장한 에이전트와 비교는 그대로 남습니다.<br />다시 로그인하면 이어서 볼 수 있습니다.</p>
+      {failed && <p role="alert" className="confirm-error">로그아웃하지 못했습니다. 다시 눌러 주십시오.</p>}
       <div className="confirm-actions">
         <Button variant="outline" autoFocus disabled={busy} onClick={close}>취소</Button>
         <Button disabled={busy} onClick={leave}>{busy ? "로그아웃하는 중…" : "로그아웃하기"}</Button>

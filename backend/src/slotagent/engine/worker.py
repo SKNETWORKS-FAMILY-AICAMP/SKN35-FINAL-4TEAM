@@ -24,11 +24,12 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import Price, add_cost
 from slotagent.common.snapshot import HARNESS_VERSION, model_names, trial_seed
 from slotagent.engine import advance
-from slotagent.engine.costs import record_trial_cost
+from slotagent.engine.costs import is_recorded, record_trial_cost, recorded_costs
 from slotagent.engine.loop import Dependencies, RunCancelled, RunResult, run_agent
 
 # 시도 사이 대기(초). 시도마다 잠금 대기 상한이 따로 있습니다.
 FINAL_SAVE_DELAYS = (0.5, 1, 2, 4)
+OWNER_CHECK_SEC = 2.0
 
 
 def run_trial(
@@ -82,7 +83,7 @@ def run_trial(
 
 def _start_trial(conn, trial_id, deps, job, source="platform"):
     """시작 검사와 running 표시를 한 트랜잭션으로. 실행하지 않을 풀이면 None (작업은 이미 끝냄).
-    source = 실행하는 쪽(sa_trials.record_source). 러너 배정은 deps 없이 부릅니다 (engine/runner_queue)."""
+    source = 실행하는 쪽(sa_trials.record_source). 러너·관문 배정은 deps 없이 부릅니다 (engine/runner_queue, engine/eng_cli_gateway)."""
     with queue.transaction(conn):
         if job is not None:
             if job["kind"] != queue.TRIAL_KINDS[source] or job["payload"]["trial_id"] != trial_id:
@@ -115,9 +116,13 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
         if row["record_source"] != source:
             raise ValueError("러너·고객 기록은 전용 수신 경로를 사용하세요.")
         external = _is_external(snap)
-        if source != "platform" and "whole_agent" in snap:
+        if source == "runner" and "whole_agent" in snap:
             raise ValueError("에이전트 전체 비교는 러너로 실행하지 않습니다.")
-        if external:
+        if (source == "gateway") != (external and snap["whole_agent"]["network"] == "open"):
+            raise ValueError("고객 PC 에서 도는 에이전트의 풀이만 관문으로 실행합니다.")
+        if source == "gateway":   # 모델을 고객 쪽에서 직접 불러 가격을 모름
+            price_id, price, missing = {}, {}, False
+        elif external:
             from slotagent.engine.eng_external import check_runnable
 
             found = {m["name"]: _price(conn, m["name"]) for m in check_runnable(snap["whole_agent"])}
@@ -180,25 +185,39 @@ def _release_attempt(conn, trial_id, attempt, experiment_id):
 def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, cancel_signals=(), agents=None):
     trial_id = row["trial_id"]
 
+    def lost_in_transaction() -> bool:
+        # 읽기만 합니다. 작업 행을 잠그면 임대 연장이 기다리다 만료될 수 있습니다. 저장은 queue.guard 로 잠그고 다시 봅니다.
+        lease = (job["job_id"], job["attempts"], job["leased_by"]) if job is not None else (None, None, None)
+        return conn.execute(
+            """SELECT 1 FROM sa_trials t JOIN sa_experiments e USING (experiment_id)
+               WHERE t.trial_id=%s AND t.status='running' AND t.attempt=%s AND e.status IN ('locked','running')
+                 AND (%s::bigint IS NULL OR EXISTS (SELECT 1 FROM sa_jobs WHERE job_id=%s AND status='leased'
+                      AND attempts=%s AND leased_by=%s AND lease_until>clock_timestamp()))""",
+            (trial_id, row["attempt"], lease[0], *lease),
+        ).fetchone() is None
+
     def owner_lost() -> bool:
         with queue.transaction(conn):
-            if job is not None:
-                try:
-                    queue.guard(conn, job)
-                except queue.LeaseLost:
-                    return True
-            current = conn.execute(
-                """SELECT t.status,t.attempt,e.status FROM sa_trials t JOIN sa_experiments e USING (experiment_id)
-                   WHERE t.trial_id=%s""",
-                (trial_id,),
-            ).fetchone()
-        return current is None or current[:2] != ("running", row["attempt"]) or current[2] not in {"locked", "running"}
+            return lost_in_transaction()
+
+    checked = None
 
     def cancelled() -> bool:
-        return deps.cancelled() or queue.retry_transient(owner_lost)
+        # 모델·도구 호출 앞뒤마다 불려, 먼 DB 에서는 풀이 시간의 3분의 1을 씀. 취소는 최대 OWNER_CHECK_SEC 늦게 알아챔.
+        # 모델 호출의 앞뒤와 결과 저장 앞에서는 늘 다시 확인합니다. 밖으로 쓰기를 보내는 실행은 매번 확인합니다.
+        nonlocal checked
+        if deps.cancelled():
+            return True
+        if deps.send_write is None and checked is not None and time.monotonic() - checked < OWNER_CHECK_SEC:
+            return False
+        lost = queue.retry_transient(owner_lost)
+        checked = None if lost else time.monotonic()
+        return lost
 
     def model_received(span):
         # 임대 상실 뒤 도착한 응답도 비용은 보존합니다. 결과 펜싱과 분리합니다.
+        nonlocal checked
+        checked = None   # 응답을 기다리는 동안 중단됐을 수 있음
         record_trial_cost(
             conn,
             trial_id=trial_id,
@@ -212,13 +231,20 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
     def before_model_call(reserved=0):
         # 보고서 ⑨: 시작 전 한 번만 보면 진행 중 풀이가 예산을 계속 넘김. 새 호출마다 커밋된 장부 합으로 확인.
         # shortcut: 예약 장부 없음 → 확인을 통과한 동시 호출(풀이·판정)의 비용만큼은 넘을 수 있음. 상한 보장이 필요하면 예약 칸 추가
+        nonlocal checked
+
         def budget_ok():
             with queue.transaction(conn):
-                return advance.check_budget(conn, row["experiment_id"], reserved)   # 넘었으면 실험 stopped(budget)까지 커밋
+                if not advance.check_budget(conn, row["experiment_id"], reserved):   # 넘었으면 실험 stopped(budget)까지 커밋
+                    return False
+                if lost_in_transaction():   # 예산을 보는 동안 중단·만료됐을 수 있어 호출 바로 앞에서 봄
+                    raise RunCancelled("풀이가 취소됐거나 현재 시도의 소유권을 잃었습니다.")
+                return True
 
         ok = queue.retry_transient(budget_ok)
         if not ok:
             raise RunCancelled("예산에 도달해 새 모델 호출을 보내지 않습니다.")
+        checked = time.monotonic()
 
     external, extra = _is_external(snap), None
     if external and (agents is None or stdio is None):
@@ -302,13 +328,14 @@ def _save_result(conn, row, trace, outcome, price_id, job, extra=None):
         if current != ("running", row["attempt"]):
             raise RunCancelled("현재 시도의 소유권을 잃어 결과를 저장하지 않습니다.")
         total_cost, span_ids = Decimal(0), {}
-        for span in trace["spans"]:
-            attrs = dict(span.get("attributes", {}))
-            span_ids[span["seq"]] = conn.execute(
+        spans = [(span, dict(span.get("attributes", {}))) for span in trace["spans"]]
+        # 실험 행을 잠근 동안이라 span 을 한 번에 보냅니다 (하나씩 보내면 다른 워커의 시작·저장이 그만큼 기다림).
+        with conn.cursor() as cur:
+            cur.executemany(
                 """INSERT INTO sa_spans(trial_id,attempt,seq,kind,name,started_at,duration_sec,wait_sec,
                    in_tokens,out_tokens,output,tool_args,tool_result,error,attributes)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING span_id""",
-                (
+                [(
                     trial_id,
                     row["attempt"],
                     span["seq"],
@@ -324,18 +351,19 @@ def _save_result(conn, row, trace, outcome, price_id, job, extra=None):
                     span.get("tool_result"),
                     span.get("error"),
                     Jsonb(attrs),
-                ),
-            ).fetchone()[0]
+                ) for span, attrs in spans],
+                returning=True,
+            )
+            for span, _ in spans:   # 결과는 넣은 순서대로 하나씩
+                span_ids[span["seq"]] = cur.fetchone()[0]
+                cur.nextset()
+        recorded = recorded_costs(conn, trial_id, row["attempt"])
+        for span, attrs in spans:
             if span["kind"] == "llm" and "in_tokens" in span:
                 total_cost = add_cost(total_cost, Decimal(attrs["cost_krw"]))
-                record_trial_cost(
-                    conn,
-                    trial_id=trial_id,
-                    attempt=row["attempt"],
-                    span=span,
-                    experiment_id=row["experiment_id"],
-                    price_setting_id=_price_id(price_id, span),
-                )
+                receipt = {"span": span, "experiment_id": row["experiment_id"], "price_setting_id": _price_id(price_id, span)}
+                if not is_recorded(recorded, **receipt):   # 없으면 넣고, 값이 다르면 여기서 오류
+                    record_trial_cost(conn, trial_id=trial_id, attempt=row["attempt"], **receipt)
         # DB 트리거가 running 상태와 현재 시도의 span인지 확인하므로 풀이 상태를 바꾸기 전에 넣습니다.
         for intent in trace["write_intents"]:
             conn.execute(

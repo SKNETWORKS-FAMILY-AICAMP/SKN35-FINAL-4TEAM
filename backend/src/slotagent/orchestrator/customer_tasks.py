@@ -304,20 +304,40 @@ def compare(data: dict, setups: list[dict], **options) -> dict:
     return compare_snapshots(data, {s["label"]: snapshot(data, s) for s in setups}, **options)
 
 
-def compare_snapshots(data: dict, snaps: dict[str, dict], *, reps: int, model, price: dict, meter: Meter, workers: int = 2) -> dict:
-    """확인한 문제만 구성마다 reps 번. 실행 앞뒤로 자료가 바뀐 문제는 빼고 셉니다."""
+def ready(data: dict) -> list[dict]:
+    """확인한 문항. 확정한 정답이 지금 자료와 다르면 시작하지 않습니다."""
     chosen = [t for t in data["tasks"] if t.get("approved") is True]
     if not chosen:
         raise TaskError("확인한 문제가 없습니다. 문제와 정답을 보고 approved 를 true 로 바꿔 주세요.")
-    if len(snaps) < 2:
-        raise TaskError("이름이 서로 다른 구성이 2개 이상 필요합니다.")
     if before := changed(data, chosen):
         raise TaskError(f"확정한 정답과 지금 자료가 다릅니다: {', '.join(sorted(before))}. 다시 확인해 주세요.")
-    with tempfile.TemporaryDirectory() as folder:   # 문항 검사(빈 답 통과, 조건 모양)를 기존 코드로 한 번에
+    return chosen
+
+
+def open_pack(data: dict, chosen: list[dict]) -> StdioPack:
+    """문항 검사(빈 답 통과, 조건 모양)를 기존 코드로 한 번에."""
+    with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "pack.json"
         path.write_text(json.dumps({"servers": data["servers"], "tools": data["tools"], "tasks": [
             {k: v for k, v in t.items() if k not in ("approved", "evidence")} for t in chosen]}, ensure_ascii=False), encoding="utf-8")
-        pack = StdioPack(path)
+        return StdioPack(path)
+
+
+def judge(task: dict, trace: dict, tools: list[dict], graded: dict) -> dict:
+    status = "pass" if graded["rule_success"] else "pending" if graded["failure_reason"] in ("data_not_frozen", "rule_undecidable") else "fail"
+    # 주소 서버의 정답 조건은 보류가 맞지만(② 결정), 확정한 정답과 같은지는 참고로 따로 남김. 성공으로 세지 않음
+    same = status == "pass" if status != "pending" else (
+        _grade(task, trace, tools, True)["rule_success"] if graded["failure_reason"] == "data_not_frozen" else None)
+    return {"status": status, "matches": same, "reason": trace.get("outcome_reason") or graded["failure_reason"], "answer": trace["final_answer"],
+            "tool_calls": sum(s["kind"] == "tool" for s in trace["spans"])}
+
+
+def compare_snapshots(data: dict, snaps: dict[str, dict], *, reps: int, model, price: dict, meter: Meter, workers: int = 2) -> dict:
+    """확인한 문제만 구성마다 reps 번. 실행 앞뒤로 자료가 바뀐 문제는 빼고 셉니다."""
+    if len(snaps) < 2:
+        raise TaskError("이름이 서로 다른 구성이 2개 이상 필요합니다.")
+    chosen = ready(data)
+    pack = open_pack(data, chosen)
     jobs = [(label, code, rep) for code in pack.tasks for rep in range(1, reps + 1) for label in snaps]
     random.Random(0).shuffle(jobs)
 
@@ -336,14 +356,7 @@ def compare_snapshots(data: dict, snaps: dict[str, dict], *, reps: int, model, p
         if not isinstance(_object(trace["final_answer"]), dict):
             trace["final_answer"] = None   # 글로만 답한 것은 관문과 같이 미제출(실패)로 셈
         graded = _grade(task, trace, snap["tools"], True, held=pack.environment == "customer_http")
-        status = "pass" if graded["rule_success"] else "pending" if graded["failure_reason"] in ("data_not_frozen", "rule_undecidable") else "fail"
-        # 주소 서버의 정답 조건은 보류가 맞지만(② 결정), 확정한 정답과 같은지는 참고로 따로 남김. 성공으로 세지 않음
-        same = status == "pass" if status != "pending" else (
-            _grade(task, trace, snap["tools"], True)["rule_success"] if graded["failure_reason"] == "data_not_frozen" else None)
-        spans = trace["spans"]
-        return {**row, "status": status, "matches": same, "reason": trace.get("outcome_reason") or graded["failure_reason"], "answer": trace["final_answer"],
-                "cost_krw": float(sum(map(_cost, spans))),
-                "tool_calls": sum(s["kind"] == "tool" for s in spans)}
+        return {**row, **judge(task, trace, snap["tools"], graded), "cost_krw": float(sum(map(_cost, trace["spans"])))}
 
     with ThreadPoolExecutor(workers) as pool:
         rows = sorted(pool.map(one, jobs), key=lambda r: (r["task"], r["label"], r["rep"]))
@@ -362,7 +375,7 @@ def summarize(rows: list[dict], labels: list[str], moved: set[str]) -> dict:
         mine = [r for r in judged if r["label"] == label and r["task"] in full]
         out["setups"][label] = {
             "passed": sum(r["matches"] for r in mine), "tried": len(mine),
-            "avg_cost_krw": round(sum(r["cost_krw"] for r in mine) / len(mine), 2) if mine else None,
+            "avg_cost_krw": round(sum(r["cost_krw"] for r in mine) / len(mine), 2) if mine and all(r["cost_krw"] is not None for r in mine) else None,
             "better_than_first": sorted(t for t in full if rate[label, t] > rate[labels[0], t]),
             "worse_than_first": sorted(t for t in full if rate[label, t] < rate[labels[0], t])}
     return out

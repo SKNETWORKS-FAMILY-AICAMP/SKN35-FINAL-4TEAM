@@ -145,12 +145,34 @@ def test_same_email_is_not_merged_but_link_joins(browser, provider, experiment):
     assert a["email"] == b["email"] and a["user_id"] != b["user_id"]
     assert login(first, provider, "github", "link-a", link=True) is None
     assert first.get("/api/auth/me").json()["providers"] == ["github", "google"]
-    assert login(first, provider, "naver", "link-b", link=True) == "already_linked"    # 남의 계정
+    conn.execute("INSERT INTO sa_agents(owner_id, name) VALUES (%s, 'b 것')", (b["user_id"],))
+    assert login(first, provider, "naver", "link-b", link=True) == "other_account_used"   # 기록이 있는 계정은 안 옮김
+    assert second.get("/api/auth/me").json()["providers"] == ["naver"]
     assert login(first, provider, "github", "another", link=True) == "already_linked"  # 같은 제공자 두 번째
     again = browser()
     assert login(again, provider, "github", "link-a") is None
     assert again.get("/api/auth/me").json()["user_id"] == a["user_id"]
     assert browser().post("/api/auth/github/login", json={"link": True}).status_code == 401
+
+
+def test_link_takes_over_an_empty_split_account(browser, provider, experiment):
+    """로그인마다 계정이 따로 만들어진 사람: 빈 계정은 연결하기로 한 계정에 모임."""
+    conn, _ = experiment
+    first, second = browser(), browser()
+    login(first, provider, "google", "split", consent_version="v1")
+    login(second, provider, "naver", "split", consent_version="v1")
+    a, b = (c.get("/api/auth/me").json() for c in (first, second))
+    assert login(first, provider, "naver", "split", link=True) is None
+    me = first.get("/api/auth/me").json()
+    assert (me["user_id"], me["providers"], me["comparisons_left"]) == (a["user_id"], ["google", "naver"], 2)
+    assert second.get("/api/auth/me").status_code == 401   # 닫힌 계정의 세션도 끝남
+    assert conn.execute("SELECT email, withdrawn_at IS NOT NULL FROM sa_users WHERE user_id=%s", (b["user_id"],)).fetchone() == (None, True)
+    login(second, provider, "naver", "split")
+    assert second.get("/api/auth/me").json()["user_id"] == a["user_id"]
+    third = browser()   # 같은 제공자의 다른 로그인은 여전히 못 붙이고, 그 계정도 그대로
+    login(third, provider, "naver", "split-2", consent_version="v1")
+    assert login(first, provider, "naver", "split-2", link=True) == "already_linked"
+    assert third.get("/api/auth/me").status_code == 200
 
 
 def test_logout_and_expiry_end_session(browser, provider, experiment):
@@ -281,7 +303,7 @@ def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
     client = browser()
     assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1", "subscription_krw": None}
     assert client.post("/api/auth/google/login", json={"consent_version": "old"}).status_code == 422
-    assert client.post("/api/diagnostics/external/basic", json={"questions": ["x"]}).status_code == 401
+    assert client.post("/api/diagnostics/external/compare", json={"questions": ["x"], "read_only_confirmed": True}).status_code == 401
     monkeypatch.delenv("SLOTAGENT_NAVER_CLIENT_SECRET")
     assert client.get("/api/auth/options").json()["providers"] == ["google", "github"]
     assert client.post("/api/auth/naver/login", json={}).status_code == 501
@@ -326,6 +348,24 @@ def test_new_user_signs_up_once_after_coming_back(browser, provider, experiment,
     assert replay.get("/api/auth/me").status_code == 401
     other = browser()   # 기존 사용자는 동의 없이 바로 로그인, 가입 대기 없음
     assert login(other, provider, "google", "pending") is None and "__Host-slotagent_signup" not in other.cookies
+
+
+def test_waiting_signup_joins_existing_account(browser, provider, experiment, monkeypatch):
+    conn, _ = experiment
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", SECRET)
+    login(browser(), provider, "google", "join", consent_version="v1")
+    client, before = browser(), users(conn)
+    login(client, provider, "naver", "join")   # 가입 대기
+    state = begin(client, provider, "github", join=True)["state"]   # 가입한 적 없는 로그인을 고름
+    response = client.get("/api/auth/github/callback", params={"code": "join", "state": state})
+    assert response.headers["location"] == PUBLIC + "/login?error=join_not_found&signup=1"
+    assert client.get("/api/auth/signup").json()["provider"] == "naver" and users(conn) == before
+    state = begin(client, provider, "google", join=True)["state"]
+    response = client.get("/api/auth/google/callback", params={"code": "join", "state": state})
+    assert response.headers["location"] == PUBLIC + "/login"
+    assert client.get("/api/auth/me").json()["providers"] == ["google", "naver"] and users(conn) == before
+    assert client.get("/api/auth/signup").status_code == 404
+    assert login(client, provider, "google", "join", join=True) == "expired"   # 가입 대기 없이는 안 됨
 
 
 def test_forged_expired_or_cancelled_signup_is_refused(browser, provider, experiment, monkeypatch):

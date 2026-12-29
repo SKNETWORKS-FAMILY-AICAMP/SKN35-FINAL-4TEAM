@@ -14,8 +14,8 @@ const applyTheme = `try{if(JSON.parse(localStorage.getItem("slotagent-ui-v1")).t
 const decideIntro = `try{if(location.pathname==="/"&&!location.search&&!navigator.webdriver&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("slotagent-intro-seen"))document.documentElement.dataset.intro="1"}catch{}`;
 
 export const metadata: Metadata = {
-  title: "SlotAgent · 바꾸기 전, 시험해 보세요",
-  description: "같은 문제로 에이전트 도구를 비교하고, 팀에 더 나은 선택을 확인하세요.",
+  title: "SlotAgent · 바꾸기 전, 시험부터",
+  description: "같은 문제로 에이전트 도구를 비교하고, 팀에 더 나은 선택을 확인하십시오.",
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="ko" data-theme="light" className={font.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: applyTheme + decideIntro }} /></head><body><SlotBotSetupProvider>{children}<Suspense fallback={null}><GlobalSlotBot /></Suspense></SlotBotSetupProvider></body></html>;

@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, ChevronDown, Download } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ChevronDown, Download } from "lucide-react";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { failureLabels, formatElapsed } from "@/features/slotagent/components/external-api-diagnostic-result";
+import { failureLabels, formatElapsed } from "@/features/slotagent/diagnostic-format";
 import { type ComparisonReport, type ComparisonSide, runReferenceComparison } from "@/features/slotagent/external-diagnostics";
 import { useGoBack } from "@/features/slotagent/use-go-back";
+import { ScrollTopButton } from "@/features/slotagent/components/scroll-top";
 
 type Label = "A" | "B";
 type Row = ComparisonReport["results"][number];
@@ -70,7 +70,7 @@ function SideAnswer({ label, side }: { label: Label; side: ComparisonSide }) {
       <p className="diag-answer">
         {side.status === "ok"
           ? typeof side.output === "string" ? side.output : JSON.stringify(side.output, null, 2)
-          : side.status === "not_run" ? "이 질문은 보내지 않았어요." : `${text}로 답을 받지 못했어요.`}
+          : side.status === "not_run" ? "이 질문은 보내지 않았습니다." : `${text}로 답을 받지 못했습니다.`}
       </p>
       <dl className="diag-meta">
         <div><dt>HTTP</dt><dd>{side.http_status ?? "응답 없음"}</dd></div>
@@ -119,7 +119,7 @@ export default function CompareApiPage() {
     setError("");
     setLoading(true);
     try { setReport(await runReferenceComparison(inputs)); }
-    catch (err) { setError(err instanceof Error ? err.message : "비교 서버에 연결할 수 없어요."); }
+    catch (err) { setError(err instanceof Error ? err.message : "비교 서버에 연결할 수 없습니다."); }
     finally { setLoading(false); }
   }
 
@@ -129,15 +129,14 @@ export default function CompareApiPage() {
 
   return (
     <main className="diag mx-auto max-w-5xl px-5 py-8">
-      <Button type="button" variant="ghost" className="mb-5" onClick={goBack}>
+      <Button type="button" variant="ghost" size="sm" className="back-link" onClick={goBack}>
         <ArrowLeft size={16} aria-hidden="true" /> 이전 페이지
       </Button>
       <header className="screen-title diag-title">
         <div>
           <h1>외부 API A/B 비교</h1>
-          <p className="muted">두 API에 같은 질문을 보내 답변, 응답 시간, 오류를 나란히 봐요. 어느 쪽이 낫다고 판정하지는 않아요.</p>
+          <p className="muted">두 API에 같은 질문을 보내 답변, 응답 시간, 오류를 나란히 봅니다. 어느 쪽이 낫다고 판정하지는 않습니다.</p>
         </div>
-        <Button asChild variant="outline" size="sm"><Link href="/api-diagnostics">기본 진단 <ArrowRight size={14} aria-hidden="true" /></Link></Button>
       </header>
 
       <form className="card diag-form" onSubmit={compare} aria-busy={loading}>
@@ -145,7 +144,7 @@ export default function CompareApiPage() {
           <span className="diag-target-ic" aria-hidden="true"><ArrowLeftRight size={16} /></span>
           <div>
             <b>보낼 곳: 운영자가 서버에 지정한 API A와 B</b>
-            <small>주소와 키는 서버에만 있고 화면에서는 바꿀 수 없어요</small>
+            <small>주소와 키는 서버에만 있고 화면에서는 바꿀 수 없습니다</small>
           </div>
         </div>
         <div className="diag-run">
@@ -162,7 +161,7 @@ export default function CompareApiPage() {
           <input type="checkbox" checked={confirmed} disabled={!ready || loading} onChange={e => setConfirmed(e.target.checked)} />
           <span>조회 질문 또는 테스트용 API만 사용하겠습니다. 외부 에이전트의 실제 쓰기·수정 행동은 SlotAgent가 강제로 막을 수 없음을 확인합니다.</span>
         </label>
-        {loading && <p role="status" className="small muted mt-3">두 API의 응답을 기다리고 있어요.</p>}
+        {loading && <p role="status" className="small muted mt-3">두 API의 응답을 기다리고 있습니다.</p>}
         {error && <p role="alert" className="banner mt-3 mb-0">{error}</p>}
       </form>
 
@@ -179,10 +178,10 @@ export default function CompareApiPage() {
             <div>
               <h2 id="comparison-title">
                 {sum.A.ok === total && sum.B.ok === total
-                  ? `${total}건 모두 A와 B 둘 다 정상으로 답했어요`
-                  : `${total}건 중 A는 ${sum.A.ok}건, B는 ${sum.B.ok}건 정상으로 답했어요`}
+                  ? `${total}건 모두 A와 B 둘 다 정상으로 답했습니다`
+                  : `${total}건 중 A는 ${sum.A.ok}건, B는 ${sum.B.ok}건 정상으로 답했습니다`}
               </h2>
-              <p>정상 응답 평균 A {sum.A.mean === null ? "측정 불가" : formatElapsed(sum.A.mean)} · B {sum.B.mean === null ? "측정 불가" : formatElapsed(sum.B.mean)} · 참고용 비교이고 정식 평가가 아니에요</p>
+              <p>정상 응답 평균 A {sum.A.mean === null ? "측정 불가" : formatElapsed(sum.A.mean)} · B {sum.B.mean === null ? "측정 불가" : formatElapsed(sum.B.mean)} · 참고용 비교이고 정식 평가가 아닙니다</p>
             </div>
           </div>
 
@@ -209,13 +208,14 @@ export default function CompareApiPage() {
           </div>
 
           <div className="diag-foot">
-            <p className="small muted">이 비교가 보지 않는 것: 정답률 · 내부 Trace · 비용 · 어느 쪽이 나은지 · 자리 교체 판정. 두 API는 모델·실행 환경이 다를 수 있어요.</p>
+            <p className="small muted">이 비교가 보지 않는 것: 정답률 · 내부 Trace · 비용 · 어느 쪽이 나은지 · 자리 교체 판정. 두 API는 모델·실행 환경이 다를 수 있습니다.</p>
             <Button type="button" variant="outline" size="sm" onClick={() => downloadReport(report)}>
               <Download size={16} aria-hidden="true" /> JSON 다운로드
             </Button>
           </div>
         </section>
       )}
+      <ScrollTopButton guest />
     </main>
   );
 }

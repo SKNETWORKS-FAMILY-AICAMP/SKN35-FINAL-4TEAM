@@ -61,7 +61,7 @@ export function StepPicks() {
   return (
     <figure ref={box} className="hm-chapter-visual hm-picks">
       <figcaption>비교할 도구 묶음 <span>46문제 × 2번</span></figcaption>
-      <p className="sr-only">지금 쓰는 도구를 기준으로 두고 필요한 것만, 직접 만든 도구를 후보로 골라요. 예상 비용은 약 {won(ORDER.reduce((s, id) => s + candidates[id].perRun * RUNS, 0))}으로 예산 {won(BUDGET)} 안이에요. (예시)</p>
+      <p className="sr-only">지금 쓰는 도구를 기준으로 두고 필요한 것만, 직접 만든 도구를 후보로 고릅니다. 예상 비용은 약 {won(ORDER.reduce((s, id) => s + candidates[id].perRun * RUNS, 0))}으로 예산 {won(BUDGET)} 안입니다. (예시)</p>
       <div aria-hidden="true">
         <ul>{ORDER.map((id, i) => (
           <li key={id} data-pick={i + 1} className={i === 0 ? "keep" : i < picked ? "on" : ""}>
@@ -73,7 +73,7 @@ export function StepPicks() {
           <p><span>예상 비용 <b className="num">약 {won(est)}</b></span><span className="num">예산 {won(BUDGET)}</span></p>
           <span className="hm-pk-track"><i style={{ width: `${Math.min(1, est / BUDGET) * 100}%` }} /></span>
         </div>
-        <div className="hm-pk-foot"><span className="num">{RUNS * picked}회 답해요</span><span className={`hm-pk-go ${ready ? "ready" : ""} ${press ? "press" : ""}`}>시험 계획 확인하기 →</span></div>
+        <div className="hm-pk-foot"><span className="num">{RUNS * picked}회 답합니다</span><span className={`hm-pk-go ${ready ? "ready" : ""} ${press ? "press" : ""}`}>시험 계획 확인하기 →</span></div>
         <span ref={cursor} className={`hm-pk-cursor ${click % 2 ? "c1" : click ? "c2" : ""}`}><svg viewBox="0 0 24 24"><path d="M4 3l15 8-6.5 1.6L10 19z" /></svg></span>
       </div>
     </figure>
