@@ -195,3 +195,29 @@ def test_cli_runner_guide(question, expected):
     result = guide.retrieve({"text": question})
     assert result["found"]
     assert result["citations"][0]["heading"] == expected
+
+
+@pytest.mark.parametrize("question", [
+    "설치 없이 가장 편하게 연결할 수 있는 방식은?",
+    "프로그램을 설치하지 않고 연결하는 방법을 알려줘.",
+    "외부 API 연결은 설치가 필요 없는 거야?",
+    "파일 명세, Runner, API 중 설치 안 하고 연결하는 방식은?",
+])
+def test_no_install_connection_returns_grounded_api_guidance(question):
+    data = guide.retrieve({"text": question})
+    assert data["found"] and data["authoritative_guide"]
+    assert data["citations"][0]["heading"] == guide._NO_INSTALL_HEADINGS[0]
+    assert "외부 API" in data["answer"] and "Runner 설치 없이" in data["answer"]
+    assert "JSON/YAML" in data["answer"] and "Runner 방식은 내 PC에 Runner 설치가 필요" in data["answer"]
+    assert "참고용" in data["answer"] and "정식 평가" in data["answer"]
+
+
+@pytest.mark.parametrize("question", [
+    "CLI Runner를 저장소 없이 설치하려면 어떻게 하나요?",
+    "Runner를 설치 없이 연결할 수 있나요?",
+    "파일 명세를 설치 없이 등록할 수 있나요?",
+    "Runner 설치 오류가 발생했어요.",
+    "날씨 앱을 설치 없이 사용하고 싶어요.",
+])
+def test_no_install_connection_does_not_capture_other_questions(question):
+    assert not guide.no_install_connection_question(question)
