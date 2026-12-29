@@ -104,7 +104,7 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
         <p className="small muted mt-4">내 PC 대신 SlotAgent에서 돌리고 싶다면 <button type="button" className="underline" onClick={onFile}>설정 파일로 등록하기</button></p>
       </>}
       {step === 1 && <>
-        {title("내 PC의 터미널에서 실행해 주십시오", "PowerShell이나 터미널에 명령을 붙여 넣으면 연결됩니다.")}
+        {title("내 PC의 터미널에서 실행해 주십시오", "PowerShell에 명령을 붙여 넣고 물어보는 것에 답하면 연결됩니다.")}
         <Connect agentId={agentId!} code={code && code.until > now ? code.text : null} />
         <section className="card local-status" role="status" aria-label="연결 상태">
           {code && code.until > now
@@ -120,12 +120,12 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
         <section className="card"><h2>내 PC에서 알려 준 정보</h2>
           <dl className="friendly-facts"><dt>에이전트</dt><dd>{state.version.agent.name}</dd><dt>버전</dt><dd>{state.version.agent.version}</dd><dt>모델</dt><dd>{state.version.models.join(", ") || "알려 주지 않았습니다"}</dd><dt>등록 버전</dt><dd>{state.version.version_no}번째</dd></dl>
           <p className="small muted mt-3">실행 명령이나 명령에 적은 파일이 바뀌면 새 버전으로 등록됩니다.</p>
-          <p className="small muted mt-3">연결은 이 PC에 저장됐습니다. 터미널을 닫았다면 썼던 명령에서 <code>--code</code>와 그 뒤의 코드만 지우고 다시 실행해 주십시오. <code>--profile</code> 앞에 <code>--check</code>를 넣으면 문항을 풀지 않고 연결만 점검합니다. 다른 PC에서 쓰거나 명령을 잊었다면 다시 연결하면 됩니다.</p>
+          <p className="small muted mt-3">연결은 이 PC에 저장됐습니다. 터미널을 닫았다면 썼던 명령을 그대로 다시 실행해 주십시오. &lsquo;직접 설정하기&rsquo;로 만든 명령은 <code>--code</code>와 그 뒤의 코드를 지우고 실행합니다. 다른 PC에서 쓰거나 명령을 잊었다면 다시 연결하면 됩니다.</p>
           <Button className="mt-3" size="sm" variant="outline" disabled={busy} onClick={() => newCode(true)}>다시 연결하기</Button>
         </section>
         <Practice state={state} onStarted={(run) => setState({ ...state, run })} />
         <Compare state={state} />
-        <OwnTools agentId={state.agent_id} version={state.version.agent.version} />
+        <OwnTools agentId={state.agent_id} />
         {lost && <p role="status" className="small muted">상태를 확인하지 못하고 있습니다. 계속 다시 확인하겠습니다.</p>}
         {alert}
         <div className="page-actions"><Button variant="outline" onClick={onList}>내 에이전트 보기</Button></div>
@@ -136,8 +136,45 @@ export function LocalAgent({ agentId, onAgent, onCancel, onList, onFile }: {
   </div>;
 }
 
-/** 실행 명령을 받아 터미널에 붙여 넣을 한 줄을 만든다. 진짜 도구를 껐다고 확인하기 전에는 복사할 수 없다. */
+/** 터미널에 붙여 넣을 명령 한 줄. 진짜 도구를 껐다고 확인하고 연결 코드를 받기 전에는 복사할 수 없다. */
+function Command({ label, line, off, code, problem = "" }: { label: string; line: string; off: boolean; code: string | null; problem?: string }) {
+  const [copied, setCopied] = useState("복사");
+  async function copy() {
+    try { await navigator.clipboard.writeText(line); setCopied("복사했습니다"); } catch { setCopied("직접 복사해 주십시오"); }
+    window.setTimeout(() => setCopied("복사"), 2000);
+  }
+  return <><div className="local-cmd"><code tabIndex={0} aria-label={label}>{line}</code><Button size="sm" variant="outline" aria-label={`${label} ${copied}`} disabled={!off || !code || Boolean(problem)} onClick={copy}>{copied}</Button></div>
+    <p className="small muted" role="status">{problem || (!off ? "2번을 확인하면 복사할 수 있습니다." : !code ? "아래에서 연결 코드를 받으면 복사할 수 있습니다." : "")}</p></>;
+}
+
+/** 설치 → 진짜 도구 끄기 → 명령 하나. 실행 파일·모델 회사·키는 러너가 터미널에서 물어본다(scripts/eng_runner_start.py agent). */
 function Connect({ agentId, code }: { agentId: number; code: string | null }) {
+  const [off, setOff] = useState(false);
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const start = `slotagent-runner agent --url ${origin} --code ${code ?? "<연결 코드>"} --profile agent-${agentId}`;
+  return <section className="card local-connect">
+    <h2>1. 러너 설치하기 (처음 한 번)</h2>
+    <RunnerInstall />
+    <h2 className="local-sec">2. 진짜 도구 끄기</h2>
+    <p className="banner">에이전트에 진짜 Slack·GitHub 같은 도구가 연결돼 있으면 문항을 풀다가 진짜 서비스에 글을 쓸 수 있습니다. 러너가 모두 막지는 못하니 꼭 직접 꺼 주십시오.</p>
+    <label className="local-check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /> 진짜 도구를 껐고, SlotAgent 연습 도구만 쓰게 했습니다</label>
+    <h2 className="local-sec">3. 명령 붙여 넣기</h2>
+    <p className="small muted">PowerShell에 아래 명령을 붙여 넣고, 물어보는 것에 답하십시오.</p>
+    <Command label="실행할 명령" line={start} off={off} code={code} />
+    <ul className="local-facts"><li><b>에이전트 파일</b>: 실행 파일을 PowerShell 창에 끌어다 놓으십시오.</li><li><b>모델 회사와 키</b>: 번호로 고르고 키를 붙여 넣으십시오. 키는 화면에 보이지 않고, 서버로 보내지 않습니다.</li></ul>
+    <p className="small muted"><b>연결됐습니다</b>가 나오면 끝입니다. 푸는 동안 창을 켜 두십시오.</p>
+    <details className="mt-3"><summary>내 에이전트 파일에 필요한 것</summary>
+      <p className="small mt-3">러너는 문항마다 에이전트를 새로 실행합니다. 에이전트는 아래 네 가지를 해야 합니다.</p>
+      <ul className="local-facts"><li>표준 입력으로 문항 글을 읽습니다.</li><li>첫 번째 인자나 <code>SLOTAGENT_MCP_URL</code> 환경 변수의 주소를 MCP 도구 서버로 씁니다.</li><li>그 서버에 <code>SLOTAGENT_MCP_TOKEN</code> 환경 변수의 값을 Bearer 토큰으로 보냅니다.</li><li>답은 연습 도구 <code>submit_answer</code>로 냅니다.</li></ul>
+      <p className="small muted">Codex는 고칠 것이 없습니다. 파일 대신 <code>codex</code>라고 적으십시오.</p></details>
+    <details className="mt-3"><summary>잘 안 될 때</summary>
+      <p className="small mt-3"><code>--agent-version</code>이 필요하다는 오류가 나오면 전에 설치한 옛 러너입니다. 1번의 설치 명령을 새로 받아 다시 설치하십시오.</p></details>
+    <details className="mt-3"><summary>직접 설정하기 (다른 회사 모델, 두 버전 비교)</summary><Custom agentId={agentId} code={code} off={off} /></details>
+  </section>;
+}
+
+/** 묻지 않고 한 번에 돌리는 명령을 만든다. 다른 회사의 모델, 두 버전 비교, 파일 하나로 실행하지 않는 에이전트에 쓴다. */
+function Custom({ agentId, code, off }: { agentId: number; code: string | null; off: boolean }) {
   const [command, setCommand] = useState('python my_agent.py "{mcp_url}"');
   // 모델 회사. 러너가 처음부터 여는 주소는 KEYS 의 네 곳뿐이라, 다른 회사는 주소도 받아 --allow-host 로 연다
   const [companies, setCompanies] = useState<string[]>([]);
@@ -151,8 +188,6 @@ function Connect({ agentId, code }: { agentId: number; code: string | null }) {
   const [version, setVersion] = useState("1");
   const [other, setOther] = useState(""); // 함께 연결할 다른 버전의 실행 명령
   const [otherVersion, setOtherVersion] = useState("2");
-  const [off, setOff] = useState(false);
-  const [copied, setCopied] = useState("복사");
   const badKey = keys.find((key) => !KEY_NAME.test(key));
   const problem = !command.trim() ? "실행 명령을 적어 주십시오." : !companies.length ? "에이전트가 쓰는 모델 회사를 골라 주십시오." : badKey ? "키 이름 칸에는 OPENAI_API_KEY 같은 이름만 적어 주십시오. 키 값은 넣지 마십시오."
     : custom && !keys.length && !openHosts.length ? "다른 회사의 키 이름이나 주소를 적어 주십시오."
@@ -160,18 +195,13 @@ function Connect({ agentId, code }: { agentId: number; code: string | null }) {
     : [version, ...(other.trim() ? [otherVersion] : [])].some((v) => !/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(v.trim())) ? "버전은 1.2.0처럼 영어·숫자·점으로 적어 주십시오." : "";
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const line = `slotagent-runner agent --url ${origin} --code ${code ?? "<연결 코드>"} --profile agent-${agentId} --agent-version ${version.trim()}${other.trim() ? ` --agent-version ${otherVersion.trim()}` : ""}${keys.map((key) => ` --pass-env ${key}`).join("")}${openHosts.map((host) => ` --allow-host ${host}`).join("")} -- ${command.trim()}${other.trim() ? ` --vs ${other.trim()}` : ""}`;
-  async function copy() {
-    try { await navigator.clipboard.writeText(line); setCopied("복사했습니다"); } catch { setCopied("직접 복사해 주십시오"); }
-    window.setTimeout(() => setCopied("복사"), 2000);
-  }
-  return <section className="card local-connect">
-    <h2>1. 내 에이전트는 어떻게 실행합니까?</h2>
-    <div className="field"><label htmlFor="local-command">실행 명령</label><input id="local-command" className="mono" spellCheck={false} autoComplete="off" value={command} onChange={(e) => setCommand(e.target.value)} aria-describedby="local-command-note" />
+  return <>
+    <div className="field mt-3"><label htmlFor="local-command">실행 명령</label><input id="local-command" className="mono" spellCheck={false} autoComplete="off" value={command} onChange={(e) => setCommand(e.target.value)} aria-describedby="local-command-note" />
       <small id="local-command-note">파일은 <code>D:\agent\my_agent.py</code>처럼 전체 경로로 적어 주십시오. <code>&quot;{"{mcp_url}"}&quot;</code> 자리에는 문항마다 도구 서버 주소가 들어가고, 접속 토큰은 <code>SLOTAGENT_MCP_TOKEN</code> 환경 변수로, 문항 글은 표준 입력으로 넘깁니다.</small></div>
     <div className="field" role="group" aria-labelledby="local-company"><span id="local-company" className="font-semibold">에이전트가 쓰는 모델 회사</span>
       <div className="flex flex-wrap gap-2 my-2">{[...Object.entries(KEYS).map(([id, k]) => [id, k.company]), ["other", "다른 회사"], ["none", "키가 필요 없어요"]].map(([id, label]) =>
         <Button key={id} type="button" size="sm" variant={companies.includes(id) ? "default" : "outline"} aria-pressed={companies.includes(id)} onClick={() => pick(id)}>{label}</Button>)}</div>
-      <small>여러 개를 골라도 됩니다. 아래 명령을 치기 전에 같은 PowerShell 창에 키를 넣어 주십시오{keys.length > 0 && !badKey && <>: <code>{keys.map((key) => `$env:${key} = "내 키"`).join("; ")}</code></>}. Codex처럼 따로 로그인해 쓰면 &apos;키가 필요 없어요&apos;를 고르십시오. 여기서 고르고 적은 것은 서버로 보내지 않습니다.</small></div>
+      <small>여러 개를 골라도 됩니다. 아래 명령을 치기 전에 같은 PowerShell 창에 키를 넣어 주십시오{keys.length > 0 && !badKey && <>: <code>{keys.map((key) => `$env:${key} = "내 키"`).join("; ")}</code></>}. Codex도 로그인 대신 OpenAI 키를 씁니다. 여기서 고르고 적은 것은 서버로 보내지 않습니다.</small></div>
     {custom && <><div className="field"><label htmlFor="local-keys">다른 회사의 키 이름</label><input id="local-keys" className="mono" spellCheck={false} autoComplete="off" placeholder="MISTRAL_API_KEY" value={otherKeys} onChange={(e) => setOtherKeys(e.target.value)} aria-describedby="local-keys-note" />
       <small id="local-keys-note">키 값이 아니라 환경 변수 이름만 적습니다. 여러 개면 쉼표로 나눕니다.</small></div>
       <div className="field"><label htmlFor="local-hosts">모델 서버 주소</label><input id="local-hosts" className="mono" spellCheck={false} autoComplete="off" placeholder="api.mistral.ai" value={hosts} onChange={(e) => setHosts(e.target.value)} aria-describedby="local-hosts-note" />
@@ -183,15 +213,8 @@ function Connect({ agentId, code }: { agentId: number; code: string | null }) {
         <small id="local-other-note">고친 파일은 다른 이름으로 저장해 주십시오. 두 버전이 같은 문항을 번갈아 풉니다.</small></div>
       <div className="field"><label htmlFor="local-other-version">다른 버전 이름</label><input id="local-other-version" className="mono" spellCheck={false} autoComplete="off" value={otherVersion} onChange={(e) => setOtherVersion(e.target.value)} /></div>
     </details>
-    <h2 className="local-sec">2. 진짜 도구를 꺼 주십시오</h2>
-    <p className="banner">에이전트에 진짜 Slack·GitHub 같은 도구가 연결돼 있으면, 문항을 풀다가 진짜 서비스에 글을 쓸 수 있습니다. 러너가 연습 도구와 모델 회사 말고 다른 주소로 나가는 요청을 막지만, 모든 프로그램을 막지는 못합니다. 꼭 직접 꺼 주십시오.</p>
-    <label className="local-check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /> 진짜 도구를 껐고, SlotAgent 연습 도구만 쓰게 했습니다</label>
-    <h2 className="local-sec">3. 명령을 붙여 넣어 주십시오</h2>
-    <RunnerInstall />
-    <p className="small muted">설치했으면 이 명령으로 연결합니다.</p>
-    <div className="local-cmd"><code tabIndex={0} aria-label="실행할 명령">{line}</code><Button size="sm" variant="outline" disabled={!off || !code || Boolean(problem)} onClick={copy}>{copied}</Button></div>
-    <p className="small muted" role="status">{problem || (!off ? "2번을 확인하면 복사할 수 있습니다." : !code ? "아래에서 연결 코드를 받으면 복사할 수 있습니다." : "")}</p>
-  </section>;
+    <Command label="직접 설정한 명령" line={line} off={off} code={code} problem={problem} />
+  </>;
 }
 
 type Ids = { agent_version_id: number; slot_id: number; pack_version_id: number };
@@ -257,12 +280,12 @@ function Practice({ state, onStarted }: { state: LocalAgentState; onStarted: (ru
 }
 
 /** 내 실제 도구로 시험하는 명령. 문제·답·결과가 서버로 오지 않아 화면은 명령만 보여 준다. */
-function OwnTools({ agentId, version }: { agentId: number; version: string }) {
+function OwnTools({ agentId }: { agentId: number }) {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const steps: [string, string, string][] = [
     ["도구 읽기", "slotagent-runner tools servers.json --out eval.json", "servers.json은 평소 쓰는 mcpServers 설정과 같은 모양입니다. eval.json에서 조회만 하는 도구인데 write로 적힌 것은 read로 고쳐 주십시오."],
     ["문제 만들기", 'slotagent-runner draft eval.json --purpose "에이전트가 하는 일" --count 10', "AI가 내 자료로 문제를 만들고, 정답은 도구 응답에서 다시 계산합니다. OPENAI_API_KEY가 필요하고 비용은 내 계정에서 나갑니다. 맞는 문제만 approved를 true로 바꿔 주십시오."],
-    ["풀고 비교하기", `slotagent-runner agent --url ${origin} --profile agent-${agentId} --agent-version ${version} --pass-env <키 이름> --own-tasks eval.json --out result.json -- python my_agent.py "{mcp_url}"`, "<키 이름>은 에이전트가 쓰는 모델 회사의 키 이름(예: OPENAI_API_KEY)으로 바꿔 주십시오. 키가 필요 없으면 --pass-env까지 지웁니다. -- 뒤에는 연결할 때 쓴 실행 명령을 적어 주십시오. 뒤에 --vs와 다른 명령을 적고 --agent-version을 하나 더하면 두 버전을, --own-setups로 도구 구성을 비교합니다."],
+    ["풀고 비교하기", `slotagent-runner agent --url ${origin} --profile agent-${agentId} --own-tasks eval.json --out result.json`, "연결할 때처럼 에이전트 파일과 모델 키를 물어봅니다. --own-setups로 도구 구성을 비교할 수 있습니다. 두 버전을 비교하려면 ‘직접 설정하기’로 만든 명령에서 --code와 코드를 지우고 -- 앞에 --own-tasks eval.json --out result.json을 넣으십시오."],
   ];
   return <section className="card" aria-labelledby="local-own">
     <h2 id="local-own">내 실제 도구로 시험하기</h2>
@@ -315,7 +338,7 @@ function Compare({ state }: { state: LocalAgentState }) {
       ? <>{choose("local-base", "지금 버전", older, setBase)}{choose("local-new", "비교할 버전", newer, setOther)}
         {newer === older && <p className="small err">서로 다른 버전을 골라 주십시오.</p>}
         <p className="small muted">두 버전의 명령을 한 터미널에 함께 연결해 두어야 합니다. 하나만 연결했다면 위에서 다시 연결해 주십시오.</p></>
-      : <p className="small muted">아직 연결한 버전이 하나입니다. 위의 &lsquo;다시 연결하기&rsquo;에서 고친 버전의 명령을 함께 적어 주십시오.</p>)}
+      : <p className="small muted">아직 연결한 버전이 하나입니다. 위의 &lsquo;다시 연결하기&rsquo;를 누르고 &lsquo;직접 설정하기&rsquo;에 두 버전의 명령을 함께 적어 주십시오.</p>)}
     {kind === "tools" && <><p className="small muted">에이전트는 고치지 않아도 됩니다. {version.version_no}번째 버전에 보여 주는 연습 도구만 바꿉니다. 어떤 도구를 바꾸시겠습니까?</p>
       <div className="choices" role="group" aria-label="바꿀 도구">{slots.map((s) => <button type="button" key={s.slot_id} disabled={busy} className={`tchip${slotId === s.slot_id ? " on" : ""}`} aria-pressed={slotId === s.slot_id} onClick={() => pickSlot(s.slot_id)}>{s.name} {s.tools}개</button>)}</div>
       {shown && <><div className="choices" role="group" aria-label="바꾸는 방법">{shown.candidates.map((c) => <button type="button" key={c.candidate_id} className={`tchip${picked === c.candidate_id ? " on" : ""}`} aria-pressed={picked === c.candidate_id} onClick={() => setPicked(c.candidate_id)}>{c.name}</button>)}</div>

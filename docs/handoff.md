@@ -1,5 +1,24 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① 실행 프로그램형 러너 연결 줄이기 (taemin)
+
+- 화면(`local-agent.tsx`)이 주는 명령을 `slotagent-runner agent --url … --code … --profile …` 하나로 줄임. 에이전트 파일·모델 회사·키는 러너가 PowerShell 에서 물어봄(`eng_runner_start.py` `agent`). 옆의 `.venv`/`venv` 를 먼저 쓰고, 버전 이름은 파일 내용으로 자동으로 붙임. 키는 저장하지 않음.
+- 같은 명령을 다시 쳐도 됨(이미 쓴 코드면 저장한 연결을 씀). 다 풀어도 꺼지지 않고 다음 실험을 기다림(`--wait inf`).
+- 옛 입력 칸은 "직접 설정하기"로 접음(다른 회사 모델, 두 버전 비교). `--agent-version` 을 적은 긴 명령은 그대로 동작함.
+- 화면에 있던 "Codex 는 키가 필요 없어요" 는 틀린 안내라 고침(빈 홈에서 돌려 로그인을 안 읽음. OpenAI 키를 씀).
+- 확인: 러너 시작·설치 파일·CLI 관문·내 도구 시험과 `local-agent.spec.ts` 통과. 실제 PowerShell 창에서 끌어다 놓기와 실제 모델로는 안 해 봄.
+- 배포하면 전에 설치한 러너는 새 명령을 모름. 다시 설치해야 함.
+- 남은 것(②④ 파일이라 안 고침): `docs/chatbot/user-guide/slotagent_user_manual.md` 의 "실행 프로그램을 CLI Runner에 어떻게 연결하나요?" 가 옛 입력 칸을 설명함. ruff 10건은 전부터 있던 챗봇·리포트 파일.
+
+## 2026-12-29 ① 러너를 명령 하나로 켜기 (taemin, 배포 안 함)
+
+- 사용자 의견: 러너 안내 5단계가 어렵고 OpenAI 만 되는 것처럼 보임. 화면을 설치 → 켜기 2단계로 줄이고(진행 화면·내 에이전트), 러너가 묻는 것마다 설명을 붙임. 특히 MCP 설정 파일은 앱마다 있는 곳, 없을 때 만드는 법, 키가 적힌 파일 고치는 법을 넣음.
+- 새 명령 `slotagent-runner start`(`scripts/eng_runner_start.py`): 연결 코드(처음·끊겼을 때)와 모델 키(없을 때)를 묻고, 점검한 뒤 비교를 기다렸다 풂. Ctrl+C 까지 켜 두며 서버가 끊기면 5분까지 다시 연결함. 키는 저장하지 않음. 회사는 네 곳 모두 되고, 화면이 `--provider` 를 안 주면 고르게 함. ④ 의 `login`·`doctor`·`run` 은 안 고치고 그대로 부름.
+- 이미 설치한 PC 는 옛 버전이라 `start` 가 없음. 배포 뒤 설치 명령을 새로 받아 다시 설치해야 함.
+- 확인: `test_eng_runner_start.py`(시험용 서버·DB 에 연결해 제출까지, 모델은 가짜), 화면 시험 6개. 실제 모델과 AWS 로는 안 해 봄.
+- ④ 에게 알릴 것: 챗봇 설명서의 설정 파일형 안내(login → doctor → run)를 `start` 하나로. 옛 명령도 계속 됨.
+- 내 PC 에서 화면 시험을 돌릴 때 `.env` 의 `SLOTAGENT_PUBLIC_URL` 때문에 멈추면 `SLOTAGENT_PUBLIC_URL=` 로 비우고 돌림.
+
 ## 2026-12-29 ① 안 쓰는 시험 파일 정리 (taemin)
 
 - 손으로 돌리던 재점검용 3개(`backend/tests/eng_reaudit.py`·`eng_reaudit_worker.py`·`eng_stress_fixture.py`)를 지움. 자동 시험에서는 원래 안 돌았고 다른 곳에서 안 씀. `docs/experiments/eng_remaining_1124.md` 에 옛 코드를 보는 방법을 적음.

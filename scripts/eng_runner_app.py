@@ -2,7 +2,8 @@
 
   slotagent-runner agent ...               내 에이전트(실행 프로그램)를 그대로 시험. 내 실제 도구는 --own-tasks
   slotagent-runner tools|draft|compare ... 내 도구 읽기, 문제 만들기, 설정으로 비교
-  slotagent-runner login|doctor|run ...    설정 파일로 등록한 에이전트. MCP 설정 파일은 알아서 찾음
+  slotagent-runner start ...               설정 파일로 등록한 에이전트. 연결·키·점검·풀이를 한 번에
+  slotagent-runner login|doctor|run ...    start 가 하는 일을 하나씩
 
 명령마다 뒤에 --help 를 붙이면 자세한 설명이 나옵니다.
 """
@@ -19,6 +20,10 @@ def main(argv: list[str] | None = None) -> int:
         stream.reconfigure(errors="replace")
     command = argv[0] if argv else ""
     if command == "agent":
+        if not any(arg in ("-h", "--") or arg.startswith(("--help", "--agent-version")) for arg in argv):
+            import eng_runner_start
+
+            return eng_runner_start.agent(argv[1:])
         import eng_cli_runner
 
         asyncio.run(eng_cli_runner.main(argv[1:]))
@@ -27,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
         import eng_customer_eval
 
         return eng_customer_eval.main(argv)
+    if command == "start":
+        import eng_runner_start
+
+        return eng_runner_start.main(argv[1:])
     if command in ("login", "doctor", "run"):
         from slotagent.runner import main as runner
 

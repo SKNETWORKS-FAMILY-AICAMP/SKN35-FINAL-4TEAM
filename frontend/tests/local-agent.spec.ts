@@ -30,15 +30,20 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   await page.getByRole("button", { name: "연결 코드 받기" }).click();
   await expect(page.getByRole("heading", { name: "내 PC의 터미널에서 실행해 주십시오" })).toBeFocused();
   await expect(page).toHaveURL(/method=local&id=12/);
-  const line = page.getByLabel("실행할 명령"), copy = page.getByRole("button", { name: "복사", exact: true });
+  const short = page.getByLabel("실행할 명령", { exact: true }), copyShort = page.getByRole("button", { name: "실행할 명령 복사", exact: true });
+  const line = page.getByLabel("직접 설정한 명령", { exact: true }), copy = page.getByRole("button", { name: "직접 설정한 명령 복사", exact: true });
   await page.route("**/api/runner/install", (route) => route.fulfill({ json: { path: "/api/runner/install/9.a/slotagent_runner-0.1.0-py3-none-any.whl", minutes: 10 } }));
   await page.getByRole("button", { name: "설치 명령 받기" }).click();
   await expect(page.getByLabel("설치할 명령")).toHaveText(/^python -m pip install uv; python -m uv tool install --python 3\.12 --reinstall http\S*\.whl; python -m uv tool update-shell$/);
   await page.getByRole("button", { name: "uv가 있어요" }).click();
   await expect(page.getByLabel("설치할 명령")).toHaveText(/^uv tool install --python 3\.12 --reinstall http\S*\.whl; uv tool update-shell$/);
-  await expect(line).toContainText("--code code-1 --profile agent-12");
-  await expect(copy).toBeDisabled(); // 진짜 도구를 껐다고 확인하기 전
+  await expect(short).toHaveText(`slotagent-runner agent --url ${new URL(page.url()).origin} --code code-1 --profile agent-12`); // 나머지는 러너가 물어본다
+  await expect(copyShort).toBeDisabled(); // 진짜 도구를 껐다고 확인하기 전
   await page.getByRole("checkbox", { name: /진짜 도구를 껐고/ }).check();
+  await expect(copyShort).toBeEnabled();
+  await page.locator(".local-connect").screenshot({ path: `test-results/local-connect-${test.info().project.name}.png` });
+  await page.getByText("직접 설정하기 (다른 회사 모델, 두 버전 비교)").click();
+  await expect(line).toContainText("--code code-1 --profile agent-12");
   await expect(copy).toBeDisabled(); // 모델 회사를 고르기 전
   await page.getByRole("button", { name: "Anthropic", exact: true }).click();
   await expect(line).toContainText("--pass-env ANTHROPIC_API_KEY -- python my_agent.py");
@@ -62,7 +67,7 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   await expect(page.getByRole("heading", { name: "내 PC와 연결됐습니다" })).toBeFocused({ timeout: 10_000 });
   await expect(page.getByText("gpt-5.4-mini")).toBeVisible();
   await page.getByText("실행할 명령 보기").click(); // 내 실제 도구
-  await expect(page.getByLabel("풀고 비교하기 명령")).toContainText("--profile agent-12 --agent-version 1 --pass-env <키 이름> --own-tasks eval.json");
+  await expect(page.getByLabel("풀고 비교하기 명령")).toContainText("--profile agent-12 --own-tasks eval.json");
   expect(sent).toEqual([{ name: "고객 문의 봇" }]); // 실행 명령과 키 이름은 보내지 않는다
 });
 
@@ -70,9 +75,9 @@ test("asks for a new code after a reload", async ({ page }) => {
   await server(page);
   await page.route("**/api/agents/12/runner/link-code", (route) => route.fulfill({ json: { connection_code: "code-2", expires_at: soon() } }));
   await page.goto("/?view=register&method=local&id=12");
-  await expect(page.getByLabel("실행할 명령")).toContainText("<연결 코드>");
+  await expect(page.getByLabel("실행할 명령", { exact: true })).toContainText("<연결 코드>");
   await page.getByRole("button", { name: "새 코드 받기" }).click();
-  await expect(page.getByLabel("실행할 명령")).toContainText("--code code-2");
+  await expect(page.getByLabel("실행할 명령", { exact: true })).toContainText("--code code-2");
   await expect(page.getByText("연결을 기다리고 있습니다")).toBeVisible();
 });
 
@@ -124,10 +129,11 @@ test("connects two versions at once and compares versions or tools", async ({ pa
 
   now.state = { ...now.state, waiting: true }; // 새 코드를 쓸 때까지 기다리는 중
   await page.getByRole("button", { name: "다시 연결하기" }).click();
+  await page.getByText("직접 설정하기 (다른 회사 모델, 두 버전 비교)").click();
   await page.getByText("두 버전을 함께 연결해 비교하기").click();
   await page.getByLabel("다른 버전의 실행 명령").fill("python v2.py");
   await page.getByRole("button", { name: "OpenAI", exact: true }).click();
-  await expect(page.getByLabel("실행할 명령")).toContainText(/--agent-version 1 --agent-version 2 .* -- python my_agent\.py "\{mcp_url\}" --vs python v2\.py$/);
+  await expect(page.getByLabel("직접 설정한 명령", { exact: true })).toContainText(/--agent-version 1 --agent-version 2 .* -- python my_agent\.py "\{mcp_url\}" --vs python v2\.py$/);
   now.state = { ...now.state, waiting: false, version: { ...version, agent_version_id: 35, version_no: 2 }, versions: [{ ...one, agent_version_id: 35, version_no: 2 }, one] };
   await page.reload();
   await expect(card.getByLabel("지금 버전")).toHaveValue("34");
