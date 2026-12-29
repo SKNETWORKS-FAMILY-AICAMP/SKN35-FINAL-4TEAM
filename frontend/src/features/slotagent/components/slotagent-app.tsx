@@ -616,6 +616,7 @@ export function SlotAgentApp() {
   const stepValues = setup ? [setupAgent, "", "", "", ""] : [current.name, `${selectedCandidates.map((id) => candidates[id].name).join(" · ")} · ${({ cost: "비용", speed: "속도" } as Record<string, string>)[preference] ?? "성능"}`, "", "", ""];
   const showSteps = view === "test" && !registering && !(publicExample && account.status === "out"); // 로그인 전 예시 결과는 다른 단계로 갈 수 없다
   const onHome = view === "home" && !registering;
+  const localDemoResult = view === "test" && step === 4 && !liveId && !!comparison && !registering;
 
   return <>
     <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); main.current?.querySelector<HTMLElement>("h1")?.focus(); }}>본문으로 건너뛰기</a>
@@ -660,7 +661,7 @@ export function SlotAgentApp() {
       </>}
     </main></div>
     {!onHome && <ScrollTopButton guest={!showsMenu(account)} />}{/* 메인은 home-page 에 따로 있다 */}
-    {!signedIn && account.status !== "checking" && !liveId && <DemoChat home={onHome} roomy={onHome || (view === "test" && step === 4 && !registering)} getComparison={() => onHome ? exampleComparison() : comparison} />}
+    {account.status !== "checking" && (localDemoResult || (!signedIn && !liveId)) && <DemoChat key={onHome ? "home" : localDemoResult ? `result:${comparison?.id}:${comparison?.candidates.join(",")}:${comparison?.preference}` : "guide"} home={onHome} roomy={onHome || localDemoResult} getComparison={() => onHome ? exampleComparison() : localDemoResult ? comparison : null} />}
     <AgentLimitDialog open={limitOpen} onClose={() => setLimitOpen(false)} />
     {toast && <div className="toast" role="status">{toast}</div>}
     <p className="sr-only" role="status">{announce}</p>

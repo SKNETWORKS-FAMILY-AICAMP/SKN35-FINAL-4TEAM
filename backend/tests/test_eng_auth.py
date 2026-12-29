@@ -136,6 +136,11 @@ def test_provider_failure_creates_nothing_and_hides_detail(browser, provider, ex
     assert users(conn) == before and "SECRET_DETAIL" not in caplog.text
 
 
+def test_google_and_github_ask_which_account(browser, provider):
+    asked = {name: begin(browser(), provider, name).get("prompt") for name in eng_auth.PROVIDERS}
+    assert asked == {"google": "select_account", "naver": None, "github": "select_account"}
+
+
 def test_same_email_is_not_merged_but_link_joins(browser, provider, experiment):
     conn, _ = experiment
     first, second = browser(), browser()

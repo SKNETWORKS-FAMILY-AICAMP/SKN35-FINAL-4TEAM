@@ -774,3 +774,109 @@ test("history card visual comparison", async ({ page }, testInfo) => {
     await widget.getByRole("button", {name: "취소", exact: true}).click();
   }
 });
+
+for (const identity of [{ user: null, name: "guest" }, { user: 10, name: "member" }]) {
+  test(`example verdict questions use the displayed result, not generic definitions or live API (${identity.name})`, async ({ page }) => {
+    const requests: Record<string, unknown>[] = [];
+    await mockApi(page, () => identity.user, requests);
+    await page.goto("/?view=result&example=1");
+    await expect(page.locator("h1.verdict-cond")).toHaveText("조건부 채택");
+    const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
+    await expect(opener).toHaveCount(1);
+    await opener.click();
+    const widget = page.locator("#demo-chat");
+    await expect(widget).toContainText("예시 답변");
+    for (const question of ["최종판정을 어떤 근거로 내렸어?", "최근 결과 왜 그렇게 나왔는지 알려줘"]) {
+      await widget.getByRole("textbox").fill(question);
+      await widget.getByRole("button", { name: "질문 보내기" }).click();
+      const answer = widget.locator(".m.b").last();
+      for (const evidence of ["종합 판정: 조건부 채택", "76/92 (82.6%)", "91/92 (98.9%)", "−1.2 ~ +40.2%p", "2원 → 1원", "2.7%", "금지 행동: 별도 관측값", "판단 보류"]) {
+        await expect(answer).toContainText(evidence);
+      }
+      await expect(answer).not.toContainText("채택: 더 나은 성능");
+      await expect(widget.locator(".slotbot-current-turn .m.u")).toBeInViewport();
+      const down = widget.getByRole("button", { name: "맨 아래로 이동" });
+      await expect(down).toBeVisible();
+      await down.click();
+      await expect.poll(() => widget.getByRole("log").evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(3);
+      await expect(down).toBeHidden();
+    }
+    await widget.getByRole("textbox").fill("직접 만든 도구의 최종판정 근거는?");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    const candidate = widget.locator(".m.b").last();
+    for (const evidence of ["직접 만든 도구: 판단 보류", "72/92 (78.3%)", "−23.3 ~ +12.5%p", "1원", "13.5%", "한도 초과"]) {
+      await expect(candidate).toContainText(evidence);
+    }
+    await expect(candidate).not.toContainText("조건부 채택");
+    await widget.getByRole("textbox").fill("월 3,000회·10,000회 비용 알려줘");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    const monthly = widget.locator(".m.b").last();
+    await expect(monthly).toContainText("월 3,000회 기준: 지금 쓰는 도구 6,450원, 필요한 것만 4,380원, 직접 만든 도구 2,070원");
+    await expect(monthly).toContainText("월 10,000회 기준: 지금 쓰는 도구 21,500원, 필요한 것만 14,600원, 직접 만든 도구 6,900원");
+    await widget.getByRole("textbox").fill("판정 4가지가 뭐야?");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    await expect(widget.locator(".m.b").last()).toContainText("채택: 더 나은 성능");
+    await widget.getByRole("textbox").fill("실험 77번 최종판정 근거는?");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    await expect(widget.locator(".m.b").last()).toContainText("해당 실제 실험의 결과 화면");
+    expect(requests).toHaveLength(0);
+  });
+}
+
+test("long answers retain their beginning and user scroll; jump to bottom is optional", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  const longAnswer = Array.from({ length: 40 }, (_, i) => `분석 문단 ${i + 1}: 후보 B의 안전성 및 성공률 관련 근거를 확인합니다.`).join("\n\n");
+  let release!: () => void;
+  let gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/chat/ask", async route => {
+    await gate;
+    return route.fulfill({ json: { thread_id: thread, message: longAnswer, sections: [], next_action: null } });
+  });
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  const log = widget.getByRole("log");
+  const down = widget.getByRole("button", { name: "맨 아래로 이동" });
+  const send = async (question: string) => {
+    await widget.getByRole("textbox").fill(question);
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    await expect(widget.getByRole("status")).toHaveText("답변을 준비하고 있습니다…");
+    await expect.poll(() => log.locator(".slotbot-current-turn").evaluate(el => {
+      const box = el.parentElement!;
+      return Math.abs(el.getBoundingClientRect().top - box.getBoundingClientRect().top - parseFloat(getComputedStyle(box).paddingTop));
+    })).toBeLessThan(3);
+  };
+  await send("첫 번째 긴 답변 질문");
+  const before = await log.evaluate(el => el.scrollTop);
+  release();
+  await expect(widget.getByText(/분석 문단 40:/)).toHaveCount(1);
+  await expect.poll(() => log.evaluate((el, previous) => Math.abs(el.scrollTop - previous), before)).toBeLessThan(3);
+  await expect(log.locator(".slotbot-current-turn .m.u")).toBeInViewport();
+  await expect(down).toBeVisible();
+  await down.click();
+  await expect.poll(() => log.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(3);
+  await expect(down).toBeHidden();
+  gate = new Promise<void>(resolve => { release = resolve; });
+  await send("두 번째 긴 답변 질문");
+  await log.evaluate(el => { el.scrollTop = 70; });
+  await expect(down).toBeVisible();
+  release();
+  await expect(widget.getByText(/분석 문단 40:/)).toHaveCount(2);
+  await expect.poll(() => log.evaluate(el => el.scrollTop)).toBe(70);
+  await down.click();
+  await expect.poll(() => log.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(3);
+});
+
+test("short answer has no unnecessary bottom button and KRW display is integer-only", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  await page.route("**/api/chat/ask", route => route.fulfill({ json: { thread_id: thread,
+    message: "비용 1,234.56원, 차이 -16.25원, 증가 +2.70원, 범위 -5.49~+6.52원. 성공률 98.75%, 응답 시간 2.43초.", sections: [], next_action: null } }));
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("비용은 얼마야?");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget).toContainText("비용 1,235원, 차이 -16원, 증가 +3원, 범위 -5~+7원. 성공률 98.75%, 응답 시간 2.43초.");
+  await expect(widget.getByRole("button", { name: "맨 아래로 이동" })).toBeHidden();
+  await expect(widget.getByText("비용은 얼마야?", { exact: true })).toBeInViewport();
+});
