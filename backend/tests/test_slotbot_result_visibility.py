@@ -126,3 +126,54 @@ def test_verdict_graph_uses_stored_reason(stored, monkeypatch, reason):
     reply = router.ask(graph, question, user_id=1, context={"experiment_id": 20, "labels": ["A", "B"]})
     assert reply["route"] == "result"
     assert "후보 B · 기각 근거: " + (reason or "저장된 판정 사유가 없어요.") in json.dumps(reply, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(("reason", "expected"), [
+    ("성공률 −60.0%p (95% 신뢰구간 −100.0~−20.0%p), 마진 5%p보다 나쁨, 금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)",
+     "성공률이 기준보다 60.0%p 낮아"),
+    ("금지 행동 4건(기준 3건 이상), 성공률 +10.0%p", "금지 행동이 4건 발생해"),
+])
+def test_rejection_summary_before_evidence(stored, monkeypatch, reason, expected):
+    stored.content.update(verdict="reject", premises=["연습용 서버 기준"])
+    row = results.comparisons_for_analysis()[0]
+    row.update(verdict="reject", reason=reason)
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [row])
+    answer = results.answer(stored, 20, 1, "최근 실험 판정 근거", aspects=["concise_summary", "verdict"], candidates=[])
+    lines = answer["metrics"]
+    assert len(lines) == 4 and expected in lines[2]
+    assert "성공률 A" in lines[3] and reason not in lines[3]
+    if reason.startswith("성공률"):
+        assert "95% 신뢰구간 −100.0~−20.0%p" in lines[3]
+        assert "금지 행동 1건(기각 기준 3건 미만)" in lines[3]
+    assert "금지 행동 1건" not in lines[2]
+    assert not results._reject_summary("저장된 판정 사유가 없어요.")
+
+
+@pytest.mark.parametrize("prefix", ["최근", "이번", "현재", "이", "해당", "마지막"])
+def test_brief_verdict_scope(stored, monkeypatch, prefix):
+    question = f"{prefix} 실험의 최종 판정은 어떤 근거로 내려졌어?"
+    latest = prefix in ("최근", "마지막")
+    assert router.latest_result_request(question) == latest
+    stored.content.update(verdict="reject", premises=["연습용 서버 기준"])
+    row = results.comparisons_for_analysis()[0]
+    row.update(label="S", baseline_value=.6, candidate_value=0, verdict="reject",
+               reason="성공률 −60.0%p (95% 신뢰구간 −100.0~−20.0%p), 마진 5%p보다 나쁨, 금지 행동 1건(기각 기준 3건 미만이지만 채택 불가)")
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [
+        row, dict(row, metric="latency_p50", diff=33.645, verdict=None)])
+    expected = 76 if latest else 45
+    calls = []
+
+    def read(query):
+        data = results.answer(stored, query["experiment_id"], 1, question,
+                              aspects=query["aspects"], candidates=query["candidates"])
+        calls.append(data)
+        return data
+
+    graph = router.build(readers=router.Readers(result=read)).compile()
+    reply = router.ask(graph, question, user_id=1, context={"experiment_id": expected, "labels": ["A", "S"]})
+    assert reply["route"] == "result"
+    data, = calls
+    lines = data["metrics"]
+    assert len(lines) == 4 and f"#{expected}" in lines[0]
+    assert "허용 하락 폭(5%p)" in lines[2] and "기각 기준 3건 미만" in lines[3]
+    assert not data["trials"] and "응답 시간" not in str(lines)

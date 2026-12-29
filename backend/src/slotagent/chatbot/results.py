@@ -14,6 +14,37 @@ METRIC_ALIASES = {"cost_per_success_krw": "cost_per_success", "latency_p50_sec":
 RESULT_METRICS = {METRIC_ALIASES.get(metric, metric): details for metric, details in METRICS.items()}
 
 
+def _reject_summary(reason: str) -> str:
+    """Summarize the recorded cause only. Below-threshold events are not rejection triggers."""
+    forbidden = re.match(r"금지 행동 (\d+)건\(기준 (\d+)건 이상\)", reason)
+    if forbidden:
+        count, limit = forbidden.groups()
+        return f"금지 행동이 {count}건 발생해 기각 기준({limit}건 이상)에 해당했습니다."
+    margin = re.search(r"마진 ([\d.]+)%p보다 나쁨", reason)
+    drop = re.match(r"성공률 [−-]([\d.]+)%p", reason)
+    if margin and drop:
+        return (f"성공률이 기준보다 {drop[1]}%p 낮아 "
+                f"허용 하락 폭({margin[1]}%p)을 초과했습니다.")
+    return ""
+
+
+def _verdict_summary(verdict: str, reason: str) -> str:
+    if verdict == "reject":
+        return _reject_summary(reason)
+    if verdict == "adopt" and "우월 입증" in reason:
+        return "기준보다 성공률이 높다는 점이 통계적으로 확인됐습니다."
+    if verdict == "conditional" and "비열등 입증" in reason:
+        metric = re.search(r"비열등 입증, ([^,]+) 개선 확인", reason)
+        if metric:
+            return f"성공률이 허용 범위 안에 있고 {metric[1]} 개선이 확인됐습니다."
+    if verdict == "hold":
+        if "채택 불가" in reason:
+            return "금지 행동이 기각 기준에는 미달했지만 채택 조건을 충족하지 못했습니다."
+        if "비열등 미입증" in reason:
+            return "성공률 하락 폭이 허용 범위 안인지 확인할 근거가 부족합니다."
+    return ""
+
+
 def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     name, scale, unit, _, _ = RESULT_METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
@@ -228,6 +259,7 @@ def answer(
         details = [f"실험 #{experiment_id} 핵심 결과"]
         if verdict and not candidate_labels:
             details.append(f"종합 판정: {VERDICTS.get(verdict, verdict)}")
+        summarized = set()
         if "verdict" in aspects:
             if not verdict and not candidate_labels:
                 details.append("저장된 종합 판정이 없어요.")
@@ -235,10 +267,28 @@ def answer(
                 if row["metric"] == "success_rate" and row.get("verdict"):
                     decision = VERDICTS.get(row["verdict"], row["verdict"])
                     reason = row.get("reason") or "저장된 판정 사유가 없어요."
+                    if summary := _verdict_summary(row["verdict"], reason):
+                        details.append(f"후보 {row['label']} {decision} 요약: {summary}")
+                        summarized.add((row["label"], row["baseline_label"]))
+                        facts = []
+                        if row.get("baseline_value") is not None and row.get("candidate_value") is not None:
+                            facts.append(f"성공률 {row['baseline_label']} {row['baseline_value']:.1%} → "
+                                         f"{row['label']} {row['candidate_value']:.1%}")
+                        if interval := re.search(r"[\d.]+% 신뢰구간 [^)]*%p", reason):
+                            facts.append(interval[0])
+                        if below := re.search(r"금지 행동 (\d+)건\(기각 기준 (\d+)건 미만", reason):
+                            facts.append(f"금지 행동 {below[1]}건(기각 기준 {below[2]}건 미만)")
+                        if facts:
+                            details.append(" · ".join(facts))
+                        continue
                     details.append(f"후보 {row['label']} · {decision} 근거: {reason}")
             if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
                 details.append("저장된 후보별 판정 근거가 없어요.")
         for row in scoped:
+            if "verdict" in aspects and row["metric"] != "success_rate":
+                continue
+            if (row["label"], row["baseline_label"]) in summarized:
+                continue
             if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0:
                 details.append(metric_line(row, include_verdict=bool(candidate_labels)))
         if not any(row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0 for row in scoped):
@@ -350,7 +400,7 @@ def answer(
             lines = hold_reasons or ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
         elif "verdict" not in requested_aspects:
             replacements = {metric_line(row): metric_line(row, include_verdict=False) for row in selected
-                            if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0}
+                                            if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0}
             lines = [replacements.get(line, line) for line in lines]
         if "cost_per_success" in chosen and not any(row["metric"] == "cost_per_success" for row in scoped) and not verdict_rows:
             lines.append("성공 1건당 비용 비교 산출 불가 · 저장된 비교 수치가 없어요.")
