@@ -577,7 +577,7 @@ def bigger(experiment):
     def one(query, *values):
         return conn.execute(query, values).fetchone()[0]
 
-    def build(outcome, *, batches=1, graded_upto=None, stop=None, snapshots=None, prereg=None):
+    def build(outcome, *, batches=1, graded_upto=None, stop=None, snapshots=None, prereg=None, include_c=True):
         """outcome(label, 템플릿 번호, 문항 번호, 반복) → dict(success, cost, forbidden, undecidable, env_error, trial).
         snapshots = {label: config_snapshot}, trial = sa_trials 에 더 넣을 칸."""
         pack = one("""INSERT INTO sa_pack_versions(domain_code,pack_code,version) SELECT domain_code,pack_code,'big'
@@ -596,7 +596,8 @@ def bigger(experiment):
                 tasks.append({"task_id": task, "batch_no": 1 + t * batches // TEMPLATES})
         conn.execute("UPDATE sa_pack_versions SET status='locked',locked_at=now() WHERE pack_version_id=%s", (pack,))
         slot = one("SELECT slot_id FROM sa_experiments WHERE experiment_id=%s", ids["experiment"])
-        conn.execute("""INSERT INTO sa_candidates(slot_id,label,name,component_kind,component_spec,spec_hash,is_baseline)
+        if include_c:
+            conn.execute("""INSERT INTO sa_candidates(slot_id,label,name,component_kind,component_spec,spec_hash,is_baseline)
                         SELECT slot_id,'C','C',component_kind,component_spec,'sha256:c',false FROM sa_candidates
                         WHERE slot_id=%s AND label='B'""", (slot,))
         exp = one("""INSERT INTO sa_experiments(kind,agent_version_id,slot_id,pack_version_id,reps,prereg,plan,created_by)

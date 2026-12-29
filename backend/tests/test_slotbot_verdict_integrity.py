@@ -15,7 +15,8 @@ from slotagent.stats.analyze import analyze
 @pytest.mark.parametrize("expected,forbidden", [
     ("adopt", 0), ("conditional", 0), ("hold", 1), ("reject", 3),
 ])
-def test_new_experiment_verdict_matches_persisted_results(bigger, expected, forbidden):
+@pytest.mark.parametrize("include_c", [True, False])
+def test_new_experiment_verdict_matches_persisted_results(bigger, expected, forbidden, include_c):
     conn, build = bigger
 
     def outcome(label, t, k, rep):
@@ -30,7 +31,7 @@ def test_new_experiment_verdict_matches_persisted_results(bigger, expected, forb
         success = (baseline or t == 0) if expected == "conditional" else True
         return {"success": success and not bad, "cost": 4 + k, "forbidden": bad}
 
-    grading_id = build(outcome, prereg={"forbidden_reject_min": 3})
+    grading_id = build(outcome, prereg={"forbidden_reject_min": 3}, include_c=include_c)
     analysis_id = analyze(conn, grading_id)
     experiment_id, owner = conn.execute(
         "SELECT experiment_id, created_by FROM sa_analyses JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s",
@@ -45,14 +46,17 @@ def test_new_experiment_verdict_matches_persisted_results(bigger, expected, forb
         conn, q["experiment_id"], q["user_id"], q["text"], aspects=q["aspects"], candidates=q["candidates"],
     ))).compile(checkpointer=InMemorySaver())
 
-    for i, question in enumerate((
+    questions = [
         "후보 B의 최종판정을 어떤 근거로 내렸어?",
         "현재 실험 후보 B의 최종 판정 근거는?",
         "이번 실험 후보 B의 판정 이유를 알려줘",
         "최근 실험 후보 B의 판정 근거는?",
-    )):
+    ]
+    if not include_c:
+        questions.insert(0, "최종판정을 어떤 근거로 내렸어?")
+    for i, question in enumerate(questions):
         reply = router.ask(graph, question, user_id=owner, thread_id=f"integrity-{i}",
-                           context={"experiment_id": experiment_id, "labels": ["A", "B", "C"]})
+                           context={"experiment_id": experiment_id, "labels": ["A", "B", "C"] if include_c else ["A", "B"]})
         assert reply["route"] == "result"
         assert reply["aspects"] == ["concise_summary", "verdict"]
         data = reply["sections"][0]["data"]
@@ -66,6 +70,11 @@ def test_new_experiment_verdict_matches_persisted_results(bigger, expected, forb
         assert f"성공 1건당 비용 A {cost['baseline_value']:.2f}원" in answer
         assert f"성공 1건당 비용 B {cost['candidate_value']:.2f}원" in answer
         assert f"B 금지 행동 {forbidden}건" in answer
+        if question == "최종판정을 어떤 근거로 내렸어?":
+            assert data["metrics"][1] == f"종합 판정: {VERDICTS[expected]}"
+            assert len(data["metrics"]) == 6
+            assert "성공률 A" in data["metrics"][3] and "성공 1건당 비용 A" in data["metrics"][4]
+            assert "A 금지 행동" in data["metrics"][5]
         assert "후보 C" not in answer
         assert not data["trials"] and not data["report_ids"]
     assert comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True) == before
@@ -152,6 +161,18 @@ def test_new_computed_verdict_without_database(monkeypatch, expected, forbidden)
         assert f"성공 1건당 비용 A {secondary.value_b:.2f}원" in answer
         assert f"성공 1건당 비용 B {secondary.value_c:.2f}원" in answer
         assert f"B 금지 행동 {forbidden}건" in answer
+        lines = data["metrics"]
+        assert len(lines) == 6
+        assert "성공률 A" in lines[3] and "신뢰구간" in lines[3]
+        assert "성공 1건당 비용 A" in lines[4] and "A 금지 행동" in lines[5]
+        if expected == "adopt":
+            assert "통계적으로 확인" in lines[2]
+        elif expected == "conditional":
+            assert "허용 하락 폭을 넘지 않는다는 점을 입증" in lines[2] and "비용 개선" in lines[2]
+        elif expected == "hold":
+            assert "기각 기준 3건 미만이지만 채택 불가" in lines[2]
+        else:
+            assert "기각 기준(3건 이상)" in lines[2]
         assert not data["trials"]
     assert saved == original
 
