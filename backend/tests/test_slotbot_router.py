@@ -440,3 +440,26 @@ def test_llm_implicit_guide_query_is_grounded_in_immediate_topic(monkeypatch):
     answer = ask("그럼 더 자세히?")
     assert answer["route"] == "guide" and answer["source"] == "llm"
     assert queries[-1] == "파일 명세: 그럼 더 자세히?" and len(calls) == 1
+
+
+@pytest.mark.parametrize("question,intent,latest", [
+    ("최근 비교 결과를 보여주세요.", "result", True),
+    ("최근 비교 보여줘", "result", True),
+    ("비교 목록 보여줘", "experiments", False),
+    ("최근 비교 목록 보여줘", "experiments", False),
+    ("비교 결과 설명해 줘", "result", False),
+    ("후보별 비용 비교 보여줘", "result", False),
+    ("최근 비교 최종판정 근거가 뭐야?", "result", True),
+    ("최근 비교 월 비용 알려줘", "result", True),
+])
+def test_comparison_noun_alias(question, intent, latest):
+    assert router.classify_rules(question, ["A", "B"])["intents"] == [intent]
+    assert router.latest_result_request(question) is latest
+
+
+def test_comparison_action_does_not_select_latest_or_list():
+    question = "후보 A와 B를 비교해 줘"
+    assert not router.latest_result_request(question)
+    assert "experiments" not in router.classify_rules(question, ["A", "B"])["intents"]
+    assert router.mentioned_experiment("비교 76번 결과 보여줘") == 76
+    assert router.mentioned_experiment("비교 #76 최종판정 근거") == 76
