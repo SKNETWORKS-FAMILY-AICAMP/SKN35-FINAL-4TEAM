@@ -11,7 +11,7 @@ from test_eng_api import draft as draft
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
-from slotagent.api import eng_auth
+from slotagent.api import eng_auth, eng_experiments
 from slotagent.api.eng_app import create_app
 from slotagent.common import session
 from slotagent.intake.runner_credentials import token_hash
@@ -160,6 +160,69 @@ def test_experiment_access_free_boundary_expiry_and_renewal(member, experiment):
                     refused(response, "구독", 403, "subscription_required")
             else:
                 assert [r.status_code for r in got] == baseline
+
+
+def test_my_comparisons_list(member, experiment, monkeypatch):
+    conn, exp, user, client = member
+    old = experiment[1]["experiment"]
+
+    def listed(**params):
+        response = client.get("/api/experiments", params=params)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    assert exp not in [e["experiment_id"] for e in listed()["experiments"]]   # 초안은 안 나옴
+    subscribe(conn, user)
+    assert run(client, exp).status_code == 200
+    subscribe(conn, user, "-1 day")
+    first = listed(limit=1)
+    assert [e["experiment_id"] for e in first["experiments"]] == [exp] and first["next_before"] == exp
+    running = first["experiments"][0]
+    assert (running["finished_at"], running["view_expires_at"], running["expired"]) == (None, None, False)
+    assert running["agent_name"] and {c["role"] for c in running["candidates"]} >= {"baseline", "candidate"}
+
+    # 분석·판정은 실제 행으로. 어느 분석이 최종인지는 test_eng_completion 이 봄
+    ec = dict(conn.execute("SELECT label, experiment_candidate_id FROM sa_experiment_candidates WHERE experiment_id=%s", (old,)).fetchall())
+    conn.execute("SET session_replication_role=replica")
+    try:
+        final = conn.execute("""INSERT INTO sa_analyses(experiment_id,grading_run_id,method,code_version,input_hash)
+                                VALUES (%s,1,'{"ci":1,"correction":1,"seed":1}','x','x') RETURNING analysis_id""", (old,)).fetchone()[0]
+        for metric, verdict in (("success_rate", "adopt"), ("cost_per_success_krw", None)):
+            conn.execute("""INSERT INTO sa_comparisons(analysis_id,exp_candidate_id,baseline_id,metric,diff,ci_low,ci_high,ci_level,
+                                                       n_tasks,n_templates,verdict,exclusions)
+                            VALUES (%s,%s,%s,%s,0.1,0,0.2,0.95,2,1,%s,
+                                    '{"by_reason":{},"by_candidate":{},"templates_left":1,"coverage":{}}')""",
+                         (final, ec["B"], ec["A"], metric, verdict))
+    finally:
+        conn.execute("SET session_replication_role=DEFAULT")
+    monkeypatch.setattr(eng_experiments.advance, "final_analysis_ids", lambda _, ids: {i: final for i in ids if i == old})
+
+    def ended():
+        return next(e for e in listed(before=exp)["experiments"] if e["experiment_id"] == old)
+
+    fresh = ended()
+    assert fresh["view_expires_at"] and not fresh["expired"]
+    assert {c["label"]: c["verdict"] for c in fresh["candidates"]}["B"] == "adopt"
+    conn.execute("SET session_replication_role=replica")
+    try:
+        conn.execute("""UPDATE sa_experiments SET locked_at=now()-interval '8 days', created_at=now()-interval '8 days'
+                        WHERE experiment_id=%s""", (old,))
+        conn.execute("UPDATE sa_analyses SET created_at=now()-interval '8 days' WHERE experiment_id=%s", (old,))
+        conn.execute("UPDATE sa_trials SET finished_at=now()-interval '8 days' WHERE experiment_id=%s AND finished_at IS NOT NULL", (old,))
+    finally:
+        conn.execute("SET session_replication_role=DEFAULT")
+    late = ended()
+    assert late["expired"] and not any(c["verdict"] for c in late["candidates"])   # 막힌 결과가 목록으로 새지 않음
+    refused(client.get(f"/api/experiments/{old}/status"), "구독", 403, "subscription_required")
+    subscribe(conn, user)
+    again = ended()
+    assert (again["view_expires_at"], again["expired"]) == (None, False)
+    assert any(c["verdict"] for c in again["candidates"])
+
+    stranger = conn.execute("INSERT INTO sa_users(email,name) VALUES ('list-other@example.com','다른 사람') RETURNING user_id"
+                            ).fetchone()[0]
+    conn.execute("UPDATE sa_user_sessions SET user_id=%s WHERE user_id=%s", (stranger, user))
+    assert listed() == {"experiments": [], "next_before": None}
 
 
 def test_no_limits_when_login_is_off(member, monkeypatch):

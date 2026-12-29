@@ -119,6 +119,18 @@ def check_run(conn, user: int, experiment_id: int) -> None:
         _refuse("무료 비교 횟수를 모두 썼습니다. 다른 로그인을 연결하면 1회씩 늘어납니다.")
 
 
+# 무료 조회 기한. 조회 제한과 비교 목록이 같은 계산을 씀 (e = sa_experiments)
+FIRST_FINAL = """LEFT JOIN LATERAL (
+                SELECT min(a.created_at) AS created_at FROM sa_analyses a
+                WHERE a.experiment_id=e.experiment_id AND NOT a.is_interim
+            ) first_final ON true"""
+ENDED = "(e.status IN ('done','stopped','failed') OR first_final.created_at IS NOT NULL)"
+ENDED_AT = """coalesce(first_final.created_at, greatest(
+                       (SELECT max(t.finished_at) FROM sa_trials t WHERE t.experiment_id=e.experiment_id),
+                       e.locked_at, e.created_at
+                   ))"""
+VIEW_UNTIL = f"{ENDED_AT} + interval '7 days'"
+
 SUBSCRIPTION_MESSAGE = (
     "무료 회원은 실험의 최초 최종 분석 완료 후 7일 동안 결과와 리포트를 조회할 수 있어요. "
     "Plus 구독을 시작하거나 갱신하면 이전 결과와 리포트를 다시 조회할 수 있어요."
@@ -139,17 +151,9 @@ def check_result_access(conn, user: int, experiment_id: int) -> None:
             raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
         return
     row = conn.execute(
-        f"""SELECT {PLAN},
-                   (e.status IN ('done','stopped','failed') OR first_final.created_at IS NOT NULL),
-                   coalesce(first_final.created_at, greatest(
-                       (SELECT max(t.finished_at) FROM sa_trials t WHERE t.experiment_id=e.experiment_id),
-                       e.locked_at, e.created_at
-                   )) + interval '7 days' <= now()
+        f"""SELECT {PLAN}, {ENDED}, {VIEW_UNTIL} <= now()
             FROM sa_experiments e JOIN sa_users u ON u.user_id=e.created_by
-            LEFT JOIN LATERAL (
-                SELECT min(a.created_at) AS created_at FROM sa_analyses a
-                WHERE a.experiment_id=e.experiment_id AND NOT a.is_interim
-            ) first_final ON true
+            {FIRST_FINAL}
             WHERE e.experiment_id=%s AND e.created_by=%s""",
         (experiment_id, user),
     ).fetchone()

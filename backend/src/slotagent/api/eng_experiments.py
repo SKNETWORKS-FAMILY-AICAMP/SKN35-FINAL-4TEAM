@@ -1,5 +1,6 @@
 """① 실험 실행·중지·상태. 라우터와 DB 조회만 하고, 상태 바꾸기는 engine.lock·advance 로만 합니다.
 
+GET  /api/experiments             내가 시작한 비교 목록 (비교 기록 화면용, 12/29)
 POST /api/experiments/{id}/run    잠금 + 풀이 작업 넣기. 같은 요청을 반복해도 한 번만
 POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 지금 상태만 돌려줌
 GET  /api/experiments/{id}/status
@@ -19,14 +20,14 @@ import math
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Request
+from fastapi import APIRouter, Path, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, StrictInt
 
 from slotagent.api import eng_limits
 from slotagent.api.eng_intake import ARCHIVED, _user
-from slotagent.common import contracts, proposal, queue
+from slotagent.common import contracts, proposal, queue, session
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.snapshot import model_names
@@ -335,6 +336,48 @@ def run_quote(conn, experiment_id: int) -> dict:
     out["quote_id"] = canonical_hash({"experiment_id": experiment_id, "plan": plan,
                                       "configs": [row[0] for row in rows], **out})
     return out
+
+
+def my_comparisons(conn, user: int, limit: int, before: int | None) -> list[dict]:
+    """시작한 비교를 최신순으로. 조회 기한이 지난 것도 넣되 판정은 가림 (구독하면 다시 볼 수 있음)."""
+    rows = conn.execute(
+        f"""SELECT x.*, x.view_expires_at IS NOT NULL AND x.view_expires_at <= now() AS expired FROM (
+              SELECT e.experiment_id, a.name AS agent_name, v.version_no AS agent_version, s.name AS slot_name,
+                     (SELECT jsonb_agg(jsonb_build_object('label', ec.label, 'name', c.name, 'role', ec.role)
+                                       ORDER BY ec.experiment_candidate_id)
+                        FROM sa_experiment_candidates ec JOIN sa_candidates c USING (candidate_id)
+                       WHERE ec.experiment_id=e.experiment_id) AS candidates,
+                     e.status, e.stop_reason, e.created_at,
+                     CASE WHEN {eng_limits.ENDED} THEN {eng_limits.ENDED_AT} END AS finished_at,
+                     CASE WHEN %(limited)s AND {eng_limits.PLAN}='free' AND {eng_limits.ENDED}
+                          THEN {eng_limits.VIEW_UNTIL} END AS view_expires_at
+                FROM sa_experiments e JOIN sa_users u ON u.user_id=e.created_by
+                JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
+                LEFT JOIN sa_slots s ON s.slot_id=e.slot_id
+                {eng_limits.FIRST_FINAL}
+               WHERE e.created_by=%(user)s AND e.kind='compare' AND e.status<>'draft'
+                 AND (%(before)s::bigint IS NULL OR e.experiment_id < %(before)s)
+               ORDER BY e.experiment_id DESC LIMIT %(limit)s) x ORDER BY x.experiment_id DESC""",
+        {"user": user, "limit": limit, "before": before, "limited": bool(session.public_url())})
+    keys = [column.name for column in rows.description]
+    out = [dict(zip(keys, row, strict=True)) for row in rows]
+    # 실험마다 읽으면 Neon 왕복(약 0.07초)이 쌓여 15개에 3.5초가 걸렸음 (12/29)
+    finals = advance.final_analysis_ids(conn, [i["experiment_id"] for i in out if i["finished_at"] and not i["expired"]])
+    verdicts = {(exp, label): verdict for exp, label, verdict in conn.execute(
+        """SELECT ec.experiment_id, ec.label, c.verdict FROM sa_comparisons c
+             JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
+            WHERE c.analysis_id=ANY(%s) AND c.verdict IS NOT NULL""", (list(finals.values()),))}
+    for item in out:
+        item["candidates"] = [c | {"verdict": verdicts.get((item["experiment_id"], c["label"]))} for c in item["candidates"] or []]
+    return out
+
+
+@router.get("")
+def list_route(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 20,
+               before: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None):
+    with request.app.state.connect() as conn:
+        rows = my_comparisons(conn, _user(), limit + 1, before)
+    return {"experiments": rows[:limit], "next_before": rows[limit - 1]["experiment_id"] if len(rows) > limit else None}
 
 
 @router.get("/{experiment_id}/run-quote")
