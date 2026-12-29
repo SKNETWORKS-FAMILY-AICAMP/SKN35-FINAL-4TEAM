@@ -59,17 +59,18 @@ class Provider:
     profile: str
     scope: str | None
     pkce: bool
+    pick_account: bool = False   # 브라우저에 로그인이 남아 있어도 계정을 고르게 함
 
 
 PROVIDERS = {
     "google": Provider("https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token",
-                       "https://openidconnect.googleapis.com/v1/userinfo", "openid email profile", True),
+                       "https://openidconnect.googleapis.com/v1/userinfo", "openid email profile", True, True),
     # 받을 항목은 네이버 앱 설정에서 정함. PKCE 지원은 확인하지 못해 state 와 client_secret 만 씀
     "naver": Provider("https://nid.naver.com/oauth2.0/authorize", "https://nid.naver.com/oauth2.0/token",
                       "https://openapi.naver.com/v1/nid/me", None, False),
     # 공개 정보만 읽음 (권한 요청 없음). 이메일을 숨긴 사람은 이메일이 비어 있음
     "github": Provider("https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token",
-                       "https://api.github.com/user", None, True),
+                       "https://api.github.com/user", None, True, True),
 }
 
 
@@ -284,6 +285,8 @@ def login_route(provider: ProviderName, body: LoginRequest):
              "redirect_uri": f"{public}/api/auth/{provider}/callback"}
     if spec.scope:
         query["scope"] = spec.scope
+    if spec.pick_account:
+        query["prompt"] = "select_account"
     if spec.pkce:
         digest = hashlib.sha256(verifier.encode()).digest()
         query |= {"code_challenge": base64.urlsafe_b64encode(digest).rstrip(b"=").decode(), "code_challenge_method": "S256"}
