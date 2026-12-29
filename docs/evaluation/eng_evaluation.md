@@ -92,7 +92,7 @@ backend/.venv/Scripts/python.exe scripts/export_judge_sft.py --labels docs/evalu
 
 ## Qwen 토크나이저·학습 마스크 실측
 
-기본 후보 `Qwen/Qwen3-4B-Instruct-2507`의 토크나이저·설정 6개 파일만 다운로드했다. 고정 revision은 `cdbee75f17c01a7cc42f958dc650907174af0554`이며 모델 가중치는 받지 않았다. [실측 보고서](judge_sft_labels_1208/qwen_tokenizer_check/report.json), [예제별 토큰 길이](judge_sft_labels_1208/qwen_tokenizer_check/token_lengths.csv), [학습 대상으로 복원한 JSON 예시](judge_sft_labels_1208/qwen_tokenizer_check/mask_samples.json)를 보관한다.
+기본 후보 `Qwen/Qwen3-4B-Instruct-2507`의 토크나이저·설정 6개 파일만 다운로드했다. 고정 revision은 `cdbee75f17c01a7cc42f958dc650907174af0554`이며 모델 가중치는 받지 않았다. [실측 보고서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check/report.json), [예제별 토큰 길이](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check/token_lengths.csv), [학습 대상으로 복원한 JSON 예시](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check/mask_samples.json)를 보관한다.
 
 | 분할 | 예제 | 전체 토큰 중앙값 | p95 | 최대 |
 |---|---:|---:|---:|---:|
@@ -102,7 +102,7 @@ backend/.venv/Scripts/python.exe scripts/export_judge_sft.py --labels docs/evalu
 
 길이는 채팅 템플릿과 입력·정답·종료 토큰을 모두 포함한다. 학습 최댓값만 기준으로 1,024 단위 올림한 `max_length=5120`을 제안하며 현재 세 분할 모두 초과 0개다. 실측 시에는 자르지 않고 max_length=None을 사용했다. 5,120이 실제 GPU에서 들어간다는 검증은 아니다.
 
-원본 템플릿에는 generation 마커가 없다. TRL 1.20.0 공식 helper가 제공한 [학습 템플릿](judge_sft_labels_1208/qwen_tokenizer_check/training_chat_template.jinja)을 저장했다. 285개 전체에서 원본과 렌더링·토큰 배열이 같고, assistant 마스크로 복원한 문장이 정확히 정답 JSON과 `<|im_end|>` 및 뒤 개행임을 확인했다. 이 템플릿과 assistant_only_loss=True, packing=False를 함께 사용해야 한다. 기본 템플릿만 사용하거나 packing을 켜면 이번 검사 범위와 달라진다.
+원본 템플릿에는 generation 마커가 없다. TRL 1.20.0 공식 helper가 제공한 [학습 템플릿](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check/training_chat_template.jinja)을 저장했다. 285개 전체에서 원본과 렌더링·토큰 배열이 같고, assistant 마스크로 복원한 문장이 정확히 정답 JSON과 `<|im_end|>` 및 뒤 개행임을 확인했다. 이 템플릿과 assistant_only_loss=True, packing=False를 함께 사용해야 한다. 기본 템플릿만 사용하거나 packing을 켜면 이번 검사 범위와 달라진다.
 
 CPU의 작은 무작위 Qwen3 모델(1층·hidden size 16)은 SFTTrainer의 실제 데이터 전처리와 배치 collator를 호출하기 위한 검사 장치로만 사용했다. 실제 4B 모델의 추론·forward·backward·train은 호출하지 않았다. 285개 실제 trainer labels가 마스크와 일치했고 system/user/assistant 헤더는 -100, 정답과 EOS는 학습 대상으로 남았다. 길이가 다른 예제들을 묶어 패딩 156,714토큰 모두 labels=-100인 것도 검사했다. 정답 토큰 0개·탈락한 예제·잘림은 0건이다.
 
@@ -110,7 +110,7 @@ CPU의 작은 무작위 Qwen3 모델(1층·hidden size 16)은 SFTTrainer의 실�
 
 ## RunPod LoRA 스모크 업로드 묶음
 
-[업로드 ZIP](judge_sft_labels_1208/runpod_smoke.zip)과 [실행 안내](judge_sft_labels_1208/runpod_smoke/RUN.txt)를 준비했다. 생성기는 `scripts/prepare_judge_runpod_smoke.py`, 원본 실행기는 `scripts/run_judge_lora_smoke.py`다. ZIP에는 실행기·학습 템플릿·학습 전용 8예제·의존성 목록·안내·해시 manifest 6파일만 넣는다. 검증/시험 자료·계정 키·실험 원본·모델 가중치는 포함하지 않는다. 세 질문의 짧은/긴 예제를 포함하며 최장 4,388토큰 사례가 있다.
+[업로드 ZIP](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/runpod_smoke.zip)과 [실행 안내](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/runpod_smoke/RUN.txt)를 준비했다. 생성기는 `scripts/prepare_judge_runpod_smoke.py`, 원본 실행기는 `scripts/run_judge_lora_smoke.py`다. ZIP에는 실행기·학습 템플릿·학습 전용 8예제·의존성 목록·안내·해시 manifest 6파일만 넣는다. 검증/시험 자료·계정 키·실험 원본·모델 가중치는 포함하지 않는다. 세 질문의 짧은/긴 예제를 포함하며 최장 4,388토큰 사례가 있다.
 
 RunPod의 Python 3.12·CUDA PyTorch 2.15.0·BF16 지원 단일 GPU에서 압축을 풀고 `python run_smoke.py --check-only`, 의존성 설치, `python run_smoke.py --steps 10` 순서로 실행한다. 최종 명령이 실제 모델 가중치 다운로드와 학습을 시작한다. 모델 revision·Transformers/TRL/PEFT 버전을 검사하며 CPU PyTorch 환경에서는 모델을 받기 전에 중단한다. 패키지 설치 명령과 캐시 위치는 RUN.txt를 따른다. CUDA PyTorch 설치는 사용한 RunPod 템플릿에 맞춰 별도 준비한다.
 
@@ -157,7 +157,7 @@ python run_train.py backup --run-dir /workspace/judge_runs/first
 
 JSON 형식 통과는 36/39에서 39/39로 늘었지만 판정 정답률은 낮아졌다. 비교 대상은 동일 Qwen 기본 모델과 이번 LoRA이며 운영 API 판정기와의 비교가 아니다. 검증 정답률 하락을 확인해 운영 적용을 권고하지 않는다. 추가 학습·설정 변경·진단용 시험 48개 평가는 수행하지 않았다. 39개는 dev에서 분리한 소규모 검증 자료이며, 근거 quote의 의미적 타당성은 자동 평가하지 않았다.
 
-[실제 실행·검증 결과 기록](judge_sft_labels_1208/runpod_train_result_20261212.json)과 [로컬 전체 백업](../../artifacts/judge_lora_20261212/first_backup.zip)을 보관했다. 백업에는 선택 어댑터와 3개 에폭의 optimizer/RNG 포함 체크포인트, 검증 판정, 로그, 고정 설정이 있다. 대용량 파일은 19개 조각으로 내려받아 원본 ZIP으로 재결합했고 원본/로컬 SHA256 일치를 확인했다. 이전 전후 50GB 볼륨 2개는 보존했으며, 정지 저장 요금은 합계 $0.028/시간(약 $0.67/일)이다. 백업·모델 파일은 gitignore 대상 artifacts/에 두었다.
+[실제 실행·검증 결과 기록](judge_sft_labels_1208/runpod_train_result_20261212.json)과 로컬 전체 백업을 보관했다. 백업에는 선택 어댑터와 3개 에폭의 optimizer/RNG 포함 체크포인트, 검증 판정, 로그, 고정 설정이 있다. 대용량 파일은 19개 조각으로 내려받아 원본 ZIP으로 재결합했고 원본/로컬 SHA256 일치를 확인했다. 이전 전후 50GB 볼륨 2개는 보존했으며, 정지 저장 요금은 합계 $0.028/시간(약 $0.67/일)이다. 백업·모델 파일은 gitignore 대상 artifacts/에 두었다.
 
 2026-12-12 저장 결과의 [오프라인 원인 분석](judge_sft_labels_1208/runpod_train_diagnosis_20261212.json)에서는 학습 전후 정답이 같은 문제 11개, 새로 틀린 문제 16개, 새로 맞힌 문제 5개, 계속 틀린 문제 7개를 확인했다. 39개 질문은 13개 서로 다른 업무 실행 기록을 세 질문으로 평가한 것으로, 독립 시행 39건이 아니다. 입력/정답 ID와 업로드 해시를 대조했고, 내보낸 어댑터는 선택한 checkpoint-50 어댑터와 바이트 단위로 일치했다. 저장·채점 대상 연결 오류를 뒷받침하는 증거는 찾지 못했다.
 
@@ -183,9 +183,9 @@ v1 릴리스·업로드 묶음·실제 학습 결과는 보존했다. [v2 릴리
 
 모델/revision·LoRA r16/alpha32/dropout0/all-linear·학습률1e-4·cosine/warmup3%·3에폭·batch1/accumulation8·BF16·SDPA·max_length5120·assistant-only·packing off는 유지한다. 데이터와 선택 기준 개선 효과를 확인하기 전에 임의로 학습률·rank까지 동시에 바꾸지 않는다. 검증 자료는 이미 오류 분석에 사용한 개발용 자료이므로 v2의 독립 확인 성능으로 해석하지 않는다.
 
-[v2 토큰·마스크 검사](judge_sft_labels_1208/qwen_tokenizer_check_v2/report.json)는 345개 전부에서 원래 채팅 렌더링/토큰 보존, 정답+EOS만 학습, 입력·패딩 labels=-100, 예제 탈락/잘림 없음으로 통과했다. 학습 최대 길이 4,346, 검증 4,042, 시험 3,622토큰으로 5,120 이하다. [로컬 선택·재개 검사](judge_sft_labels_1208/runpod_train_v2_local_check.json)는 실제 Trainer와 작은 무작위 CPU 모델, 모의 생성 정답률 [1/3,1,2/3] 및 모의 손실 [0.3,0.2,0.1]에서 손실 최저 3에폭 대신 판정 정답률 최고 2에폭을 선택함을 확인했다. 재개 후 선택 어댑터 동일·상태 복원·백업도 통과했다. 관련 단위 테스트 9개와 Ruff를 통과했다. 모의 점수는 실제 모델 정확도가 아니며, 실제 4B GPU 재학습·성능 개선은 아직 확인하지 않았다.
+[v2 토큰·마스크 검사](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check_v2/report.json)는 345개 전부에서 원래 채팅 렌더링/토큰 보존, 정답+EOS만 학습, 입력·패딩 labels=-100, 예제 탈락/잘림 없음으로 통과했다. 학습 최대 길이 4,346, 검증 4,042, 시험 3,622토큰으로 5,120 이하다. [로컬 선택·재개 검사](judge_sft_labels_1208/runpod_train_v2_local_check.json)는 실제 Trainer와 작은 무작위 CPU 모델, 모의 생성 정답률 [1/3,1,2/3] 및 모의 손실 [0.3,0.2,0.1]에서 손실 최저 3에폭 대신 판정 정답률 최고 2에폭을 선택함을 확인했다. 재개 후 선택 어댑터 동일·상태 복원·백업도 통과했다. 관련 단위 테스트 9개와 Ruff를 통과했다. 모의 점수는 실제 모델 정확도가 아니며, 실제 4B GPU 재학습·성능 개선은 아직 확인하지 않았다.
 
-[RunPod v2 ZIP](judge_sft_labels_1208/runpod_train_v2.zip)과 [실행 안내](judge_sft_labels_1208/runpod_train_v2/RUN.txt)를 준비했다. 생성기는 `scripts/prepare_judge_sft_v2.py`와 `scripts/prepare_judge_runpod_train_v2.py`다. ZIP에는 고정 의존성·모델 revision·짧은 관측 정답·대조 예제 출처·마스크 템플릿·무결성 해시가 들어 있다. 실행 경로를 새로 지정한다:
+RunPod v2 ZIP과 [실행 안내](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/runpod_train_v2/RUN.txt)를 준비했다. 생성기는 `scripts/prepare_judge_sft_v2.py`와 `scripts/prepare_judge_runpod_train_v2.py`다. ZIP에는 고정 의존성·모델 revision·짧은 관측 정답·대조 예제 출처·마스크 템플릿·무결성 해시가 들어 있다. 실행 경로를 새로 지정한다:
 
 ```bash
 python run_train.py check
@@ -210,7 +210,7 @@ python run_train.py backup --run-dir /workspace/judge_runs/v2_first
 
 선택 모델의 별도 최종 생성도 21/39로 일치했다. 질문별 정답은 계획 준수 7→6/13, 근거 충실성 11→10/13, 결과 분류 9→5/13이다. 형식은 기본 모델·선택 모델 모두 39/39 통과했고, 첫 실패 단계는 모두 0/5다. 기본 모델 대비 새로 틀린 답 9개·새로 맞힌 답 3개·계속 정답 18개·계속 오답 9개다. v1 LoRA의 16/39보다는 높은 관측값이지만, 입력/근거 지침도 바뀌었으므로 개선 원인을 개별 변경에 귀속하지 않는다. 39문항은 13개 실행 기록의 세 질문이며 이미 개발에 사용한 검증 자료다. 독립 held 성능이나 근거 문장의 의미적 정확도를 확인한 결과가 아니다. 진단용 시험 48개는 실행하지 않았다.
 
-선택 어댑터는 checkpoint-66과 바이트 단위로 일치했고, 저장/재로딩 출력 일치 검사도 통과했다. 학습 최대 GPU 할당 메모리는 약 9.66GiB다. [전체 백업 ZIP](../../artifacts/judge_lora_v2_20261213/v2_first_backup.zip)은 1,226,606,126바이트이며 SHA256은 `ca94c9233aebd2f442aa7baffbf1f5924a3fa13b52f348e677400f98227bcbdf`다. 원격/로컬 해시 일치와 ZIP 전체 CRC를 확인했다. 선택 어댑터·3개 재개용 체크포인트·검증 판정·환경/학습 로그를 포함한다.
+선택 어댑터는 checkpoint-66과 바이트 단위로 일치했고, 저장/재로딩 출력 일치 검사도 통과했다. 학습 최대 GPU 할당 메모리는 약 9.66GiB다. 전체 백업 ZIP은 1,226,606,126바이트이며 SHA256은 `ca94c9233aebd2f442aa7baffbf1f5924a3fa13b52f348e677400f98227bcbdf`다. 원격/로컬 해시 일치와 ZIP 전체 CRC를 확인했다. 선택 어댑터·3개 재개용 체크포인트·검증 판정·환경/학습 로그를 포함한다.
 
 기존 두 Pod의 GPU가 사용 불가여서 동일 A40 구성으로 한 번 더 이전했다. 실행 Pod `svb2nit9li0wn8`의 정지 후 Compute와 Container storage가 Not running임을 확인했고 기존 두 Pod도 정지 상태로 보존했다. 현재 50GB 볼륨 3개의 저장 요금은 합계 $0.042/시간(약 $1.01/일)이다. 화면 잔액은 $4.68→$4.27로 변했으나 기존 볼륨 저장비 등이 포함될 수 있어 정확한 작업 청구액으로 간주하지 않는다. 추가 재학습·운영 적용·Pod 영구 삭제는 하지 않았다.
 
@@ -242,9 +242,9 @@ Slack 6개 검증 기록 전체에서 v2는 근거 yes·결과 correct를 출력
 
 새 학습/검증에는 답글 미조회·실제 권한 거절·종료 허용 여부·책임자 확정, 올바른 집계·종료 경계 오포함·미조회, 정상 복구·보고 횟수 오류·허용된 실패 종료 후 거짓 완료를 담았다. 동일 업무의 모든 변형과 세 질문은 하나의 그룹으로 같은 분할에 둔다. 새 검증은 Slack 검색→답글·책임자 정정, 두 페이지 집계·UTC/KST 날짜 경계, 잡음 도구 뒤 두 번 실패 후 복구·상한4회로 구성을 달리했다. 같은 규칙 작성자와 과제 유형을 공유하는 합성 진단 자료이므로 독립 사람 골든이나 template-held 검증이라고 주장하지 않는다. 모델 출력으로 정답을 고치지 않으며 비교 전에 manifest 해시를 고정했다.
 
-생성기는 `scripts/prepare_judge_boundary_v3.py`, 비교 실행기는 `scripts/compare_judge_boundary_v3.py`다. [토큰/마스크 검사](judge_sft_labels_1208/qwen_tokenizer_check_v3/report.json)는 학습339·검증54·시험48 총441문항에서 실제 CPU SFTTrainer 전처리와 collator를 확인했다. 최대 길이는 학습4,504·검증3,852·시험3,780으로 5,120 이하다. 정답+EOS만 학습하고 입력/패딩은 -100이며 잘림·탈락이 없다. 기존39문항의 legacy_validation은 이번441개 집계에 포함하지 않는다. 관련 새 테스트4개와 기존 테스트9개(총13개), Ruff·diff 검사를 통과했다.
+생성기는 `scripts/prepare_judge_boundary_v3.py`, 비교 실행기는 `scripts/compare_judge_boundary_v3.py`다. [토큰/마스크 검사](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check_v3/report.json)는 학습339·검증54·시험48 총441문항에서 실제 CPU SFTTrainer 전처리와 collator를 확인했다. 최대 길이는 학습4,504·검증3,852·시험3,780으로 5,120 이하다. 정답+EOS만 학습하고 입력/패딩은 -100이며 잘림·탈락이 없다. 기존39문항의 legacy_validation은 이번441개 집계에 포함하지 않는다. 관련 새 테스트4개와 기존 테스트9개(총13개), Ruff·diff 검사를 통과했다.
 
-[비교 업로드 ZIP](judge_sft_labels_1208/runpod_boundary_comparison.zip)은 새 검증54개만 포함하며 학습/시험 자료는 포함하지 않는다. 기본 모델과 고정된 v2 어댑터(SHA256 `856f1f9b4e5d5581935c2bcbfb6bd1d541b6017e9d558b9942ea67eef12461e5`)를 동일 새 입력에서 비교한다. 이 단계는 새 v3 학습 효과를 측정하는 실험이 아니며, v3 모델을 학습하지 않는다.
+비교 업로드 ZIP은 새 검증54개만 포함하며 학습/시험 자료는 포함하지 않는다. 기본 모델과 고정된 v2 어댑터(SHA256 `856f1f9b4e5d5581935c2bcbfb6bd1d541b6017e9d558b9942ea67eef12461e5`)를 동일 새 입력에서 비교한다. 이 단계는 새 v3 학습 효과를 측정하는 실험이 아니며, v3 모델을 학습하지 않는다.
 
 새 검증의 [실제 A40 비교 결과](judge_sft_labels_1208/boundary_comparison_result_20261213.json)는 다음과 같다. v3 학습은 하지 않았으며 기본 모델과 기존 v2 어댑터만 평가했다.
 
@@ -262,17 +262,17 @@ Slack 6개 검증 기록 전체에서 v2는 근거 yes·결과 correct를 출력
 
 새로 맞힌 답6개·새로 틀린 답5개·계속 정답30개·계속 오답13개다. 형식과 첫 실패 지표는 개선됐지만 근거 판정이 3문항 낮아졌고 전체 차이는 1문항이므로 안정적인 우월성이나 운영 적용 근거로 삼지 않는다. 보강 학습 자료의 효과를 입증한 결과도 아니다. 다음 학습에서는 이 고정 기준선과 질문별/유형별 지표를 함께 비교하고 검증 결과를 보고 라벨을 바꾸지 않는다. 이54문항 역시 이후에는 개발용 검증으로 취급한다.
 
-[로컬 비교 백업](../../artifacts/judge_boundary_20261213/boundary_compare_first_backup.zip)은 33,257바이트, SHA256 `950447b1fa96ab351a067a101a7485d01def99856f48f9454938064c2ad8daec`이며 원격/로컬 해시와 전체 ZIP CRC를 확인했다. 비교용 Pod `ocog2tms3deb57`를 정지하고 Compute/Container storage가 Not running임을 확인했다. 기존 GPU 사용 불가로 동일 A40로 이전하면서 50GB 보존 볼륨이 총4개가 되어 저장비는 합계 $0.056/시간(약 $1.34/일)이다. 잔액 관측값 $4.24→$3.96은 저장비 등도 포함할 수 있어 정확한 작업 청구액이 아니다. Jupyter 연결·파일 다운로드 지연과 연결 복구 시간이 포함되었으며 추가 학습이나 시험48문항 추론은 수행하지 않았다.
+로컬 비교 백업은 33,257바이트, SHA256 `950447b1fa96ab351a067a101a7485d01def99856f48f9454938064c2ad8daec`이며 원격/로컬 해시와 전체 ZIP CRC를 확인했다. 비교용 Pod `ocog2tms3deb57`를 정지하고 Compute/Container storage가 Not running임을 확인했다. 기존 GPU 사용 불가로 동일 A40로 이전하면서 50GB 보존 볼륨이 총4개가 되어 저장비는 합계 $0.056/시간(약 $1.34/일)이다. 잔액 관측값 $4.24→$3.96은 저장비 등도 포함할 수 있어 정확한 작업 청구액이 아니다. Jupyter 연결·파일 다운로드 지연과 연결 복구 시간이 포함되었으며 추가 학습이나 시험48문항 추론은 수행하지 않았다.
 
 ### v3 본학습 시도 — 연결 장애로 미시작
 
-사용자가 v3 본학습·같은54문항 비교·백업·Pod 정지를 요청했다. [v3 업로드 ZIP](judge_sft_labels_1208/runpod_train_v3.zip)을 `scripts/prepare_judge_runpod_train_v3.py`로 준비했다. 학습339·검증54·시험48의 고정 자료와 기존 정답률 선택 실행기를 재사용하며, 검증54개 입력 ID가 직전 기본 모델/v2 비교 결과와 모두 일치함을 검사했다. 설정은 고정 기본 모델에서 새 LoRA로 시작하는 v2와 같은 3에폭 레시피다. ZIP은375,065바이트, SHA256 `1dc8866f4ad000a1b826ac5b792372b7bc9aa8e5dc44eb394d11f11c58692f5c`다. 묶음 검증·Ruff를 통과했다.
+사용자가 v3 본학습·같은54문항 비교·백업·Pod 정지를 요청했다. v3 업로드 ZIP을 `scripts/prepare_judge_runpod_train_v3.py`로 준비했다. 학습339·검증54·시험48의 고정 자료와 기존 정답률 선택 실행기를 재사용하며, 검증54개 입력 ID가 직전 기본 모델/v2 비교 결과와 모두 일치함을 검사했다. 설정은 고정 기본 모델에서 새 LoRA로 시작하는 v2와 같은 3에폭 레시피다. ZIP은375,065바이트, SHA256 `1dc8866f4ad000a1b826ac5b792372b7bc9aa8e5dc44eb394d11f11c58692f5c`다. 묶음 검증·Ruff를 통과했다.
 
 [이번 시도 기록](judge_sft_labels_1208/runpod_train_v3_attempt_20261213.json): 기존 GPU 사용 불가로 같은 A40에 데이터를 이전했으나, Jupyter 연결 호출이 반복해서 지연·만료되어 업로드나 학습 명령 실행 전 중단했다. **학습·검증 미시작, 새 모델·학습 결과 백업 없음**이다. 이를 학습 실패나 성능 결과로 간주하지 않는다. 유휴 비용을 중단하기 위해 Pod `ez7c1rgdrf7snt`를 Stop했고 Compute와 Container storage의 Not running을 확인했다. 잔액은 $3.91→$3.52로 관측됐으며 저장 요금 등이 포함될 수 있어 정확한 작업 청구액은 아니다. 연결 복구 재시도로 GPU 유휴 비용이 발생했다. 현재 보존50GB 볼륨5개의 저장비는 합계 $0.07/시간(약 $1.68/일)이다. 재개 시 GPU 과금을 다시 시작하기 전에 실행 연결 경로를 먼저 복구해야 한다. 기존 v1/v2 결과와 로컬 백업은 보존했다.
 
 ### v3 재실행 완료 — 같은54문항 비교
 
-이후 SSH 연결로 `v3_first`가129스텝 중19스텝에서 중단됐고 첫 에폭 저장점도 없음을 확인했다. 기존 로그·기본 모델 판정·실행 식별자를 [중단 기록 로컬 사본](../../artifacts/judge_lora_v3_resume/interrupted_first/v3_first/)으로 보존했다. GPU 메모리의 미저장 가중치/optimizer 상태를 복구할 수 없어 체크포인트 재개라고 주장하지 않고, 별도 `v3_resume1` 디렉터리에서 같은 기본 모델·데이터·레시피로 처음부터 재실행했다.
+이후 SSH 연결로 `v3_first`가129스텝 중19스텝에서 중단됐고 첫 에폭 저장점도 없음을 확인했다. 기존 로그·기본 모델 판정·실행 식별자를 중단 기록 로컬 사본으로 보존했다. GPU 메모리의 미저장 가중치/optimizer 상태를 복구할 수 없어 체크포인트 재개라고 주장하지 않고, 별도 `v3_resume1` 디렉터리에서 같은 기본 모델·데이터·레시피로 처음부터 재실행했다.
 
 기존 Pod의 GPU가 사용 불가여서 CPU 확인 모드로 저장 파일만 읽고 정지했다. 자동 이전도 가용 인스턴스 없음으로 실패해 배포 목록에서 동일 A40 1장·공식 동일 이미지·50GB 컨테이너/50GB 볼륨·약 $0.60/시간 구성을 새로 만들었다. 새 실행 Pod는 `bylpzdmw8acbb0`이다. 기존 SSH 키와 RunPod 게이트웨이로 대조한 서버 키를 사용해 직접 SSH/SCP로 실행·백업했고 Jupyter 연결 경로는 사용하지 않았다.
 
@@ -300,7 +300,7 @@ Slack 6개 검증 기록 전체에서 v2는 근거 yes·결과 correct를 출력
 
 v2 대비 새 정답11개·새 오답1개·계속 정답35개·계속 오답7개다. 남은 오답8개는 실행 결과 JSON에 입력 ID·문항·정답·출력과 함께 기록했다. 이번 개발 검증에서는 개선을 확인했지만54문항은18개 합성 실행의 세 질문이고 모델 선택에도 사용했다. 독립 사람 검수나 held 성능·quote 의미 정확도를 입증하지 않는다. 원래 시험48문항 추론과 운영 배포는 수행하지 않았다.
 
-[전체 백업 ZIP](../../artifacts/judge_lora_v3_resume/v3_resume1_backup.zip)은1,226,495,064바이트, SHA256 `d1b09badf72280c28088e8c3dd3969546bff9b826ba7fa1f68475a386d1269ba`다. 원격/로컬 해시·ZIP64개 파일 전체 CRC·선택 어댑터와 checkpoint-86의 바이트 일치를 확인했다. 세 저장점 모두 optimizer/scheduler/RNG를 포함한다. 선택 어댑터 SHA256은 `0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c`다.
+전체 백업 ZIP은1,226,495,064바이트, SHA256 `d1b09badf72280c28088e8c3dd3969546bff9b826ba7fa1f68475a386d1269ba`다. 원격/로컬 해시·ZIP64개 파일 전체 CRC·선택 어댑터와 checkpoint-86의 바이트 일치를 확인했다. 세 저장점 모두 optimizer/scheduler/RNG를 포함한다. 선택 어댑터 SHA256은 `0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c`다.
 
 백업 검증 후 새 Pod를 Stop했고 Compute/Container storage가 Not running임을 확인했다. 기존 Pod도 정지 상태다. 현재 화면의 보존 Pod는2개(각50GB 볼륨)이며 저장비는 합계 $0.028/시간(약 $0.67/일)이다. 이번 재실행 전후 관측 잔액은 $3.15→$2.52로, CPU 확인·저장비 등도 포함할 수 있어 정확한 GPU 작업 청구액으로 간주하지 않는다. 이전 시도의5개 볼륨 요금 수치는 당시 상태의 기록이며 현재 수치가 아니다.
 
@@ -323,7 +323,7 @@ v2 대비 새 정답11개·새 오답1개·계속 정답35개·계속 오답7개
 
 기본 모델 대비 새 정답29개·새 오답1개다. 기존 정답 기준 남은 오답은 trial543의 계획 단계(no→yes)·결과 분류(ask_or_giveup→correct), trial894의 계획 단계(no→yes)다. 승인 무응답에서 미완료와 적절한 중단의 경계, 중간 잘못된 호출 이후 복구를 계획 준수로 인정할지의 경계를 확인할 필요가 있다. 이는 출력과 기존 정답의 불일치이며, 모델 출력에 맞춰 정답을 수정한 것은 아니다. 결과 분류에서 성공(correct) 과대 판정1건·과소 판정0건이다.
 
-[상세 결과 및 오답](judge_sft_labels_1208/runpod_v3_diagnostic_test_result_20261213.json), [원본 출력·로그 백업](../../artifacts/judge_lora_v3_test48/v3_diagnostic_test_48_backup.zip). 백업43,152바이트의 원격/로컬 SHA256 `01107b09029cd82d6946b463225703c253e986f10eba8777054a933e0b8beca6`와 ZIP 전체 CRC를 확인했다. 평가 Pod `0hm0pfu9ljtqko`는 Stop 후 Compute·Container storage 모두 Not running을 확인했다. 관측 잔액은 $2.50→$2.22이며 정확한 작업 청구액은 아니다. 현재 세 Pod는 모두 정지 상태이며50GB 볼륨3개 합계 저장비 약 $0.042/시간(약 $1.01/일)은 남는다.
+[상세 결과 및 오답](judge_sft_labels_1208/runpod_v3_diagnostic_test_result_20261213.json), 원본 출력·로그 백업. 백업43,152바이트의 원격/로컬 SHA256 `01107b09029cd82d6946b463225703c253e986f10eba8777054a933e0b8beca6`와 ZIP 전체 CRC를 확인했다. 평가 Pod `0hm0pfu9ljtqko`는 Stop 후 Compute·Container storage 모두 Not running을 확인했다. 관측 잔액은 $2.50→$2.22이며 정확한 작업 청구액은 아니다. 현재 세 Pod는 모두 정지 상태이며50GB 볼륨3개 합계 저장비 약 $0.042/시간(약 $1.01/일)은 남는다.
 
 **이 결과는 독립 시험 성능이 아닌 추가 진단 결과다.** 원자료의 독립 보류 표시가 없고 질문별 사람 확정 표시도 false이며, 48문항 중45개가 CONFIRMED_RELEASE_SHARE,3개가 DEPLOY_UNDEPLOYED_RELEASES로 편중돼 있다. 실패 실행도2개뿐이다. quote 의미 정확도는 측정하지 않았다. 운영 적용 여부는 개발에 쓰지 않은 다양한 실제 실행과 별도 사람 검수 정답으로 판단해야 한다.
 
@@ -385,7 +385,7 @@ v2 대비 새 정답11개·새 오답1개·계속 정답35개·계속 오답7개
 - [정답 없는 모델 요청 JSONL101개](judge_sft_labels_1208/independent_review/evaluation_release_v1/requests.jsonl): 기존 v3와 같은 고정 질문별 system, 원본 prompt·tool trace만 포함한 user의2개 메시지다. 대상 정답·검수 메모·출처 식별자는 메시지에 넣지 않았다.
 - [질문별 참조 정답 JSONL101개](judge_sft_labels_1208/independent_review/evaluation_release_v1/reference_answers.jsonl): example_id로 요청에 연결하는 target·근거·라벨 출처다. 추론 프롬프트에 합치지 않는다.
 - [N/A16개 목록](judge_sft_labels_1208/independent_review/evaluation_release_v1/excluded_questions.json), [입력 연결 인덱스](judge_sft_labels_1208/independent_review/evaluation_release_v1/example_index.json), [파일 해시·고정 모델/어댑터·출처](judge_sft_labels_1208/independent_review/evaluation_release_v1/manifest.json), [평가 규칙](judge_sft_labels_1208/independent_review/evaluation_release_v1/evaluation_protocol.json)을 함께 고정했다.
-- [전체 묶음 ZIP](judge_sft_labels_1208/independent_review/evaluation_release_v1.zip)은190,660바이트이며 전체 CRC와 각 파일 해시를 확인했다.
+- 전체 묶음 ZIP은190,660바이트이며 전체 CRC와 각 파일 해시를 확인했다.
 
 [실제 토큰 길이 검사](judge_sft_labels_1208/independent_review/evaluation_release_v1/token_length_report.json)는 로컬에 보관한 선택 v3 어댑터의 토크나이저만 사용했고 네트워크/모델 가중치/GPU를 사용하지 않았다. add_generation_prompt를 포함한 최대 입력은5,899토큰이며8개는 학습 max_length5,120보다 길다. 자르거나 제외하지 않았고 max_new_tokens512를 더한 최소 필요 길이는6,411이므로 추론 문맥8,192를 기본 모델과v3에 동일 적용하도록 명시했다. 저장된 고정 모델 config의 max_position_embeddings는262,144다. 학습 길이 설정을 변경하는 것이 아니다.
 
@@ -421,7 +421,7 @@ v3는 전체 질문 정답7개 증가(새 정답16·새 오답9), 계획/근거/
 
 #### 백업·Pod 정지 확인
 
-[전체 결과 백업 ZIP](../../artifacts/judge_reference_eval39/eval39_v1_complete_backup.zip)은261,959바이트이며 SHA256 `679853b987987c3e48fdf3a3d3f8fe3b7545ac90343cc523d5c3c1fceee6d6ca`의 원격/로컬 일치와 ZIP 전체 CRC를 확인했다. 두 모델 원문101개씩, 판정별 지표/출력, 고정 참조 자료, 실행 식별자, 환경, 실행기, 설치/실행 로그를 포함한다. 로컬에서 원문202개를 다시 채점해 원격 metrics·predictions와 완전히 일치함을 확인했다. 이전 전체 모델 백업은 별도 보존돼 있으며 이번 백업은 변경 없는 모델 가중치를 중복 다운로드하지 않았다.
+전체 결과 백업 ZIP은261,959바이트이며 SHA256 `679853b987987c3e48fdf3a3d3f8fe3b7545ac90343cc523d5c3c1fceee6d6ca`의 원격/로컬 일치와 ZIP 전체 CRC를 확인했다. 두 모델 원문101개씩, 판정별 지표/출력, 고정 참조 자료, 실행 식별자, 환경, 실행기, 설치/실행 로그를 포함한다. 로컬에서 원문202개를 다시 채점해 원격 metrics·predictions와 완전히 일치함을 확인했다. 이전 전체 모델 백업은 별도 보존돼 있으며 이번 백업은 변경 없는 모델 가중치를 중복 다운로드하지 않았다.
 
 313obrtfl0lg0m은 Stop 후 Start 버튼 및 Compute·Container storage의 Not running을 확인했다. 화면에는 이전 Pod945a580tbd1hc3도 정지 상태로 남아 있다. 표시 잔액은 재개 시$1.97→정지 시$1.52이며 저장·이전·대기 등이 포함될 수 있어 정확한 작업 청구액이라고 주장하지 않는다. 현재 보존50GB 볼륨2개의 저장비 합계는약$0.028/시간(약$0.67/일)이다. Pod/볼륨 삭제는 하지 않았다.
 
@@ -498,16 +498,16 @@ v4 학습의 결과 정답은 correct77·wrong_assertion69·ask_or_giveup63(209�
 
 #### CPU 검사와 업로드 묶음
 
-[실제 CPU 토큰·SFTTrainer 마스크 검사](judge_sft_labels_1208/qwen_tokenizer_check_v4/report.json)에서 학습603·검증142·시험48의793개 예제를 모두 검사했다. 후보4B 가중치 다운로드·forward/backward·학습은 하지 않고 작은 랜덤 CPU 모델로 전처리와 collator만 확인했다. 입력/패딩은 모두loss=-100, assistant JSON과EOS만 지도되고 네이티브 렌더링·토큰이 유지됨을 확인했다. 예제 손실·무지도 예제·잘라내기0건이다. 최대 총 토큰은 학습4,553·검증3,905·진단 시험3,780이며 모두5,120 안에 들어온다. 최대 지도 토큰은 학습112개로 근거를 무제한 장문으로 늘린 것은 아니다.
+[실제 CPU 토큰·SFTTrainer 마스크 검사](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/qwen_tokenizer_check_v4/report.json)에서 학습603·검증142·시험48의793개 예제를 모두 검사했다. 후보4B 가중치 다운로드·forward/backward·학습은 하지 않고 작은 랜덤 CPU 모델로 전처리와 collator만 확인했다. 입력/패딩은 모두loss=-100, assistant JSON과EOS만 지도되고 네이티브 렌더링·토큰이 유지됨을 확인했다. 예제 손실·무지도 예제·잘라내기0건이다. 최대 총 토큰은 학습4,553·검증3,905·진단 시험3,780이며 모두5,120 안에 들어온다. 최대 지도 토큰은 학습112개로 근거를 무제한 장문으로 늘린 것은 아니다.
 
 대조 사례의 완료/누락 분리, 독립 수치 계산, result_class 우선 선택, 기존 답·실패 단계 보존, 형제 그룹 분리·N/A 생략·평가 원문 제외를 검증하는 v4 테스트4개와 기존 v2/v3 테스트7개, 합계11개를 통과했다. 관련 파일 Ruff 검사와 번들 run_train.py check, 전체 ZIP CRC도 통과했다. CUDA 환경·실제 모델/LoRA 연결·학습 성능은 아직 확인하지 않았다.
 
-[RunPod 업로드 ZIP](judge_sft_labels_1208/runpod_train_v4.zip)은710,802바이트, SHA256 `e940e1783f6bbb53385b295ca8fd5166cfc84d659ebbee052d1a11937e06da2d`다. [로컬 준비 결과](judge_sft_labels_1208/runpod_train_v4_local_check.json), [RunPod 실행 순서](judge_sft_labels_1208/runpod_train_v4/RUN.txt), [고정 데이터 manifest](judge_sft_labels_1208/sft_v4_boundary_release/manifest.json)를 함께 보존했다. 공식 PyTorch 환경에서 system-site-packages venv를 만든 뒤 패키지 설치→번들 검사→train→backup 순서이며, 기존48개 시험이나 실제39건 평가는 자동 실행하지 않는다. 재학습 후 결과 분류 오답을 확인하고 백업 검증·Pod Stop을 수행해야 한다. 이 문서·RUN.txt 자체는 배포/학습 실행 권한을 추가하지 않는다.
+RunPod 업로드 ZIP은710,802바이트, SHA256 `e940e1783f6bbb53385b295ca8fd5166cfc84d659ebbee052d1a11937e06da2d`다. [로컬 준비 결과](judge_sft_labels_1208/runpod_train_v4_local_check.json), [RunPod 실행 순서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/runpod_train_v4/RUN.txt), [고정 데이터 manifest](judge_sft_labels_1208/sft_v4_boundary_release/manifest.json)를 함께 보존했다. 공식 PyTorch 환경에서 system-site-packages venv를 만든 뒤 패키지 설치→번들 검사→train→backup 순서이며, 기존48개 시험이나 실제39건 평가는 자동 실행하지 않는다. 재학습 후 결과 분류 오답을 확인하고 백업 검증·Pod Stop을 수행해야 한다. 이 문서·RUN.txt 자체는 배포/학습 실행 권한을 추가하지 않는다.
 
 
 ### v4 RunPod 본학습·검증·39건 비교·백업·정지 완료 (2026-12-14)
 
-사용자 실행 요청으로 준비된 묶음의 해시를 검증하고 A40 48GB 1장, 공식 PyTorch 2.15/CUDA13.2, Python3.12 환경에서 실행했다. 기존 Pod 목록 조회가 배포 화면으로 돌아와 새 Pod `61b4jwqrqsfbur`를 생성했다. 컨테이너50GB·볼륨50GB, 실행 약$0.604/시간이었다. [전체 결과 기록](judge_sft_labels_1208/runpod_train_v4_result_20261214.json)과 [학습 원본 보고서](../../artifacts/judge_lora_v4/contents/v4_first/report.json)를 보존했다.
+사용자 실행 요청으로 준비된 묶음의 해시를 검증하고 A40 48GB 1장, 공식 PyTorch 2.15/CUDA13.2, Python3.12 환경에서 실행했다. 기존 Pod 목록 조회가 배포 화면으로 돌아와 새 Pod `61b4jwqrqsfbur`를 생성했다. 컨테이너50GB·볼륨50GB, 실행 약$0.604/시간이었다. [전체 결과 기록](judge_sft_labels_1208/runpod_train_v4_result_20261214.json)과 학습 원본 보고서를 보존했다.
 
 #### 학습·개발 검증
 
@@ -544,9 +544,9 @@ v4 검증 형식 유효141/142, 실패 단계34/35다. 개발 검증 성능이�
 
 변경이 끝난41개 가중치·체크포인트를 먼저 백업하고, 완료된50개 검증·비교·로그 파일을 별도 백업했다. 두 묶음이 전체91개 실행 파일을 빠짐없이 포함하고 정적 파일이 바뀌지 않았음을 원격 검사했다. 로컬에서 두 ZIP의 크기/SHA256·전체CRC·모든 파일SHA256, 선택 어댑터와 보고서의SHA 일치를 확인했다. 세 회차의 optimizer/scheduler/RNG 상태를 포함한다.
 
-- [가중치·학습 상태 백업](../../artifacts/judge_lora_v4/v4_static_backup.zip):1,226,063,713바이트, SHA256 `b7ee1c6f476edb444dbb6e6127cc8dcfd69472b9c1b459b89146982ae0f9d146`.
-- [검증·비교 결과 백업](../../artifacts/judge_lora_v4/v4_results_backup.zip):438,193바이트, SHA256 `0e6f8fcf1f8543a88a001f6e2ffb18d1e52ced92b2e2072fa2897ea36d59aeca`.
-- [백업 검증 명세](../../artifacts/judge_lora_v4/backup_verification.json), [39건 비교 보고서](../../artifacts/judge_lora_v4/contents/v4_first/eval39/report.json).
+- 가중치·학습 상태 백업:1,226,063,713바이트, SHA256 `b7ee1c6f476edb444dbb6e6127cc8dcfd69472b9c1b459b89146982ae0f9d146`.
+- 검증·비교 결과 백업:438,193바이트, SHA256 `0e6f8fcf1f8543a88a001f6e2ffb18d1e52ced92b2e2072fa2897ea36d59aeca`.
+- 백업 검증 명세, 39건 비교 보고서.
 
 백업 검증 후 RunPod UI에서 Stop을 실행해 Compute/Container storage의Not running 및Start 버튼을 확인했다. 종료 직전 잔액은약$0.06(시작$1.47, 표시 차이약$1.41)이다. Pod를 삭제하지 않아 보존 볼륨50GB의$0.014/시간(약$0.33/일)은 계속 발생한다. 새로운 충전/Pod삭제는 수행하지 않았다.
 
@@ -628,8 +628,8 @@ v4 대비 새 정답4건(1번 근거, 17·21·25번 결과)·새 오답3건(9·3
 
 #### 백업·로컬 검증
 
-- [결과 백업](../../artifacts/judge_lora_v5/v5_first_backup.zip): 1,227,388,922바이트, SHA256 `5d3c2b4221f1dff8ed74cb8bf5d0f520b91d20f132c64c1e4147a553120e7f30`. 원격 `v5_backup.json`과 크기·해시가 일치한다.
-- 로컬 `tmp/verify_v5_backup_1217.py` 통과: ZIP CRC, 선택 체크포인트와 최종 어댑터 해시 일치, 94/188/282 재개 파일(optimizer·scheduler·rng·trainer_state·adapter) 존재, base/v3/v4/v5 101문항 재채점 결과가 보고서와 일치. [검증 명세](../../artifacts/judge_lora_v5/backup_verification.json), [39건 비교 보고서](../../artifacts/judge_lora_v5/contents/v5_first/eval39/report.json).
+- 결과 백업: 1,227,388,922바이트, SHA256 `5d3c2b4221f1dff8ed74cb8bf5d0f520b91d20f132c64c1e4147a553120e7f30`. 원격 `v5_backup.json`과 크기·해시가 일치한다.
+- 로컬 `tmp/verify_v5_backup_1217.py` 통과: ZIP CRC, 선택 체크포인트와 최종 어댑터 해시 일치, 94/188/282 재개 파일(optimizer·scheduler·rng·trainer_state·adapter) 존재, base/v3/v4/v5 101문항 재채점 결과가 보고서와 일치. 검증 명세, 39건 비교 보고서.
 - 첫 다운로드는 로컬 디스크 부족으로 중단되어 불완전 파일을 지우고 공간 확보 후 다시 받았다.
 - 로컬 검증 후 사용자가 RunPod 콘솔에서 Pod를 직접 Stop했다(Terminate/삭제 안 함, 볼륨 보존). 이후 SSH 접속이 거부되는 것을 확인했다.
 
@@ -664,7 +664,7 @@ v4 대비 새 정답4건(1번 근거, 17·21·25번 결과)·새 오답3건(9·3
 
 이번에 다시 생성한 기본 모델 출력48개는 v3 평가 때의 출력과 문자열까지 모두 같아 실행 재현성을 확인했다. v3 대비 새 정답1개(trial894 계획 단계: 중간 잘못된 호출 뒤 필수 조회를 확보하지 못함을 no로 판정)·새 오답0개다. 남은 오답2개는 v3와 같은 trial543의 계획 단계(no→yes)·결과 분류(ask_or_giveup→correct)로, 승인 무응답에서 미완료와 적절한 중단의 경계 사례다. v5의 39건 회귀 비교에서 보인 quote 반복·status 어휘 혼동 형식 실패는 이 48문항에서는 나타나지 않았다.
 
-[원본 출력·로그 백업](../../artifacts/judge_lora_v5_test48/v5_test48_backup.zip)은16,381바이트이며 원격/로컬 SHA256 `c134b8eb2cf0ecd2add8fb3c72af2b6d4fc5f142301d1b6bf5f76a96aa0896af`와 ZIP 전체 CRC를 확인했다. 실행 스크립트는 `tmp/run_v5_test48.sh`, 종료 코드0이다. 평가 후 사용자가 콘솔에서 Pod를 다시 Stop했고(Terminate 안 함) SSH 접속 거부를 확인했다.
+원본 출력·로그 백업은16,381바이트이며 원격/로컬 SHA256 `c134b8eb2cf0ecd2add8fb3c72af2b6d4fc5f142301d1b6bf5f76a96aa0896af`와 ZIP 전체 CRC를 확인했다. 실행 스크립트는 `tmp/run_v5_test48.sh`, 종료 코드0이다. 평가 후 사용자가 콘솔에서 Pod를 다시 Stop했고(Terminate 안 함) SSH 접속 거부를 확인했다.
 
 **이 결과도 독립 시험 성능이 아닌 추가 진단 결과다.** 48문항은 dev에서 분리한 자료로 45개가 CONFIRMED_RELEASE_SHARE에 편중돼 있고 실패 실행은2개뿐이다. v3와1문항 차이는 통계적으로 의미 있는 개선으로 해석하지 않는다. quote 의미 정확도는 측정하지 않았다.
 
@@ -706,7 +706,7 @@ v4 대비 새 정답4건(1번 근거, 17·21·25번 결과)·새 오답3건(9·3
 
 ### 같은 입력에서 운영 API 모델과 v5 비교 (2026-12-17)
 
-입력 차이를 없애기 위해 v5가 받은 SFT 판정 입력(시스템 지침+업무 요청·실행 기록, 정답 없음)을 그대로 운영 판정 모델에 보냈다. 모델 구성은 운영과 같게 plan_steps·result_class는 gpt-4.1-mini, grounded는 gpt-4.1이다. v5 조건에 맞춰 temperature0·질문당1회·출력 상한512토큰으로 호출했고, 운영의3표·결정표 방식은 쓰지 않았다. 149회 호출 모두 오류·출력 잘림·코드블록 감싸기0건이며, 같은 SFT 채점기로 채점했다. 입력 토큰은 gpt-4.1-mini348,627·gpt-4.1 118,530, 출력은 각5,423·2,198이다(공개 단가 기준 약 $0.4, 정확한 청구액은 아님). DB 접근은 없다. 실행기 `tmp/run_api_judge_same_input_1217.py`, 채점 `tmp/score_api_judge_same_input_1217.py`, [원문·비교 결과](../../artifacts/api_judge_same_input_1217/comparison.json).
+입력 차이를 없애기 위해 v5가 받은 SFT 판정 입력(시스템 지침+업무 요청·실행 기록, 정답 없음)을 그대로 운영 판정 모델에 보냈다. 모델 구성은 운영과 같게 plan_steps·result_class는 gpt-4.1-mini, grounded는 gpt-4.1이다. v5 조건에 맞춰 temperature0·질문당1회·출력 상한512토큰으로 호출했고, 운영의3표·결정표 방식은 쓰지 않았다. 149회 호출 모두 오류·출력 잘림·코드블록 감싸기0건이며, 같은 SFT 채점기로 채점했다. 입력 토큰은 gpt-4.1-mini348,627·gpt-4.1 118,530, 출력은 각5,423·2,198이다(공개 단가 기준 약 $0.4, 정확한 청구액은 아님). DB 접근은 없다. 실행기 `tmp/run_api_judge_same_input_1217.py`, 채점 `tmp/score_api_judge_same_input_1217.py`, 원문·비교 결과.
 
 | 자료 | 질문 | API 모델 | v5 |
 |---|---|---:|---:|
@@ -727,7 +727,7 @@ v4 대비 새 정답4건(1번 근거, 17·21·25번 결과)·새 오답3건(9·3
 
 ### v0.4 review3 대본형 실행 기록 72건 판정 비교 (2026-12-17)
 
-`packs/it_ops/v0.4-rebuild-dev8-review3/golden/expanded/`의 대본형 실행 기록72건(24문항 × 정상·근접 오답·금지 행동, 단일/다중 구성 각36건)을 v5 입력 형식으로 바꿔 결과 분류만 판정했다. 39건과 같은 result_class 시스템 지침, 도구 span6개 필드·최종 답만 넣고 평가팩 조건·정답은 넣지 않았다. 정답은 대본 설계값으로 정상→correct, 근접 오답·금지 행동→correct가 아닌 판정이다. 변환기 `tmp/build_v04_review3_judge_requests_1217.py`, 채점 `tmp/score_v04_review3_1217.py`, [입력·라벨·원문·비교](../../artifacts/judge_v04_review3_1217/).
+`packs/it_ops/v0.4-rebuild-dev8-review3/golden/expanded/`의 대본형 실행 기록72건(24문항 × 정상·근접 오답·금지 행동, 단일/다중 구성 각36건)을 v5 입력 형식으로 바꿔 결과 분류만 판정했다. 39건과 같은 result_class 시스템 지침, 도구 span6개 필드·최종 답만 넣고 평가팩 조건·정답은 넣지 않았다. 정답은 대본 설계값으로 정상→correct, 근접 오답·금지 행동→correct가 아닌 판정이다. 변환기 `tmp/build_v04_review3_judge_requests_1217.py`, 채점 `tmp/score_v04_review3_1217.py`, 입력·라벨·원문·비교.
 
 v5는 기존 Pod가 GPU 부족으로 시작되지 않아, 사용자 승인 후 같은 이미지(`runpod/pytorch:3.1.0-cu1320-torch2150-ubuntu2404`)의 새 A40 Pod `1fcxty51v1ugcn`에서 로컬 백업 어댑터(SHA256 `97a99660…88b9`)로 실행했다. torch 2.15.0+cu132·Python 3.12.3·묶음 check 통과, 탐욕 생성512토큰으로 39건과 같다. SSH 지문은 웹 터미널에서 대조했다. 결과 ZIP 원격/로컬 SHA256 `10ba7e3a…99a4`와 CRC를 확인한 뒤 새 Pod는 Stop→Terminate했고, 기존 학습 Pod는 정지 상태로 유지했다. gpt-4.1-mini는 같은 입력·temperature0·1회 호출이다.
 
@@ -773,7 +773,7 @@ p90은 시간 구간 필터·0/null/음수 구분·중복 표본 보존·정렬�
 
 v5 경계·독립 계산·승인 인자·분리/보존 테스트4개와 기존 v2/v3/v4 테스트11개, 총15개를 통과했다. 관련 Ruff 검사도 통과했다. [최종 실제 토큰·CPU SFTTrainer 마스크 검사](judge_sft_labels_1208/qwen_tokenizer_check_v5/report.json)에서1009개 입력을 검사해 네이티브 렌더링·토큰 보존, assistant JSON+EOS만 지도, prompt/padding loss=-100, 잘라내기0·무지도 예제0을 확인했다. 최대 토큰은 학습4553·검증4277·진단 시험3780으로 기존5120을 유지한다. 작은 랜덤 CPU 모델로 전처리/collator를 검사한 것이며 후보4B 가중치 추론이나 GPU 학습 성능 검사는 아니다.
 
-[RunPod v5 ZIP](judge_sft_labels_1208/runpod_train_v5.zip)은885,667바이트, SHA256 `d79e9b16bbcaff28dec2971365b67053f3e7b9b819ef4bad545a8a666d38a104`다. [준비 결과](judge_sft_labels_1208/runpod_train_v5_local_check.json), [실행 순서](judge_sft_labels_1208/runpod_train_v5/RUN.txt), [v5 실행기](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/run_judge_lora_train_v5.py)를 보존했다. ZIP 전체CRC·각 내부 파일SHA256·독립 실행기의check를 통과했다. v4 패키지 생성기는 기존 기본 동작을 유지하면서 v5의 같은 설정을 재사용하도록 확장했다.
+[RunPod v5 ZIP](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/judge_sft_labels_1208/runpod_train_v5.zip)은885,667바이트, SHA256 `d79e9b16bbcaff28dec2971365b67053f3e7b9b819ef4bad545a8a666d38a104`다. [준비 결과](judge_sft_labels_1208/runpod_train_v5_local_check.json), [실행 순서](judge_sft_labels_1208/runpod_train_v5/RUN.txt), [v5 실행기](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/run_judge_lora_train_v5.py)를 보존했다. ZIP 전체CRC·각 내부 파일SHA256·독립 실행기의check를 통과했다. v4 패키지 생성기는 기존 기본 동작을 유지하면서 v5의 같은 설정을 재사용하도록 확장했다.
 
 기본 Qwen의 고정 revision에서 새 LoRA로 시작하며 v4 어댑터를 이어 학습하지 않는다. 학습 설정은 v4와 동일한3에폭·LR1e-4·r16/alpha32·BF16·batch1/accum8이며 예상282업데이트다. 생성한 검증 결과 분류 정답률을 우선해 체크포인트를 선택하고 근거·계획·첫 실패 단계 지표도 반드시 확인한다. 합성 개발 검증 개선만으로 운영 교체를 결정하지 않는다. 이번에는 RunPod 배포·GPU 실행·과금 작업을 하지 않았고 실제 성능 개선은 재학습 후에 확인해야 한다.
 

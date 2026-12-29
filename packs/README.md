@@ -628,8 +628,8 @@ held 요청문 패턴·측정 의도·중복 검토 사유는 제작자용 [전�
 |---|---|
 | [dev8](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev8/pack.json) | 15유형75문항의 재검수 기준본 |
 | [70유형 확장 초안](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft/pack.json) | dev30·held40유형 제작·검증 작업본. 기존 결과와 점수 직접 비교 불가 |
-| [archive/dev1](it_ops/archive/v0.4-rebuild-dev1/pack.json) ~ [archive/dev7](it_ops/archive/v0.4-rebuild-dev7/pack.json) | 이전 개발 과정 열람용. 이 경로에서 수정하면 원본도 바뀌므로 수정하지 않음 |
-| [archive/dev5](it_ops/archive/v0.4-rebuild-dev5/pack.json) | 채점 조건 오류가 확인된 중간 버전. 현재 평가·성능 비교에 사용하지 않음 |
+| archive/dev1 ~ archive/dev7 | 이전 개발 과정 열람용. 이 경로에서 수정하면 원본도 바뀌므로 수정하지 않음 |
+| archive/dev5 | 채점 조건 오류가 확인된 중간 버전. 현재 평가·성능 비교에 사용하지 않음 |
 | `output/`의 기존 실험 폴더 | 당시 팩 해시·모델 한도·원본 결과·분석 기록. 소급 수정하지 않음 |
 
 기존 문서·생성기·실험 기록의 `packs/it_ops/v0.4-rebuild-dev1`~`dev7` 참조는 계속 유효하다. 과거 생성기는 당시 팩의 재생성용이며 현재 작업 폴더를 새로 만드는 기본 작업 흐름이 아니다. 보관 링크를 파일 복사나 삭제 대상으로 다루지 않는다. 특히 재귀 삭제로 연결 대상까지 지우지 않도록 한다.
