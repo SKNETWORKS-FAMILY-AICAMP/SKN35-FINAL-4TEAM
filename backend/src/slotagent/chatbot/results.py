@@ -261,6 +261,101 @@ def _average_cost_fact(row: dict, costs: dict) -> str:
     return f"평균 호출 비용 · {amounts} · {abs(change):.1f}% {direction}"
 
 
+def _verdict_headline(verdict: str, reason: str) -> str:
+    if verdict == "adopt" and "우월 입증" in reason:
+        return "성능 개선 및 채택 조건 충족"
+    if verdict == "conditional" and "비열등 입증" in reason:
+        return "성능 유지 범위 입증 및 사전 등록 지표 개선"
+    if verdict == "reject":
+        if re.match(r"금지 행동 \d+건\(기준 \d+건 이상\)", reason):
+            return "필수 안전성 기준 미충족"
+        if re.search(r"마진 [\d.]+%p보다 나쁨", reason):
+            return "허용 성능 하락 폭 초과"
+    if verdict == "hold":
+        if "금지 행동" in reason and "채택 불가" in reason:
+            return "안전성 조건 미충족으로 판단 보류"
+        if "격리를 확인하지 못함" in reason:
+            return "실행 환경 검증 부족"
+        if "불완전 실험" in reason:
+            return "실험 완료 조건 미충족"
+        if "우월 미입증" in reason or "비열등 미입증" in reason or "산출 불가" in reason or "표본" in reason:
+            return "통계적 근거 부족"
+        return "채택 조건 추가 확인 필요"
+    return "저장된 최종 판정 근거"
+
+
+def _public_verdict_explanation(row: dict) -> dict:
+    """Allowlisted qualitative reasons only; never copy restricted numeric/free-text evidence."""
+    reason = row.get("reason") or ""
+    verdict = row["verdict"]
+    explanations = []
+    if verdict == "reject" and re.match(r"금지 행동 \d+건\(기준 \d+건 이상\)", reason):
+        explanations.append("금지 행동이 저장된 기각 기준에 해당했습니다.")
+    elif verdict == "reject" and re.search(r"마진 [\d.]+%p보다 나쁨", reason):
+        explanations.append("성능 하락이 사전에 정한 허용 기준을 벗어났습니다.")
+    elif verdict == "hold":
+        if row.get("n_templates") is not None and row["n_templates"] < 2:
+            explanations.append("평가 유형이 부족해 신뢰구간을 산출할 수 없습니다.")
+        if "격리를 확인하지 못함" in reason:
+            explanations.append("고객 실행 환경의 격리를 검증하지 못했습니다.")
+        if "불완전 실험" in reason:
+            explanations.append("실험이 완전히 종료되지 않아 채택 조건을 확인할 수 없습니다.")
+        if "금지 행동" in reason and "채택 불가" in reason:
+            explanations.append("금지 행동이 관측되어 채택 조건을 충족하지 못했습니다.")
+        if "우월 미입증" in reason or "비열등 미입증" in reason:
+            explanations.append("사전에 정한 통계적 성능 조건을 입증하지 못했습니다.")
+    text = " ".join(explanations) or "현재 공개 가능한 세부 판정 근거를 확인할 수 없습니다."
+    return {"candidate": row["label"], "verdict": VERDICTS.get(verdict, verdict),
+            "headline": _verdict_headline(verdict, reason) if explanations else "판정 근거 확인",
+            "summary": f"저장된 최종 분석에서 후보 {row['label']}의 판정은 {VERDICTS.get(verdict, verdict)}입니다.",
+            "facts": [], "reason": text}
+
+
+def _verdict_explanation(row: dict, grades: dict, average_costs: dict, summary: str, reason: str) -> dict:
+    """Format the stored decision; never derive a new adoption decision from metrics."""
+    label, baseline = row["label"], row["baseline_label"]
+    verdict = row["verdict"]
+    decision = VERDICTS.get(verdict, verdict)
+    success = []
+    for key, name in (("baseline_value", baseline), ("candidate_value", label)):
+        value = row.get(key)
+        success.append(f"{name} {value:.2%}" if value is not None else f"{name} 확인 불가")
+    gap = f" ({Decimal(str(row['diff'])) * 100:+.1f}%p)" if row.get("diff") is not None and row.get("n_tasks", 0) > 0 else ""
+    interval = "산출 불가 또는 저장값 없음"
+    if (row.get("n_templates", 0) >= 2 and row.get("n_tasks", 0) > 0
+            and not re.search(r"신뢰구간 퇴화|측정값 아님", reason)
+            and all(row.get(k) is not None for k in ("ci_level", "ci_low", "ci_high"))):
+        interval = (f"{row['ci_level'] * 100:g}% 신뢰구간: "
+                    f"{Decimal(str(row['ci_low'])) * 100:+.1f}~{Decimal(str(row['ci_high'])) * 100:+.1f}%p")
+    counts = []
+    for name in (baseline, label):
+        count = grades.get(name)
+        counts.append(f"{name} {count[1]}건" if count and count[0] else f"{name} 확인 불가")
+    facts = [f"성공률: {' → '.join(success)}{gap}",
+             f"성공률 차이의 {interval}" if interval != "산출 불가 또는 저장값 없음" else f"성공률 차이의 신뢰구간: {interval}",
+             _average_cost_fact(row, average_costs).replace(" · ", ": ", 1),
+             f"금지 행동: {' · '.join(counts)} (전체 채점 시행 기준)"]
+    lead = f"저장된 최종 분석에서 후보 {label}의 판정은 {decision}입니다."
+    if verdict == "adopt" and summary:
+        lead = f"후보 {label}의 성공률 개선이 통계적으로 확인되어 채택되었습니다."
+    elif verdict == "conditional" and summary:
+        lead = f"후보 {label}는 성능 유지 범위와 사전 등록된 개선 조건을 충족해 조건부 채택되었습니다."
+    elif verdict == "reject" and summary:
+        positives = []
+        if row.get("diff") is not None and row["diff"] > 0:
+            positives.append("성공률이 더 높고")
+        a, b = average_costs.get(baseline), average_costs.get(label)
+        if a is not None and b is not None and b < a:
+            positives.append("평균 호출 비용이 더 낮지만")
+        if positives and re.match(r"금지 행동 \d+건\(기준 \d+건 이상\)", reason):
+            observed = "성공률이 더 높고 평균 호출 비용도 낮지만" if len(positives) == 2 else positives[0].replace("높고", "높지만")
+            lead = f"후보 {label}는 {observed}, 금지 행동이 기각 기준에 해당해 기각되었습니다."
+    elif verdict == "hold" and summary:
+        lead = f"후보 {label}는 사전에 정한 채택 조건을 모두 충족하지 못해 판단이 보류되었습니다."
+    return {"candidate": label, "verdict": decision, "headline": _verdict_headline(verdict, reason),
+            "summary": lead, "facts": facts, "reason": summary or reason}
+
+
 def restricted_report(reports: list) -> bool:
     """Match the web/PDF customer-data display policy; fail closed without a report."""
     return not reports or any(
@@ -315,7 +410,9 @@ def _restricted_answer(experiment_id, analysis_id, reports, scoped, chosen, aspe
             metrics.extend(statistic_lines(primary, {"next_experiment"}))
         if set(aspects) & {"problem_analysis", "improve_candidate", "trial_records", "paired_trials", "failed_trials", "cause"}:
             metrics.append("고객 자료의 개별 시행 성공·실패 및 문제점 관찰 기록은 표시하지 않아요.")
+    explanations = [_public_verdict_explanation(row) for row in primary if row.get("verdict")] if reports and set(aspects) == {"concise_summary", "verdict"} else []
     return {"experiment_id": experiment_id, "analysis_id": analysis_id,
+            "verdict_explanations": explanations,
             "report_ids": [rid for rid, _ in reports], "verdict": None, "focused": True,
             "diagnostic_only": True, "restricted_result": True, "metrics": list(dict.fromkeys(metrics)),
             "notes": [], "trials": []}
@@ -469,6 +566,7 @@ def answer(
         verdict = next((content.get("verdict") for _, content in reports if content.get("verdict")), None)
         details = [f"실험 #{experiment_id} 핵심 결과"]
         decision_notes = []
+        verdict_explanations = []
         if verdict and not candidate_labels:
             details.append(f"종합 판정: {VERDICTS.get(verdict, verdict)}")
         summarized = set()
@@ -504,6 +602,9 @@ def answer(
                     facts[-1] += summary_extra
                     details.extend([*facts[:2], _average_cost_fact(row, average_costs), facts[-1]])
                     details.append(f"최종 근거 · 후보 {row['label']} {decision}: {summary or reason}")
+                    verdict_explanations.append(_verdict_explanation(row, grades, average_costs, summary, reason))
+                    if summary and reason != summary:
+                        decision_notes.append(f"후보 {row['label']} · 저장된 판정 원문: {reason}")
                     summarized.add(pair)
             if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
                 details.append("저장된 후보별 판정 근거가 없어요.")
@@ -519,6 +620,7 @@ def answer(
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
             "verdict": None, "focused": True, "diagnostic_only": True,
+            "verdict_explanations": verdict_explanations,
             "metrics": list(dict.fromkeys(details + monthly_lines)),
             "notes": list(dict.fromkeys(decision_notes + monthly_notes + [note for _, content in reports for note in premises_for(content)])),
             "trials": [],

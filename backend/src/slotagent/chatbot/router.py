@@ -198,6 +198,8 @@ def latest_result_request(text: str) -> bool:
 def _latest_aspects(text: str) -> list[str]:
     if _LATEST_VERDICT.search(text):
         return ["concise_summary", "verdict"]
+    if re.search(r"요약", text) and not re.search(r"상세|전체|실행\s*기록|비용|성공률|응답\s*시간", text):
+        return ["concise_summary"]
     if MONTHLY_COST_PATTERN.search(text):
         return ["monthly_cost"] + (["cost_per_success"] if PER_SUCCESS_PATTERN.search(text) else [])
     # A completed-experiment identification is not a request for its result cards.
@@ -356,7 +358,7 @@ def classify_rules(text: str, labels=()) -> dict:
             and (not _REPORT_HOW.search(body) or _SCOPED.search(body) or re.search(r"생성된|준비된|저장된", body)) and not _POLICY_PERIOD.search(body)
             and not _COMPOUND.search(body)):
         return _found(["result"], ["report_download"], [], "rules")
-    if (re.search(r"(?:핵심|간단)\s*(?:결과|내용).*요약|결과.*핵심.*요약", body)
+    if (re.search(r"(?:핵심|간단)\s*(?:결과|내용).*요약|(?:실험(?:의)?\s*)?결과.*요약|요약.*실험\s*결과", body)
             and not re.search(r"상세|전체|실행\s*기록|실패\s*문항|리포트|PDF|비용|성공률|응답\s*시간|지연", body, re.I)
             and not _COMPOUND.search(body)):
         return _found(["result"], ["concise_summary"], _labels(body, labels), "rules")
