@@ -774,3 +774,45 @@ test("history card visual comparison", async ({ page }, testInfo) => {
     await widget.getByRole("button", {name: "취소", exact: true}).click();
   }
 });
+
+for (const identity of [{ user: null, name: "guest" }, { user: 10, name: "member" }]) {
+  test(`example verdict questions use the displayed result, not generic definitions or live API (${identity.name})`, async ({ page }) => {
+    const requests: Record<string, unknown>[] = [];
+    await mockApi(page, () => identity.user, requests);
+    await page.goto("/?view=result&example=1");
+    await expect(page.locator("h1.verdict-cond")).toHaveText("조건부 채택");
+    const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
+    await expect(opener).toHaveCount(1);
+    await opener.click();
+    const widget = page.locator("#demo-chat");
+    await expect(widget).toContainText("예시 답변");
+    for (const question of ["최종판정을 어떤 근거로 내렸어?", "최근 결과 왜 그렇게 나왔는지 알려줘"]) {
+      await widget.getByRole("textbox").fill(question);
+      await widget.getByRole("button", { name: "질문 보내기" }).click();
+      const answer = widget.locator(".m.b").last();
+      for (const evidence of ["종합 판정: 조건부 채택", "76/92 (82.6%)", "91/92 (98.9%)", "−1.2 ~ +40.2%p", "2.15원 → 1.46원", "2.7%", "금지 행동: 별도 관측값", "판단 보류"]) {
+        await expect(answer).toContainText(evidence);
+      }
+      await expect(answer).not.toContainText("채택: 더 나은 성능");
+    }
+    await widget.getByRole("textbox").fill("직접 만든 도구의 최종판정 근거는?");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    const candidate = widget.locator(".m.b").last();
+    for (const evidence of ["직접 만든 도구: 판단 보류", "72/92 (78.3%)", "−23.3 ~ +12.5%p", "0.69원", "13.5%", "한도 초과"]) {
+      await expect(candidate).toContainText(evidence);
+    }
+    await expect(candidate).not.toContainText("조건부 채택");
+    await widget.getByRole("textbox").fill("월 3,000회·10,000회 비용 알려줘");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    const monthly = widget.locator(".m.b").last();
+    await expect(monthly).toContainText("월 3,000회 기준: 지금 쓰는 도구 6,450원, 필요한 것만 4,380원, 직접 만든 도구 2,070원");
+    await expect(monthly).toContainText("월 10,000회 기준: 지금 쓰는 도구 21,500원, 필요한 것만 14,600원, 직접 만든 도구 6,900원");
+    await widget.getByRole("textbox").fill("판정 4가지가 뭐야?");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    await expect(widget.locator(".m.b").last()).toContainText("채택: 더 나은 성능");
+    await widget.getByRole("textbox").fill("실험 77번 최종판정 근거는?");
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+    await expect(widget.locator(".m.b").last()).toContainText("해당 실제 실험의 결과 화면");
+    expect(requests).toHaveLength(0);
+  });
+}
