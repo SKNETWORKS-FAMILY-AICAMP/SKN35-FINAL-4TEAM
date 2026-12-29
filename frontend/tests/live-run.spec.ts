@@ -19,22 +19,25 @@ test("connects the runner from the running experiment", async ({ page }) => {
     latest_grading_run_id: null, latest_analysis_id: null, failed_jobs: [], grading_continue: null, progress: { elapsed_sec: 5, grading: null, recent_trials: [] } } }));
   await page.goto("/?experiment=7");
   const panel = page.getByRole("region", { name: "러너 연결" });
-  await expect(panel.getByRole("heading")).toHaveText("내 PC의 러너를 기다리고 있어요");
-  await expect(page.getByText("비교는 서버에서 계속 돼요")).toHaveCount(0);
+  await expect(panel.getByRole("heading")).toHaveText("내 PC의 러너를 기다리고 있습니다");
+  await expect(page.getByText("비교는 서버에서 계속 됩니다")).toHaveCount(0);
   await panel.getByRole("button", { name: "설치 명령 받기" }).click();
   await expect(panel.getByLabel("설치할 명령")).toContainText("uv tool install");
   await panel.getByRole("button", { name: "연결 코드 받기" }).click();
   await expect(panel.getByLabel("연결 코드", { exact: true })).toHaveText("code-abc");
-  await expect(panel.getByRole("listitem").filter({ hasText: "2. 이 PC 연결하기" })).toContainText("붙여 넣고 Enter를 누르세요");
-  await expect(panel.getByLabel("이 PC 연결하기 (처음 한 번)", { exact: true })).toContainText("slotagent-runner login --base-url");
-  await expect(panel.getByLabel("모델 키 넣기 (Anthropic)", { exact: true })).toHaveText('$env:ANTHROPIC_API_KEY = Read-Host "Anthropic key"');
-  await expect(panel.getByLabel("연결 점검", { exact: true })).toContainText("--provider anthropic --mcp-server github --mcp-server 'my tools'");
-  await expect(panel.getByLabel("실행 (비교를 시작한 뒤에)", { exact: true })).toContainText("slotagent-runner run --base-url");
+  await expect(panel.getByLabel("러너 켜는 명령", { exact: true })).toHaveText(
+    `slotagent-runner start --base-url ${new URL(page.url()).origin} --profile agent-51 --provider anthropic --mcp-server github --mcp-server 'my tools'`);
+  await expect(panel).toContainText("Anthropic 키를 물어봅니다");
+  await expect(panel).toContainText("필요한 도구 서버는 github, my tools입니다");
+  await panel.getByText("설정 파일이 어디 있는지 모르겠습니다").click();
+  await expect(panel.getByLabel("Claude Desktop 설정 파일 여는 명령", { exact: true })).toHaveText('notepad "$env:APPDATA\\Claude\\claude_desktop_config.json"');
+  await panel.getByText("설정 파일이 없습니다. 새로 만들겠습니다").click();
+  expect(Object.keys(JSON.parse(await panel.getByLabel("설정 파일 예시", { exact: true }).innerText()).mcpServers)).toEqual(["github", "my tools"]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/live-run-runner-${test.info().project.name}.png`, fullPage: true });
   runner = { ...runner, linked: true, waiting: false };
   await expect(panel).toHaveCount(0, { timeout: 10000 });   // 러너가 풀기 시작하면 안내가 사라진다
-  await expect(page.getByText("비교는 서버에서 계속 돼요")).toBeVisible();
+  await expect(page.getByText("비교는 서버에서 계속 됩니다")).toBeVisible();
 });
 
 test("shows elapsed time, a growing log and the grading stage", async ({ page }) => {
@@ -72,7 +75,8 @@ test("shows elapsed time, a growing log and the grading stage", async ({ page })
   expect(await log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(2);
   await page.screenshot({ path: `test-results/live-run-grading-${test.info().project.name}.png`, fullPage: true });
 
-  await page.getByRole("button", { name: "비교 멈추기" }).click();
+  await page.getByRole("button", { name: "평가 중단" }).click();
+  await page.getByRole("dialog", { name: "비교를 멈추시겠습니까?" }).getByRole("button", { name: "멈추기", exact: true }).click();
   await expect(page.getByText("마지막 기록까지")).toBeVisible();
   await expect(timer).toHaveText("1:02:05");
   await page.waitForTimeout(1500);

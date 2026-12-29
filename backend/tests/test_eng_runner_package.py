@@ -39,7 +39,7 @@ def test_nothing_private_is_inside():
 
 
 @pytest.mark.parametrize("args,says", [
-    (["agent", "--help"], "--own-tasks"), (["draft", "--help"], "--purpose"), (["login", "--help"], "--base-url"),
+    (["agent", "--help"], "--own-tasks"), (["draft", "--help"], "--purpose"), (["login", "--help"], "--base-url"), (["start", "--help"], "--provider"),
     (["doctor", "--help"], "--mcp-config"), (["run", "--help"], "--mcp-config")])
 def test_every_command_opens_without_the_repository(unpacked, args, says):
     done = run(unpacked, *args)

@@ -31,7 +31,7 @@ export function AgentLimitDialog({ open, onClose }: { open: boolean; onClose: ()
   </dialog>;
 }
 
-/** Free 사용자가 '다른 에이전트와 비교하기'를 누르면 여는 Plus 안내. 에이전트끼리 비교는 Plus 전용(①, 12/27). 처음 초점은 '닫기'. */
+/** Free 사용자가 '에이전트 전체 비교'를 누르면 여는 Plus 안내. 에이전트끼리 비교는 Plus 전용(①, 12/27). 처음 초점은 '닫기'. */
 export function PlusCompareDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();

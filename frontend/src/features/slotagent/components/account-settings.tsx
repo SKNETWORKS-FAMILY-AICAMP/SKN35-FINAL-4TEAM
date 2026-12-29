@@ -10,21 +10,11 @@ import { WithdrawConfirm } from "./withdraw-confirm";
 const PROVIDER_NAMES: Record<Provider, string> = { google: "Google", naver: "NAVER", github: "GitHub" };
 export type Preference = "cost" | "speed" | "none";
 
-/** 설정 화면. 다른 곳에서 할 수 없는 것만 둔다: 계정 정보·로그인 연결·하루 사용 횟수·회원 탈퇴.
+/** 설정 화면. 다른 곳에서 할 수 없는 것만 둔다: 계정 정보·로그인 연결·회원 탈퇴.
  *  테마(머리글 버튼)·로그아웃(프로필 메뉴)·기준 선택(비교 설정 단계)·기록 삭제(비교 기록 화면)는 각자 자리에서 한다. */
-export function AccountSettings({ me, dailyCalls, onDailyCalls }: { me: Me; dailyCalls: number; onDailyCalls: (value: number) => void }) {
+export function AccountSettings({ me }: { me: Me }) {
   return <div className="settings-stack">
     <AccountCard me={me} />
-    <section className="card settings-card settings-calls" aria-label="비용 계산 기준">
-      <div className="settings-row">
-        <div><b><label htmlFor="daily-calls">하루 사용 횟수</label></b><p className="small muted">1~100,000회 · 새 비교 결과의 한 달 예상 비용을 이 값으로 계산합니다. 기존 기록은 당시 기준을 유지합니다.</p></div>
-        <div className="settings-control">
-          <input id="daily-calls" className="settings-number" type="number" min={1} max={100000} value={dailyCalls}
-            onChange={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 100000) onDailyCalls(n); }} />
-          <span className="muted">회 / 일</span>
-        </div>
-      </div>
-    </section>
     <div className="settings-foot">
       <div><b>회원 탈퇴</b><p className="small muted">진행 중인 비교가 있으면 멈추거나 끝난 뒤에 탈퇴할 수 있습니다.</p></div>
       <WithdrawConfirm subscribed={me.plan === "subscription"} />

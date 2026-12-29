@@ -55,6 +55,10 @@ def ask(files: list[Path], wanted: list[str]) -> Path:
         say = "쓸 파일의 번호를 적거나, 다른 파일을 이 창에 끌어다 놓고 Enter: "
     else:
         print(f"MCP 설정 파일을 찾지 못했습니다{f' (필요한 도구 서버: {names})' if names else ''}.")
+        print("내 에이전트의 도구 서버를 켜는 방법이 적힌 JSON 파일입니다. 여기를 찾아봤습니다:")
+        for path in [*app_files(), *(Path.cwd() / name for name in HERE)]:
+            print(f"  {path}{'  (파일은 있지만 필요한 서버가 없음)' if path.is_file() else ''}")
+        print("파일을 만드는 방법은 웹의 러너 안내 '도구 서버 설정 파일'에 있습니다.")
         say = "설정 파일을 이 창에 끌어다 놓거나 경로를 적고 Enter: "
     while True:
         try:

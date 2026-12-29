@@ -64,7 +64,7 @@ def test_runner_context(conversation):
     data = recap["sections"][0]["data"]
     assert data["authoritative_guide"]
     answer = data["answer"]
-    assert all(word in answer for word in ("설치 명령", "저장소 복제", "uv", "slotagent-runner agent", "slotagent-runner login", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "작업이 배정되면 run"))
+    assert all(word in answer for word in ("설치 명령", "저장소 복제", "uv", "slotagent-runner agent", "slotagent-runner start", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "기존 run 명령"))
     assert [line[0] for line in answer.splitlines() if line[0].isdigit()] == list("123456")
 
 
@@ -165,8 +165,8 @@ def test_connection_return_after_result(conversation):
     data = start["sections"][0]["data"]
     assert data["authoritative_guide"]
     assert all(word in data["answer"] for word in ("연결 코드 받기", "login", "doctor", "PASS"))
-    assert data["answer"].index("연결 코드 받기") < data["answer"].index("login") < data["answer"].index("doctor")
-    assert "run을 실행할 필요가 없어요" in data["answer"]
+    assert data["answer"].index("연결 코드 받기") < data["answer"].index("slotagent-runner start") < data["answer"].index("doctor")
+    assert "run을 별도로 실행할 필요가 없어요" in data["answer"]
     verification = ask("연결이 정상적인지 확인하는 방법을 알려줘.")
     assert "doctor 는 무엇을 확인하나요?" in headings(verification)
     assert "PASS" in verification["sections"][0]["data"]["answer"]
@@ -193,7 +193,7 @@ def test_reopened_runner_thread_with_remembered_experiment(conversation):
     assert len(calls) == 1
     assert ask("그럼 실험 #20의 후보별 성공률을 비교해줘.")["route"] == "result"
     assert ask("그럼 결과가 판단 보류인 이유는 뭐야?")["route"] == "result"
-    assert calls[-1]["aspects"] == ["hold_reason"]
+    assert calls[-1]["aspects"] == ["verdict", "hold_reason"]
     assert headings(ask("아까 연결 방식으로 돌아가서 doctor와 run의 차이는 뭐야?"))
     assert len(calls) == 3
 
@@ -273,3 +273,37 @@ def test_latest_result_http_access_and_thread_scope(monkeypatch):
     denied = client.post("/api/chat/ask", json={"text": "최근 완료한 실험을 알려줘"}).json()
     assert denied["next_action"]["href"] == "/pricing" and denied["sections"] == []
     assert len(calls) == 2
+
+@pytest.mark.parametrize("question,body,latest,expected_calls", [
+    ("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", {"experiment_id": 7}, None, []),
+    ("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", {"experiment_id": 7}, 99, []),
+    ("시험 7번의 최종 판정을 어떤 근거로 내렸어?", {"experiment_id": 99}, None, []),
+    ("최근 시험 결과의 최종판정을 어떤 근거로 내렸어?", {}, 7, [1]),
+    ("최근 시험의 최종 판정을 어떤 근거로 내렸어?", {"experiment_id": 7}, None, []),
+    ("시험 7번의 최종 판정을 어떤 근거로 내렸어?", {}, None, []),
+    ("최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", {}, 7, [1]),
+])
+def test_verdict_scope_http_request(monkeypatch, question, body, latest, expected_calls):
+    from contextlib import nullcontext
+    from fastapi.testclient import TestClient
+    from test_slotbot_api import ExperimentStore
+    from slotagent.api import eng_app
+
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    latest_calls, result_calls = [], []
+    monkeypatch.setattr(chat, "_latest_completed_experiment", lambda conn, uid: latest_calls.append(uid) or latest)
+    monkeypatch.setattr(chat.results, "answer", lambda conn, eid, uid, text, **kw: (
+        result_calls.append((eid, uid, kw["aspects"])) or {"experiment_id": eid, "metrics": [], "report_ids": [1]}))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    response = client.post("/api/chat/ask", json={"text": question, **body})
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    assert answer["route"] == "result", answer
+    assert answer["sections"][0]["data"]["experiment_id"] == 7
+    assert latest_calls == expected_calls
+    assert result_calls == [(7, 1, ["concise_summary", "verdict"])]
+    assert next(iter(store.audit_records.values()))[2]["experiment_id"] == body.get("experiment_id")

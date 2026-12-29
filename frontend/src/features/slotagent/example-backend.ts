@@ -5,6 +5,8 @@ import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse,
 import { candidates as demo, sampleAgent, type CandidateId, type DemoComparison } from "./mocks/demo";
 import { exampleLimits, exampleRange, explainVerdict, rangeText, signed } from "./mocks/example-verdict";
 import { detailMetrics, taskTypes } from "./mocks/result-detail";
+// 예시 기록의 실패 이름 → 실제 결과와 같은 실패 종류 코드 (result-presentation 의 표기를 그대로 쓴다)
+const FAIL_KIND: Record<string, string> = { "도구가 실행 중 실패함": "tool_error", "도구에 잘못된 값을 넘김": "argument", "마지막 답을 잘못 씀": "final_answer", "필요한 도구가 없음": "tool_choice" };
 
 const BASE = 2_100_000_000; // 서버 번호와 겹치지 않게 아주 큰 번호를 쓴다
 export const EXAMPLE_VERSION = BASE + 1;
@@ -79,7 +81,7 @@ function report(id: number): ReportResponse {
   const detail = {
     by_template: all.flatMap((c) => taskTypes.map((t) => ({ template_code: t.name, label: LABEL[c], k: t[c], n: t.total }))),
     in_scope: { common_templates: 0, by_candidate: {} },
-    fail_types: Object.fromEntries(all.map((c) => [LABEL[c], Object.fromEntries(detailMetrics[c].failures)])),
+    fail_types: Object.fromEntries(all.map((c) => [LABEL[c], Object.fromEntries(detailMetrics[c].failures.map(([name, n]) => [FAIL_KIND[name] ?? name, n]))])),
     tool_time_top: [],
   };
   return { report_id: id, experiment_id: id, content: {
@@ -98,7 +100,7 @@ function report(id: number): ReportResponse {
       ...pairs.filter((p) => p.need).map((p) => ({ text: `판단 보류 · 추가 필요 유형/비용 · ${demo[p.id].name}: ${p.need}` })),
     ] as unknown as ReportResponse["content"]["evidence"],
     risks: pairs.map((p) => `${demo[p.id].name} · ${p.caution.title}. ${p.caution.body}`),
-    premises: ["예시 기록을 다시 보여 준 결과입니다. 이번에 새로 돌린 비교가 아니고, 돈도 나가지 않았습니다.", ...exampleLimits.map(([title, text]) => `${title} ${text}`)],
+    premises: ["예시 기록을 다시 보여 준 결과입니다. 이번에 새로 돌린 비교가 아니고, 비용도 들지 않았습니다.", ...exampleLimits.map(([title, text]) => `${title} ${text}`)],
     caveats: { exploratory: false, grader_validated: false, cause_identifiable: true },
     detail: detail as ReportResponse["content"]["detail"],
   } };
@@ -119,7 +121,7 @@ function propose(req: PlanProposalRequest): PlanProposalResponse {
   if (req.split === "dev") throw new ExampleError("예시 기록은 최종 평가 문항으로만 볼 수 있습니다. ‘최종 평가 문항’을 골라 주십시오.");
   return { prereg: {} as PlanProposalResponse["prereg"], reps: REPS, n_templates: taskTypes.length, n_tasks: TASKS, trials: TASKS * REPS * req.candidate_ids.length,
     plan: { schema_version: 1, tasks: Array.from({ length: TASKS }, (_, i) => ({ task_id: BASE + 100 + i, batch_no: 1 })) as PlanProposalResponse["plan"]["tasks"] },
-    warnings: ["예시 기록을 다시 보여 주는 비교입니다. 외부 도구를 부르지 않고, 돈도 나가지 않습니다."], as_of: new Date().toISOString() };
+    warnings: ["예시 기록을 다시 보여 주는 비교입니다. 외부 도구는 부르지 않고, 비용도 들지 않습니다."], as_of: new Date().toISOString() };
 }
 
 /** 예시 번호로 오는 요청이면 답을 돌려주고, 아니면 undefined. 오류는 실제 API 처럼 ApiError 로 바꿔 던지게 code 를 단다. */
@@ -129,7 +131,7 @@ export function exampleAnswer(path: string, method: string, body: unknown): { da
     try { return { data: structuredClone(make()) }; } catch (e) { return { error: (e as Error).message, code: e instanceof ExampleError ? e.code : "invalid_spec" }; }
   };
   const [clean] = path.split("?");
-  if (clean === "/api/packs" && scope) return answer(() => ({ packs: [{ pack_version_id: PACK, name: "GitHub 조회 예시 문제", version: "예시 기록", held_tasks: TASKS, dev_tasks: 0,
+  if (clean === "/api/packs" && scope) return answer(() => ({ packs: [{ pack_version_id: PACK, name: "GitHub 조회 예시 평가팩", version: "", held_tasks: TASKS, dev_tasks: 0,
     task_types: taskTypes.length, services: ["github"], examples: taskTypes.slice(0, 3).map((t) => t.name) }] }));
   const slot = clean.match(/^\/api\/slots\/(\d+)\/(.+)$/);
   if (slot && Number(slot[1]) === EXAMPLE_SLOT) return answer(() => {

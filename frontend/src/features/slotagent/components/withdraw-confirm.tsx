@@ -22,9 +22,10 @@ export function WithdrawConfirm({ subscribed }: { subscribed: boolean }) {
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <h2 id="withdraw-title">SlotAgent에서 탈퇴하시겠습니까?</h2>
       <div id="withdraw-body">
-        <p>계정 정보가 지워지고 모든 기기에서 로그아웃됩니다. 탈퇴하면 되돌릴 수 없습니다.</p>
+        <p>계정 정보가 지워지고 모든 기기에서 로그아웃됩니다. 탈퇴한 뒤에는 되돌릴 수 없습니다.</p>
         {subscribed && <p><b>남은 Plus 이용 기간도 바로 끝납니다.</b></p>}
-        <p>만든 기록은 이름과 이메일을 지운 채 남고, 다시 가입해도 무료 비교 횟수는 돌아오지 않습니다.</p>
+        <p>에이전트·비교 기록은 이름과 이메일을 지운 채 남습니다.</p>
+        <p>다시 가입해도 무료 비교 횟수는 새로 드리지 않습니다.</p>
       </div>
       {error && <p role="alert" className="confirm-error">{error}</p>}
       <div className="confirm-actions">

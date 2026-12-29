@@ -170,8 +170,9 @@ def test_runner_start_answer_is_complete_and_grounded(monkeypatch, mode, questio
     result = guide.retrieve({"text": question})
     assert result["found"] and result["authoritative_guide"]
     assert {item["heading"] for item in result["citations"]} == set(guide._RUNNER_START_HEADINGS)
-    assert result["answer"].index("연결 코드 받기") < result["answer"].index("login") < result["answer"].index("doctor")
+    assert result["answer"].index("연결 코드 받기") < result["answer"].index("slotagent-runner start") < result["answer"].index("doctor")
     assert "PASS" in result["answer"] and "채팅에 입력하지 마세요" in result["answer"]
+    assert "login" in result["answer"] and "다시 설치" in result["answer"]
 
 
 @pytest.mark.parametrize("question", [

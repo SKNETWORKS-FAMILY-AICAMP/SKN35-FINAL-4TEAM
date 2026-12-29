@@ -1,5 +1,5 @@
 {
-  "baseline": "cfdbc482 original; 20c74eae integrated + reviewed CLI Runner, connection context and Plus policy (2026-12-29)",
+  "baseline": "cfdbc482 original; 20c74eae integrated + reviewed CLI Runner, connection context and Plus policy (2026-12-29); 35ccca08 reviewed Runner start and metric guide ordering",
   "turns": [
     {
       "question": "이 플랫폼은 어떤 서비스인가요?",
@@ -215,7 +215,7 @@
       "scenario": 3,
       "turn": 1,
       "route": "guide",
-      "sha256": "ce90e881fc26e46e7ac0fa90bfe6c646bdf4fd5b0bfe0cfdb2a95e378c5d3e4b",
+      "sha256": "a0e70ed3300caa137e3d602265666598e1dec6bfbeb4d8433094b89ca1ed62af",
       "review": {
         "previous_sha256": "ff467b73f3c44c683a509f45d21949f2754f790672083b264e63e93fdfad3043",
         "previous_route": "guide",
@@ -263,7 +263,7 @@
       "scenario": 3,
       "turn": 3,
       "route": "guide",
-      "sha256": "d6572fc909026ffd7b9a5c77ec6c0d9204baa0120111d1a18c0a02e614674a52",
+      "sha256": "9a684bb13d6dceef319cb810eb220971717f1409bf51359c7f818a9e6d887d16",
       "review": {
         "previous_sha256": "799a00eb2839b7a79a3e3f3e98baf17b602a9f1f56bbeb4730a96080b5e93183",
         "previous_route": "guide",
@@ -287,7 +287,7 @@
       "scenario": 3,
       "turn": 4,
       "route": "guide",
-      "sha256": "accc30234a9079301a81f35bf74b037aa13f65d8efe2437a2d528828ede93090",
+      "sha256": "e708874f1c1363483610f415d31d1a793850d3318e74c272fff882de3301be79",
       "review": {
         "previous_sha256": "116e6eeddef422a7fbba2a88d782c712501849061a0e42cc1b68c5b7f63723f5",
         "previous_route": "guide",
@@ -311,7 +311,7 @@
       "scenario": 3,
       "turn": 5,
       "route": "guide",
-      "sha256": "3f760f57d427e1a25686d28342876b4164b1c9385303f670b6e5fa34d2f93743",
+      "sha256": "e95f197ad317a3730370e9d7e3de98639291ba2333602fe6080e3c208390ffdc",
       "review": {
         "previous_sha256": "0764551075db12c71439d6f6aeaed327156b275b9fbebf670e9ec9d7e6f6ca02",
         "previous_route": "guide",
@@ -334,7 +334,7 @@
       "scenario": 3,
       "turn": 6,
       "route": "guide",
-      "sha256": "f6946b8eeb0ff56fab776afb2bb2be4ea9c1bb735d561ffa62c19f6f70bcfc8e",
+      "sha256": "88333087c115d56ad13280a717ad9ac2bfbec14060bf844f3079aa04600cd3b6",
       "review": {
         "previous_sha256": "2405693599fba09e956bdaed88145aaeaae3e59615cab583f511440cb797e8a2",
         "previous_route": "guide",
@@ -512,7 +512,7 @@
       "scenario": 5,
       "turn": 4,
       "route": "guide",
-      "sha256": "33e3ef3e8f12697ef5860f812b9a6bcef910666178eafd9433e29a7f1c56993c"
+      "sha256": "e639b3a808ebbd75704b14536be452e9a5921ff3e3a21f77f58feefee7c5b906"
     },
     {
       "question": "어떤 평가팩을 선택하는 것이 좋을까요?",
@@ -628,7 +628,7 @@
       "scenario": 7,
       "turn": 5,
       "route": "guide",
-      "sha256": "2cd85fb5137d444eaf41b735ab0125c3945dc52cdf1a687649ed4c448a57e0ea",
+      "sha256": "3c70845c5dbbcc57c7076d419015787f27af76cf4d774a6d17798c3fb255f319",
       "review": {
         "previous_sha256": "7ca33293139573939ad0a260a37d8a58c3d95f77eb0719a330fc321fde86a4fc",
         "previous_route": "guide",

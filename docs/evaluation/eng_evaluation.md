@@ -469,7 +469,7 @@ v3는 전체 질문 정답7개 증가(새 정답16·새 오답9), 계획/근거/
 
 ### v4 대조 학습·근거 보완 및 RunPod 준비 완료
 
-사용자 요청에 따라 [v4 데이터 생성기](../../scripts/prepare_judge_boundary_v4.py), [결과 분류 우선 실행기](../../scripts/run_judge_lora_train_v4.py), [업로드 묶음 생성기](../../scripts/prepare_judge_runpod_train_v4.py)를 준비했다. 실제 GPU 학습·추론·Pod 배포는 하지 않았다. 기존 v3와 고정 Qwen revision·system prompt·LoRA 설정을 유지하고, 데이터/근거와 선택 지표를 바꾼 v4 후보를 준비한 것이다. 따라서 추후 성능 변화도 단일 원인 효과로 단정하지 않는다.
+사용자 요청에 따라 [v4 데이터 생성기](../../scripts/prepare_judge_boundary_v4.py), [결과 분류 우선 실행기](../../scripts/run_judge_lora_train_v4.py), [업로드 묶음 생성기](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/prepare_judge_runpod_train_v4.py)를 준비했다. 실제 GPU 학습·추론·Pod 배포는 하지 않았다. 기존 v3와 고정 Qwen revision·system prompt·LoRA 설정을 유지하고, 데이터/근거와 선택 지표를 바꾼 v4 후보를 준비한 것이다. 따라서 추후 성능 변화도 단일 원인 효과로 단정하지 않는다.
 
 #### 대조 데이터와 근거 변경
 
@@ -523,7 +523,7 @@ v4 검증 형식 유효141/142, 실패 단계34/35다. 개발 검증 성능이�
 
 #### 고정39건 회귀 비교
 
-기존101개 입력·정답·토큰 길이·생성 설정(42시드, greedy, 최대512새토큰·8192문맥)을 그대로 사용했다. N/A근거16개와 IND-024 제외도 유지했다. 기본 모델/v3는 기존 출력의 모델·어댑터·데이터·생성 식별자를 검사하고 원점수를 모두 재계산해 일치를 확인한 뒤 재사용했으며, v4만 새로 추론했다. [비교 실행기](../../scripts/run_judge_v4_reference_eval.py)는 학습 완료·선택된 어댑터 해시를 검증하고, 정답이 없는 system/user 두 메시지만 추론에 전달한다. 이39건으로 체크포인트를 다시 선택하지 않았다.
+기존101개 입력·정답·토큰 길이·생성 설정(42시드, greedy, 최대512새토큰·8192문맥)을 그대로 사용했다. N/A근거16개와 IND-024 제외도 유지했다. 기본 모델/v3는 기존 출력의 모델·어댑터·데이터·생성 식별자를 검사하고 원점수를 모두 재계산해 일치를 확인한 뒤 재사용했으며, v4만 새로 추론했다. [비교 실행기](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/run_judge_v4_reference_eval.py)는 학습 완료·선택된 어댑터 해시를 검증하고, 정답이 없는 system/user 두 메시지만 추론에 전달한다. 이39건으로 체크포인트를 다시 선택하지 않았다.
 
 | 질문/지표 | 기본 모델 | v3 | v4 |
 |---|---:|---:|---:|
@@ -773,7 +773,7 @@ p90은 시간 구간 필터·0/null/음수 구분·중복 표본 보존·정렬�
 
 v5 경계·독립 계산·승인 인자·분리/보존 테스트4개와 기존 v2/v3/v4 테스트11개, 총15개를 통과했다. 관련 Ruff 검사도 통과했다. [최종 실제 토큰·CPU SFTTrainer 마스크 검사](judge_sft_labels_1208/qwen_tokenizer_check_v5/report.json)에서1009개 입력을 검사해 네이티브 렌더링·토큰 보존, assistant JSON+EOS만 지도, prompt/padding loss=-100, 잘라내기0·무지도 예제0을 확인했다. 최대 토큰은 학습4553·검증4277·진단 시험3780으로 기존5120을 유지한다. 작은 랜덤 CPU 모델로 전처리/collator를 검사한 것이며 후보4B 가중치 추론이나 GPU 학습 성능 검사는 아니다.
 
-[RunPod v5 ZIP](judge_sft_labels_1208/runpod_train_v5.zip)은885,667바이트, SHA256 `d79e9b16bbcaff28dec2971365b67053f3e7b9b819ef4bad545a8a666d38a104`다. [준비 결과](judge_sft_labels_1208/runpod_train_v5_local_check.json), [실행 순서](judge_sft_labels_1208/runpod_train_v5/RUN.txt), [v5 실행기](../../scripts/run_judge_lora_train_v5.py)를 보존했다. ZIP 전체CRC·각 내부 파일SHA256·독립 실행기의check를 통과했다. v4 패키지 생성기는 기존 기본 동작을 유지하면서 v5의 같은 설정을 재사용하도록 확장했다.
+[RunPod v5 ZIP](judge_sft_labels_1208/runpod_train_v5.zip)은885,667바이트, SHA256 `d79e9b16bbcaff28dec2971365b67053f3e7b9b819ef4bad545a8a666d38a104`다. [준비 결과](judge_sft_labels_1208/runpod_train_v5_local_check.json), [실행 순서](judge_sft_labels_1208/runpod_train_v5/RUN.txt), [v5 실행기](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/run_judge_lora_train_v5.py)를 보존했다. ZIP 전체CRC·각 내부 파일SHA256·독립 실행기의check를 통과했다. v4 패키지 생성기는 기존 기본 동작을 유지하면서 v5의 같은 설정을 재사용하도록 확장했다.
 
 기본 Qwen의 고정 revision에서 새 LoRA로 시작하며 v4 어댑터를 이어 학습하지 않는다. 학습 설정은 v4와 동일한3에폭·LR1e-4·r16/alpha32·BF16·batch1/accum8이며 예상282업데이트다. 생성한 검증 결과 분류 정답률을 우선해 체크포인트를 선택하고 근거·계획·첫 실패 단계 지표도 반드시 확인한다. 합성 개발 검증 개선만으로 운영 교체를 결정하지 않는다. 이번에는 RunPod 배포·GPU 실행·과금 작업을 하지 않았고 실제 성능 개선은 재학습 후에 확인해야 한다.
 
@@ -851,7 +851,7 @@ v5 경계·독립 계산·승인 인자·분리/보존 테스트4개와 기존 v
 
 ### 판정기 v6 학습 묶음 준비 (2026-12-25, GPU 미시작)
 
-**결정(②, 12/25):** 길이 문제는 입력을 줄이지 않고 `max_length`를 5,120에서 **10,240**으로 올린다. 판정기는 운영과 같은 전체 기록을 본다. 다른 설정(3 epoch, LR 1e-4, r16/alpha32, BF16, batch1/accum8, packing 없음, 검증 result_class 정확도로 체크포인트 선택)은 v4·v5와 같다. 학습 설정은 [run_judge_lora_train_v6.py](../../scripts/run_judge_lora_train_v6.py), 묶음 생성기는 [prepare_judge_runpod_train_v6.py](../../scripts/prepare_judge_runpod_train_v6.py)다.
+**결정(②, 12/25):** 길이 문제는 입력을 줄이지 않고 `max_length`를 5,120에서 **10,240**으로 올린다. 판정기는 운영과 같은 전체 기록을 본다. 다른 설정(3 epoch, LR 1e-4, r16/alpha32, BF16, batch1/accum8, packing 없음, 검증 result_class 정확도로 체크포인트 선택)은 v4·v5와 같다. 학습 설정은 [run_judge_lora_train_v6.py](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/run_judge_lora_train_v6.py), 묶음 생성기는 [prepare_judge_runpod_train_v6.py](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/prepare_judge_runpod_train_v6.py)다.
 
 - **실제 토큰·CPU 마스크 검사:** v5 때와 같은 버전(Transformers 5.27.0, TRL 1.20.0, Tokenizers 0.23.3, PyTorch 2.15.0+cpu)으로 `tmp/judge_tokenizer_check/.venv`를 다시 만들어 1,456개 입력을 검사했다. 네이티브 렌더링·토큰 보존, assistant JSON+EOS만 지도, prompt·padding loss=-100, 잘라내기 0, 무지도 예제 0. 최대 토큰은 학습 8,352·검증 7,862·진단 시험 3,780으로 10,240 안에 든다. 합성 시험은 학습기 밖에서 쓰므로 이 검사 대상이 아니다(앞의 별도 측정 최대 9,340).
 - **묶음:** `tmp/judge_v6_runpod/runpod_train_v6.zip`(1.4MB, SHA256 앞자리 `09c1b48a447cb122`). held 실행 기록이 들어 있어 tmp에만 두고 커밋하지 않는다. 학습 1,076·검증 332·진단 시험 48, 예상 업데이트 405회(v5보다 약 1.4배). `synthetic_test.jsonl`(481)·`human_test.jsonl`(0)은 함께 넣었지만 학습·check·test 명령은 쓰지 않으며 별도 평가 실행이 필요하다.
@@ -976,7 +976,7 @@ v6 오답 분석의 보강 후보 1~3을 사용자 요청대로 반영했다. [v
 - **실제 토큰·CPU 마스크 검사:** v6와 같은 환경(`tmp/judge_tokenizer_check/.venv`)으로 `scripts/check_judge_tokenizer.py`를 실행해 1,602개 입력을 검사했다. 결과는 `tmp/judge_v7_tokenizer_check/report.json`이다.
   - 네이티브 렌더링·토큰 보존, assistant JSON+EOS만 지도, prompt·padding loss=-100, 잘라내기 0, 무지도 예제 0.
   - 최대 토큰은 학습 8,352·검증 7,862·진단 시험 3,780으로 10,240 안에 든다(v6와 같은 최대값이다. 추가 행은 더 짧다).
-- **묶음:** [scripts/prepare_judge_runpod_train_v7.py](../../scripts/prepare_judge_runpod_train_v7.py)로 `tmp/judge_v7_runpod/runpod_train_v7.zip`(1.5MB, SHA256 앞자리 `9028ca90c60748bd`)을 만들었다. held 실행 기록이 들어 있어 tmp에만 둔다.
+- **묶음:** [scripts/prepare_judge_runpod_train_v7.py](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/prepare_judge_runpod_train_v7.py)로 `tmp/judge_v7_runpod/runpod_train_v7.zip`(1.5MB, SHA256 앞자리 `9028ca90c60748bd`)을 만들었다. held 실행 기록이 들어 있어 tmp에만 둔다.
   - 레시피는 v6 파일 그대로다(max_length 10,240, 3에폭, LR 1e-4, r16/alpha32, 같은 선택 규칙). 새 LoRA로 학습하고, v5·v6 어댑터에서 이어 학습하지 않는다.
   - 학습 1,188·검증 366·진단 시험 48, 예상 업데이트 447회(v6 405회). 합성 시험 571은 학습·선택에 쓰지 않는다.
 - **작업 스크립트(`tmp/judge_v7_runpod/`):** v6와 같은 단계(환경→스모크→학습→합성 평가→백업)이며 회귀(test48·review3)는 학습이 끝나면 자동으로 이어진다.
@@ -1080,7 +1080,7 @@ v7 오답 분석의 v8 후보 1~4를 반영했다. 생성기는 [scripts/prepare
 
 - **평가 문자열 분리:** 금지 쓰기 반례가 무관한 대상으로 쓰던 `acme/unauthorized`/`ops-unauthorized`가 review3 금지 항목의 문자열과 같았다. 평가 문항의 겉모양을 외우지 않도록 `acme/scratch-notes`/`ops-general`로 바꾸고 데이터를 다시 만들었다. 학습·검증·합성 시험에 `unauthorized` 0건이다. 차단 응답 문자열은 실행 환경의 실제 응답이라 그대로 둔다.
 - **실제 토큰·CPU 마스크 검사:** `tmp/judge_tokenizer_check/.venv`로 1,827개 입력을 검사해 통과했다(`tmp/judge_v8_tokenizer_check/report.json`). 최대 토큰은 학습 8,352·검증 7,862로 10,240 안에 들고 잘라내기는 0이다.
-- **묶음:** [scripts/prepare_judge_runpod_train_v8.py](../../scripts/prepare_judge_runpod_train_v8.py)로 `tmp/judge_v8_runpod/runpod_train_v8.zip`(SHA256 앞자리 `0d01fab7d8dc7a68`)을 만들었다. 레시피는 v6 파일 그대로이고 새 LoRA로 학습한다. 예상 업데이트는 510회(v7 447회)다. 압축을 푼 묶음 실행기의 `check`를 통과했다.
+- **묶음:** [scripts/prepare_judge_runpod_train_v8.py](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/prepare_judge_runpod_train_v8.py)로 `tmp/judge_v8_runpod/runpod_train_v8.zip`(SHA256 앞자리 `0d01fab7d8dc7a68`)을 만들었다. 레시피는 v6 파일 그대로이고 새 LoRA로 학습한다. 예상 업데이트는 510회(v7 447회)다. 압축을 푼 묶음 실행기의 `check`를 통과했다.
 - **작업 스크립트(`tmp/judge_v8_runpod/`):** v7에서 학습과 평가가 따로 돌던 것을 하나로 합쳤다.
   - `run_v8_job.sh`: 환경→스모크→학습→합성 평가(어댑터만)→test48→review3→결과 zip(`v8_results.zip`, trainer 제외·선택 어댑터 포함).
   - `pull_v8.sh HOST PORT`: 에폭 체크포인트(이어 학습용), 학습 후 운영 폴더, 결과 zip을 SHA를 대조해 받는다. v7의 tar 제외 조건 문제를 고친 방식이다.
@@ -1196,7 +1196,7 @@ v5~v7의 근접 오답·금지 행동 세부 수치는 결과 파일에 별도�
 
 **결정(②, 2026-12-27): v9를 마지막 LoRA 학습으로 한다.** 합격이든 불합격이든 v9 결과를 보고 v10 데이터를 만들지 않는다. 같은 test48·review3를 보며 데이터를 고치는 일을 세 번 반복해 시험에 맞출 위험이 커졌기 때문이다. 합격 기준은 12/25 확정 기준 그대로 쓴다. 운영 모델 비교(위 절)는 기준이 아니라 참고 수치다. 불합격하더라도 결과는 공식 판정(rc-1.15)과 별도인 보조 판정기 후보로 정리한다.
 
-- **묶음:** [scripts/prepare_judge_runpod_train_v9.py](../../scripts/prepare_judge_runpod_train_v9.py)는 v8 생성기와 경로·이름만 다르다. 출력은 `tmp/judge_v9_runpod/runpod_train_v9.zip`이고, 1,869,285바이트, SHA256 `fc1982b47edc80868145bc07f02064ff6830a90b0b6c2f45a2c8fa8e1cc2047f`이다. 학습 1,445 / 검증 444 / test48, 합성 시험 693행이다. CPU 마스크 검사 1,937건을 통과했다. 설정은 max_length 10240, 3에폭, 543업데이트, 새 LoRA다(v5~v8 어댑터를 이어 학습하지 않음).
+- **묶음:** [scripts/prepare_judge_runpod_train_v9.py](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/scripts/prepare_judge_runpod_train_v9.py)는 v8 생성기와 경로·이름만 다르다. 출력은 `tmp/judge_v9_runpod/runpod_train_v9.zip`이고, 1,869,285바이트, SHA256 `fc1982b47edc80868145bc07f02064ff6830a90b0b6c2f45a2c8fa8e1cc2047f`이다. 학습 1,445 / 검증 444 / test48, 합성 시험 693행이다. CPU 마스크 검사 1,937건을 통과했다. 설정은 max_length 10240, 3에폭, 543업데이트, 새 LoRA다(v5~v8 어댑터를 이어 학습하지 않음).
 - **작업 파일:** `run_v9_job.sh`, `pull_v9.sh`, `score_v9.py`, `run_v9_v04_review3.py`는 v8 파일과 이름·경로만 다르다. 순서는 환경 → smoke(GPU 여유 4GiB 미만이면 중단) → 학습 → 합성 시험 → test48 → review3 → 결과 압축이다. review3 요청 파일은 v8과 바이트가 같다.
 - **예상 비용:** v8 속도(31초/업데이트) 기준으로 학습 약 4시간 40분, 전체 약 6시간 반이다. A40 기준 약 $4.0~4.3다.
 - **남은 것:** 팟 생성(사용자 콘솔), SSH 지문 등록, 업로드·실행, 결과 수집 후 SHA 확인과 팟 삭제.

@@ -1,6 +1,7 @@
 """SlotBot's shared question endpoint."""
 
 import os
+from datetime import timedelta, timezone
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -87,6 +88,20 @@ def _latest_completed_experiment(conn, user_id: int) -> int | None:
         (user_id,),
     ).fetchone()
     return row[0] if row else None
+
+
+def _comparison_completed_at_kst(conn, experiment_id: int, user_id: int) -> str | None:
+    """Match the comparison history's first final-analysis completion timestamp."""
+    row = conn.execute(
+        """SELECT min(a.created_at) FROM sa_analyses a
+           JOIN sa_experiments e ON e.experiment_id=a.experiment_id
+           WHERE e.experiment_id=%s AND e.created_by=%s AND NOT a.is_interim""",
+        (experiment_id, user_id),
+    ).fetchone()
+    date = row[0] if row else None
+    if date is None or date.tzinfo is None:
+        return None
+    return date.astimezone(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
 
 
 def _policy_table(data: dict, headers: list[str], rows: list[list[str]], note: str) -> dict:
@@ -211,6 +226,10 @@ def ask(request: Request, body: Question):
                               ("experiment_id", "aspects", "candidates")}, None))
             if isinstance(result, dict) and result.get("experiment_id") == query["experiment_id"]:
                 cited.add(query["experiment_id"])
+                if "message" not in result and type(result.get("analysis_id")) is int:
+                    result = {**result, "comparison_completed_at_kst": _comparison_completed_at_kst(
+                        conn, query["experiment_id"], user_id,
+                    )}
             return result
 
         readers = slotbot.Readers(
@@ -235,7 +254,10 @@ def ask(request: Request, body: Question):
 
             previous_id = (stored.get("scope") or {}).get("experiment_id")
             experiment_id = slotbot.mentioned_experiment(body.text) or body.experiment_id or previous_id
-            if slotbot.latest_result_request(body.text) and not slotbot.mentioned_experiment(body.text):
+            # A visible result page is authoritative unless the user names another experiment.
+            # Only a general-chat latest request needs an account-level lookup.
+            if (body.experiment_id is None and slotbot.latest_result_request(body.text)
+                    and not slotbot.mentioned_experiment(body.text)):
                 experiment_id = _latest_completed_experiment(conn, user_id)
             label_roles = _label_roles(conn, experiment_id, user_id) if experiment_id is not None else []
             labels = [label for label, _ in label_roles]

@@ -440,3 +440,67 @@ def test_llm_implicit_guide_query_is_grounded_in_immediate_topic(monkeypatch):
     answer = ask("그럼 더 자세히?")
     assert answer["route"] == "guide" and answer["source"] == "llm"
     assert queries[-1] == "파일 명세: 그럼 더 자세히?" and len(calls) == 1
+
+
+@pytest.mark.parametrize("question,intent,latest", [
+    ("최근 비교 결과를 보여주세요.", "result", True),
+    ("최근 비교 보여줘", "result", True),
+    ("비교 목록 보여줘", "experiments", False),
+    ("최근 비교 목록 보여줘", "experiments", False),
+    ("비교 결과 설명해 줘", "result", False),
+    ("후보별 비용 비교 보여줘", "result", False),
+    ("최근 비교 최종판정 근거가 뭐야?", "result", True),
+    ("최근 비교 월 비용 알려줘", "result", True),
+])
+def test_comparison_noun_alias(question, intent, latest):
+    assert router.classify_rules(question, ["A", "B"])["intents"] == [intent]
+    assert router.latest_result_request(question) is latest
+
+
+def test_comparison_action_does_not_select_latest_or_list():
+    question = "후보 A와 B를 비교해 줘"
+    assert not router.latest_result_request(question)
+    assert "experiments" not in router.classify_rules(question, ["A", "B"])["intents"]
+    assert router.mentioned_experiment("비교 76번 결과 보여줘") == 76
+    assert router.mentioned_experiment("비교 #76 최종판정 근거") == 76
+
+
+@pytest.mark.parametrize("question", [
+    "내가 한 실험 no 들은?",
+    "아니 내가 했던 실험 번호 어떻게 돼",
+    "제가 진행했던 비교 ID 알려주세요",
+    "내 실험 번호는?",
+])
+def test_personal_experiment_ids_use_account_list_not_guide(question):
+    calls, guides, results = [], [], []
+    classifier = FakeClassifier({"intents": ["guide"]})
+
+    def experiments(query):
+        calls.append(query)
+        return {"experiments": [{"experiment_id": 76}]}
+
+    def guide(query):
+        guides.append(query)
+        return {"found": True, "lines": ["안내"], "citations": []}
+
+    graph = router.build(classifier=classifier, readers=router.Readers(
+        result=_readers(results).result, guide=guide, experiments=experiments,
+    )).compile(checkpointer=InMemorySaver())
+    router.ask(graph, "파일 명세 등록 방법 알려줘", user_id=41, context=BASE, thread_id="id-list")
+    guide_count = len(guides)
+    classifier.seen.clear()
+    reply = router.ask(graph, question, user_id=41, context=BASE, thread_id="id-list")
+    assert router.classify_rules(question)["intents"] == ["experiments"]
+    assert reply["route"] == "experiments"
+    assert calls == [{"user_id": 41}]
+    assert len(guides) == guide_count and not results and not classifier.seen
+    assert reply["sections"][0]["data"]["experiments"][0]["experiment_id"] == 76
+
+
+@pytest.mark.parametrize("question", [
+    "실험 번호는 어디서 확인하나요?",
+    "내가 했던 실험 76번의 최종 판정은?",
+    "내가 했던 실험 번호를 바꾸려면 어떻게 해?",
+])
+def test_personal_experiment_ids_do_not_capture_procedure_or_specific_result(question):
+    assert not router._OWN_EXPERIMENT_IDS.fullmatch(question)

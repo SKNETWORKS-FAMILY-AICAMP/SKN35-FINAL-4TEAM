@@ -119,7 +119,7 @@ def test_cancel_and_fail_return(member, toss):
     mine = order(client)["order_id"]
     for code, result in (("PAY_PROCESS_CANCELED", "cancelled"), ("REJECT_CARD_COMPANY", "failed")):
         response = client.get("/api/payments/fail", params={"code": code, "orderId": mine}, follow_redirects=False)
-        assert response.headers["location"].endswith(f"/login?payment={result}")
+        assert response.headers["location"].endswith(f"/checkout?payment={result}")
     assert status(conn, mine) == "failed"
 
 

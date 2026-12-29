@@ -1,7 +1,7 @@
 import json
 import os
 from contextlib import contextmanager, nullcontext
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from urllib.parse import quote, urlencode
 from uuid import uuid4
 
@@ -88,6 +88,9 @@ class ExperimentStore:
             user, limit = params
             rows = sorted(self.experiments.get(user, []), key=lambda row: (row[2], row[0]), reverse=True)[:limit]
             return type("Rows", (), {"fetchall": lambda _: rows})()
+        if "SELECT min(a.created_at) FROM sa_analyses" in sql:
+            assert params == (7, 1)
+            return row((datetime(2026, 12, 29, 15, 30, tzinfo=UTC),))
         if "SELECT report_id, content FROM sa_reports" in sql:
             return type("Rows", (), {"fetchall": lambda _: [(99, {"premises": []})]})()
         assert "sa_experiment_candidates" in sql
@@ -342,6 +345,7 @@ def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
     assert set(calls[-1][0]) == {"cost_per_success", "verdict", "hold_reason", "failed_trials"}
     assert calls[-1][1] == ["B", "C"]
     assert body["sections"][0]["data"]["report_ids"] == [21]
+    assert body["sections"][0]["data"]["comparison_completed_at_kst"] == "2026-12-30 00:30"
     assert "user_id" not in body["sections"][0]["query"]
     thread = {"thread_id": body["thread_id"]}
 
@@ -409,6 +413,15 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     compound = ask("B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘", experiment_id=experiment_id)
     data = compound["sections"][0]["data"]
     assert (data["analysis_id"], data["report_ids"]) == (analysis_id, [report_id])
+    completed = conn.execute(
+        "SELECT min(created_at) FROM sa_analyses WHERE experiment_id=%s AND NOT is_interim", (experiment_id,),
+    ).fetchone()[0]
+    assert data["comparison_completed_at_kst"] == completed.astimezone(
+        timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+    conn.execute("UPDATE sa_experiments SET status='done' WHERE experiment_id=%s", (experiment_id,))
+    latest = ask("최근 비교 결과를 보여주세요.")
+    assert latest["sections"][0]["data"]["experiment_id"] == experiment_id
+    assert latest["sections"][0]["data"]["comparison_completed_at_kst"] == data["comparison_completed_at_kst"]
     assert any("후보 B 4.00원" in line for line in data["metrics"])
     # The readable label explicitly identifies the verdict; the stored reason remains exact.
     assert f"후보 B · 판단 보류: {hold_reason}" in data["metrics"]
@@ -667,13 +680,13 @@ def test_slotbot_connection_guide_follow_up(monkeypatch):
                    for row in store.chat_records[-3:])
 
 
-def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypatch):
+def test_slotbot_connection_follow_up_uses_resolved_authoritative_guide(monkeypatch):
     store, saver = ExperimentStore(), InMemorySaver()
     first = "Runner란 무엇인가요?"
     second = "그럼 그 방식으로 연결하려면 어떤 준비가 필요해?"
     resolved = f"Runner: {second}"
     replies = []
-    for query, heading in [(first, "Runner란 무엇인가요?"), (resolved, "Runner를 사용하려면")]:
+    for query, heading in [(first, "Runner란 무엇인가요?")]:
         data = chat.guide.retrieve({"text": query})
         source = next(i for i, cite in enumerate(data["citations"], 1) if heading in cite["heading"])
         quote = data["lines"][source - 1].partition("\n")[2][:80]
@@ -687,11 +700,16 @@ def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypa
     with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
         initial = client.post("/api/chat/ask", json={"text": first}).json()
         follow = client.post("/api/chat/ask", json={"text": second, "thread_id": initial["thread_id"]}).json()
-    assert follow["route"] == "guide" and follow["sections"][0]["data"]["generation_status"] == "generated"
-    assert len(model.requests) == 2
-    prompts = [json.loads(request["messages"][-1]["content"]) for request in model.requests]
-    assert all(set(prompt) == {"question", "documents"} for prompt in prompts)
-    assert [prompt["question"] for prompt in prompts] == [first, resolved]
+    assert initial["route"] == "guide" and follow["route"] == "guide"
+    section = follow["sections"][0]
+    assert store.chat_records[-2][5].obj["text"] == resolved
+    data = section["data"]
+    assert data["authoritative_guide"] is True
+    assert any("Runner를 사용하려면" in cite["heading"] for cite in data["citations"])
+    assert all(word in data["answer"] for word in ("Plus", "PowerShell", "모델"))
+    assert len(model.requests) == 1
+    prompt = json.loads(model.requests[0]["messages"][-1]["content"])
+    assert set(prompt) == {"question", "documents"} and prompt["question"] == first
 
 
 def test_aws_ordinal_and_subscription_followups(monkeypatch):
@@ -969,21 +987,20 @@ def test_runner_pair_comparison_bypasses_generator(monkeypatch):
     monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A")
     monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
     question = "Runner 연결 방식이 뭐야?"
-    data = chat.guide.retrieve({"text": question})
-    quote = data["lines"][0].partition("\n")[2][:80]
-    model = FakeModel([Reply(text=json.dumps({"answer": quote, "sources": [{"id": 1, "quote": quote}]}))])
+    model = FakeModel([])
     monkeypatch.setattr(chat, "ProviderModel", lambda: model)
     monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
     monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
     with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
         first = client.post("/api/chat/ask", json={"text": question}).json()
+        assert first["sections"][0]["data"]["authoritative_guide"] is True
         response = client.post("/api/chat/ask", json={"text": "그럼 파일명세 방식과 어떤 차이가 있어?",
                                                      "thread_id": first["thread_id"]})
         assert response.status_code == 200
         data = response.json()["sections"][0]["data"]
         assert data["generation_status"] == "extractive_comparison"
         assert "Runner:" in data["answer"] and "파일 명세:" in data["answer"] and "외부 API" not in data["answer"]
-        assert len(model.requests) == 1
+        assert not model.requests
 
 
 def test_runner_start_guide_bypasses_generator(monkeypatch):
@@ -1003,7 +1020,7 @@ def test_runner_start_guide_bypasses_generator(monkeypatch):
         assert answer["route"] == "guide"
         data = answer["sections"][0]["data"]
         assert data["authoritative_guide"]
-        assert all(word in data["answer"] for word in ("연결 코드 받기", "login", "doctor", "PASS"))
+        assert all(word in data["answer"] for word in ("연결 코드 받기", "slotagent-runner start", "login", "doctor", "PASS"))
         assert not model.requests
 
 

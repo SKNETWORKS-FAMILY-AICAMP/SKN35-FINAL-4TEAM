@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Check, CircleHelp, Eye, PencilLine, ShieldCheck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, CircleHelp, Eye, Filter, PencilLine, Search, ShieldCheck, Terminal } from "lucide-react";
+
+const QUIET_PAGE = 5; // 정보만 가져오는 도구는 5개씩 넘겨 본다. 줄마다 선택 버튼이 있어 10개면 화면이 길어진다
 import type { DemoAgent, ToolAccess } from "../mocks/demo";
 
 export const providers = ["Claude", "GPT", "Gemini", "DeepSeek"];
@@ -14,19 +16,26 @@ export function AgentSettings({ prompt, provider, model, temperature, onChange, 
   </>;
 }
 
-export function ToolSafety({ tools, writeMode, method, confirmed, onTools, onMode, onConfirm }: {
-  tools: ToolAccess[]; writeMode: NonNullable<DemoAgent["writeMode"]>; method: string; confirmed: boolean;
-  onTools: (tools: ToolAccess[]) => void; onMode: (mode: NonNullable<DemoAgent["writeMode"]>) => void; onConfirm: (checked: boolean) => void;
+export function ToolSafety({ tools, writeMode, method, onTools, onMode }: {
+  tools: ToolAccess[]; writeMode: NonNullable<DemoAgent["writeMode"]>; method: string;
+  onTools: (tools: ToolAccess[]) => void; onMode: (mode: NonNullable<DemoAgent["writeMode"]>) => void;
 }) {
-  // 정보만 가져오는 도구는 접어 두고, 실제 서비스에 반영되는 도구와 미정 도구만 보여 준다. 한 번 손댄 도구는 정보만 가져옴으로 바꿔도 목록에 남긴다
-  const [touched, setTouched] = useState<number[]>([]);
+  // 정보만 가져오는 도구는 아래에 접어 두고, 실제 서비스에 반영되는 도구와 미정 도구만 위에 보여 준다. 구분을 바꾸면 그 자리로 옮겨 간다
   const [showRead, setShowRead] = useState(false);
+  const [query, setQuery] = useState(""); // 정보만 가져오는 도구 이름 찾기
+  const [page, setPage] = useState(0);
   if (!tools.length) return null;
   const writes = tools.some((t) => t.access === "write");
   const count = (access: ToolAccess["access"]) => tools.filter((t) => t.access === access).length;
-  const focus = tools.map((tool, index) => ({ tool, index })).filter(({ tool, index }) => tool.access !== "read" || touched.includes(index));
-  const quiet = tools.map((tool, index) => ({ tool, index })).filter(({ tool, index }) => tool.access === "read" && !touched.includes(index));
-  const set = (index: number, access: ToolAccess["access"]) => { setTouched((prev) => prev.includes(index) ? prev : [...prev, index]); onTools(tools.map((t, i) => i === index ? { ...t, access } : t)); onConfirm(false); };
+  const focus = tools.map((tool, index) => ({ tool, index })).filter(({ tool }) => tool.access !== "read");
+  const quiet = tools.map((tool, index) => ({ tool, index })).filter(({ tool }) => tool.access === "read");
+  const needle = query.trim().toLowerCase();
+  const found = needle ? quiet.filter(({ tool }) => tool.name.toLowerCase().includes(needle)) : quiet;
+  const pages = Math.max(1, Math.ceil(found.length / QUIET_PAGE));
+  const current = Math.min(page, pages - 1);
+  const start = current * QUIET_PAGE;
+  const shown = found.slice(start, start + QUIET_PAGE);
+  const set = (index: number, access: ToolAccess["access"]) => onTools(tools.map((t, i) => i === index ? { ...t, access } : t));
   const row = ({ tool, index }: { tool: ToolAccess; index: number }) => <div className="tool-safety-row" key={`${tool.name}-${index}`}>
     <b className="tool-safety-name">{tool.access === "write" ? <PencilLine size={18} className="access-write" aria-hidden="true" /> : tool.access === "read" ? <Eye size={18} className="access-read" aria-hidden="true" /> : <CircleHelp size={18} className="access-unknown" aria-hidden="true" />}{tool.name}{tool.access === "unknown" && <span className="pill tool-unknown">확인해 주십시오</span>}</b>
     <div className="access-seg" role="radiogroup" aria-label={`${tool.name}이(가) 하는 일`}>
@@ -38,18 +47,32 @@ export function ToolSafety({ tools, writeMode, method, confirmed, onTools, onMod
     <div className="tool-counts"><div><small>전체 도구</small><b>{tools.length}개</b></div><div><small>정보만 가져오는 도구</small><b>{count("read")}개</b></div><div className="w"><small>실제로 반영되는 도구</small><b>{count("write")}개</b></div></div>
     <section className="card tool-check" aria-labelledby="tool-check-title">
       <h3 id="tool-check-title">실제 서비스에 반영되는 도구 {count("write")}개{count("unknown") > 0 && <span className="pill tool-unknown">미정 {count("unknown")}개</span>}</h3>
-      {focus.length ? <><p className="small muted">미리 나눠 두었습니다. 잘못 나뉜 도구만 고쳐 주십시오.</p><div className="tool-col-head" aria-hidden="true"><span>도구</span><span>실행하면</span></div>{focus.map(row)}</>
+      {focus.length ? <><p className="small muted">미리 나눠 두었습니다. 잘못 나뉜 도구만 고쳐 주십시오.</p><div className="tool-col-head" aria-hidden="true"><span>도구명</span><span>도구 유형</span></div>{focus.map(row)}</>
         : <p className="small muted">실제로 반영되는 도구가 없습니다. 모두 정보만 가져옵니다.</p>}
       {quiet.length > 0 && <><button type="button" className="tool-more" aria-expanded={showRead} onClick={() => setShowRead(!showRead)}>{showRead ? "정보만 가져오는 도구 접기" : `정보만 가져오는 도구 ${quiet.length}개 보기`}</button>
-        {showRead && <div className="tool-quiet">{quiet.map(row)}</div>}</>}
+        {showRead && <div className="tool-quiet">
+          <div className="tool-quiet-bar">
+            <label className="tool-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder="도구 이름으로 찾기" aria-label="정보만 가져오는 도구 찾기" /></label>
+            <span className="small muted" aria-live="polite">{needle ? `${found.length}개 일치` : `${quiet.length}개`}{shown.length > 0 && pages > 1 ? ` · ${start + 1}~${start + shown.length}번째` : ""}</span>
+          </div>
+          {shown.length ? shown.map(row) : <p className="small muted tool-quiet-none">이름에 ‘{query.trim()}’이(가) 들어가는 도구가 없습니다.</p>}
+          {pages > 1 && <nav className="review-tools-pager" aria-label="정보만 가져오는 도구 페이지">
+            <button type="button" aria-label="이전 도구 5개" disabled={current === 0} onClick={() => setPage(current - 1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+            {pages <= 8 && <span className="review-tools-dots" aria-hidden="true">{Array.from({ length: pages }, (_, i) => <i key={i} className={i === current ? "on" : ""} />)}</span>}
+            <span className="tool-quiet-page">{current + 1} / {pages}</span>
+            <button type="button" aria-label="다음 도구 5개" disabled={current === pages - 1} onClick={() => setPage(current + 1)}><ChevronRight size={16} aria-hidden="true" /></button>
+          </nav>}
+        </div>}</>}
     </section>
-    {writes && <fieldset className="card write-policy"><legend>실제로 반영되는 도구는 시험할 때 어떻게 하시겠습니까?</legend><div className="write-picks">{[
-      ["mock", "보내지 않고 기록만 하기", "가짜 도구로 바꿔서, 무엇을 보내려 했는지만 남깁니다. 문제는 그대로 다 풉니다.", true],
-      ...(method !== "runner" ? [["exclude", "바꾸는 문제는 빼기", "실제로 바뀌는 일은 없지만 문제 수가 줄어, 다른 결과와 비교하기 어렵습니다.", false]] : []),
-      ...(method === "runner" ? [["runner", "내 테스트 공간에서 실행하기 (준비 중)", "Runner가 아직 지원하지 않아 고를 수 없습니다.", false]] : []),
-    ].map(([id, title, copy, best]) => <label className={`write-pick${writeMode === id ? " on" : ""}${id === "runner" ? " off" : ""}`} key={id as string}><input type="radio" name="write-mode" disabled={id === "runner"} checked={writeMode === id} onChange={() => { onMode(id as NonNullable<DemoAgent["writeMode"]>); onConfirm(false); }} /><span><b>{title}{best && <span className="pill tool-best">추천</span>}</b><small>{copy}</small></span></label>)}</div>
-      {writeMode !== "runner" && <div className="write-safe" role="note"><ShieldCheck size={22} aria-hidden="true" /><span>{writeMode === "mock" ? <><b>실제로는 아무것도 보내지 않습니다</b>시험하는 동안 실제로 반영되는 도구 {count("write")}개는 가짜 도구로 바뀝니다.</> : <><b>바꾸는 일이 필요한 문제는 시험에서 뺍니다</b>실제로 바뀌는 일은 일어나지 않습니다. 대신 문제 수가 줄어듭니다.</>}</span></div>}
+    {writes && <fieldset className="card write-policy"><legend>실제로 반영되는 도구 처리 방식</legend><div className="write-picks">{([
+      { id: "mock", title: "모의 실행 (Mock)", copy: "쓰기 도구를 모의 도구로 대체하고 호출 내역을 기록합니다.", icon: ShieldCheck, best: true },
+      ...(method !== "runner" ? [{ id: "exclude", title: "쓰기 문항 제외", copy: "쓰기 작업이 필요한 문항을 평가 대상에서 제외합니다.", icon: Filter, best: false }] : []),
+      ...(method === "runner" ? [{ id: "runner", title: "내 테스트 공간에서 실행 (준비 중)", copy: "Runner가 아직 지원하지 않아 고를 수 없습니다.", icon: Terminal, best: false }] : []),
+    ] as { id: NonNullable<DemoAgent["writeMode"]>; title: string; copy: string; icon: typeof ShieldCheck; best: boolean }[]).map(({ id, title, copy, icon: Icon, best }) => <label className={`write-pick${writeMode === id ? " on" : ""}${id === "runner" ? " off" : ""}`} key={id}>
+      <span className="write-pick-top"><input type="radio" name="write-mode" disabled={id === "runner"} checked={writeMode === id} onChange={() => onMode(id)} /><Icon size={16} aria-hidden="true" />{best && <span className="pill tool-best">추천</span>}</span>
+      <b>{title}</b><small>{copy}</small>
+    </label>)}</div>
+      {writeMode !== "runner" && <div className="write-safe" role="note"><ShieldCheck size={18} aria-hidden="true" /><span><b>안전한 평가 환경</b>{writeMode === "mock" ? "쓰기 도구는 모의 실행되며 실제 서비스의 데이터는 변경되지 않습니다." : "쓰기 작업이 필요한 문항은 평가에서 제외되며 실제 서비스의 데이터는 변경되지 않습니다."}</span></div>}
     </fieldset>}
-    <label className="confirmation-check"><input type="checkbox" checked={confirmed} onChange={(e) => onConfirm(e.target.checked)} /><span>실제로 반영되는 도구와 시험 방식을 확인했습니다.</span></label>
   </>;
 }

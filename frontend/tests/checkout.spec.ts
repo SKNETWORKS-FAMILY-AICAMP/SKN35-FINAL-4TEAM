@@ -33,10 +33,9 @@ test("shows the order and opens the test payment window only after agreeing", as
     orderName: order.order_name, successUrl: order.success_url, failUrl: order.fail_url });
 });
 
-test("brings the payment result from the login address back to checkout", async ({ page }) => {
+test("shows a finished payment when the server sends the result to checkout", async ({ page }) => {
   await api(page, plus);
-  await page.goto("/login?payment=done");
-  await expect(page).toHaveURL(/\/checkout\?payment=done$/);
+  await page.goto("/checkout?payment=done"); // 서버(eng_payments._back)가 바로 이 주소로 보낸다
   await expect(page.getByRole("heading", { name: "Plus 구독이 시작되었습니다" })).toBeVisible();
   await expect(page.getByText("2027. 1. 16.까지 이용할 수 있습니다.", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: /결제하기/ })).toHaveCount(0);
@@ -44,8 +43,7 @@ test("brings the payment result from the login address back to checkout", async 
 
 test("explains a cancelled payment and keeps the order open", async ({ page }) => {
   await api(page, me);
-  await page.goto("/login?payment=cancelled");
-  await expect(page).toHaveURL(/\/checkout\?payment=cancelled$/);
+  await page.goto("/checkout?payment=cancelled");
   await expect(page.getByRole("status").filter({ hasText: "결제를 취소했습니다." })).toBeVisible();
   await expect(page.getByRole("button", { name: "9,900원 결제하기" })).toBeVisible();
 });

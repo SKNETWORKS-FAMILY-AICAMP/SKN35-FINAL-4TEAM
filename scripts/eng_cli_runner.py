@@ -1,5 +1,9 @@
 """내 PC 의 에이전트로 웹에서 시작한 실험을 풉니다. (① 계약 api cli_*)
 
+보통은 화면이 준 짧은 명령만 붙여 넣으면 됩니다. 에이전트 파일과 모델 키를 물어봅니다(eng_runner_start.agent).
+  slotagent-runner agent --url https://... --code <연결 코드> --profile agent-10
+아래는 --agent-version 을 적어 묻지 않고 돌리는 방법입니다.
+
 웹에서 이름만 등록하고 받은 연결 코드로 접속합니다. 한 번 연결하면 이 PC 에 저장되어 다음부터는 --code 없이 켭니다.
 --check 를 붙이면 문항을 받지 않고 실행 명령·저장한 연결·서버만 점검합니다. 실행 명령과 모델 키는 이 PC 에만 있고, 서버에는 이름·버전·설정 해시·모델 이름만 보냅니다.
 에이전트는 문항을 표준 입력으로 받고, {mcp_url} 자리와 SLOTAGENT_MCP_TOKEN 환경 변수로 연습 도구에 붙습니다.
@@ -27,6 +31,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -286,6 +291,15 @@ def show(result: dict, out: Path) -> None:
     print(f"자세한 기록: {out}", flush=True)
 
 
+def join_code(argv: list[str]) -> list[str]:
+    """연결 코드는 - 로 시작할 수 있어 옵션으로 읽히지 않게 붙임."""
+    own = argv.index("--") if "--" in argv else len(argv)
+    if "--code" not in argv[:own - 1]:
+        return argv
+    at = argv.index("--code")
+    return [*argv[:at], f"--code={argv[at + 1]}", *argv[at + 2:]]
+
+
 async def main(argv: list[str] | None = None) -> list[dict]:
     parser = argparse.ArgumentParser(prog="slotagent-runner agent", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--url", required=True)
@@ -300,19 +314,15 @@ async def main(argv: list[str] | None = None) -> list[dict]:
     parser.add_argument("--pass-env", action="append", default=[], help="에이전트에 넘길 환경 변수 이름. 나머지 키는 안 넘김")
     parser.add_argument("--allow-host", action="append", default=[], metavar="이름[:포트]",
                         help="모델 회사 4곳 말고 더 열 주소. 회사 안 모델 서버 등. 진짜 업무 도구의 주소는 넣지 마세요")
-    parser.add_argument("--wait", type=float, default=600, help="웹에서 실험을 시작할 때까지 기다리는 시간(초)")
+    parser.add_argument("--wait", type=float, default=600, help="웹에서 실험을 시작할 때까지 기다리는 시간(초). inf 면 Ctrl+C 까지")
     parser.add_argument("--own-tasks", type=Path, metavar="파일", help="내 실제 도구와 확인한 문제로 시험. 결과는 이 PC 에만 남음")
     parser.add_argument("--own-setups", type=Path, metavar="파일", help="--own-tasks 에서 비교할 도구 구성 목록. 비우면 도구 전부")
     parser.add_argument("--own-timeout", type=float, default=300, help="--own-tasks 의 문제 하나 제한 시간(초)")
     parser.add_argument("--reps", type=int, default=1, help="--own-tasks 의 문제마다 푸는 횟수")
     parser.add_argument("--out", type=Path, help="--own-tasks 결과를 저장할 새 파일")
     parser.add_argument("command", nargs=argparse.REMAINDER)
-    argv = list(sys.argv[1:] if argv is None else argv)
-    own = argv.index("--") if "--" in argv else len(argv)
-    if "--code" in argv[:own - 1]:   # 연결 코드는 - 로 시작할 수 있어 옵션으로 읽히지 않게 붙임
-        at = argv.index("--code")
-        argv[at:at + 2] = [f"--code={argv[at + 1]}"]
-    args = parser.parse_args(argv)
+    args = parser.parse_args(join_code(list(sys.argv[1:] if argv is None else argv)))
+    stay = args.wait == math.inf   # 다 풀어도 끝내지 않고 다음 실험을 기다림
     if args.own_tasks is None and (args.own_setups or args.out):
         raise SystemExit("--own-setups 와 --out 은 --own-tasks 와 함께 씁니다.")
     if args.own_tasks and (args.out is None or args.out.exists() or not args.out.absolute().parent.is_dir() or args.reps < 1):
@@ -376,9 +386,10 @@ async def main(argv: list[str] | None = None) -> list[dict]:
             if response.status_code == 401:
                 raise SystemExit(f"저장한 연결이 끊겼습니다(다른 곳에서 다시 연결했거나 해제함). {RECONNECT}")
             told.append(_checked(response, "에이전트 등록")["version_no"])
-        print(f"연결됐습니다(버전 {', '.join(map(str, told))}). 웹에서 실험을 시작하세요.", flush=True)
+        print(f"연결됐습니다(버전 {', '.join(map(str, told))}). 웹에서 실험을 시작하세요."
+              + (" 이 창을 켜 두세요. 끝내려면 Ctrl+C 를 누르세요." if stay else ""), flush=True)
         http.base_url = gateway
-        until, turn, idle = time.monotonic() + args.wait, 0, 0
+        until, turn, idle, told_done = time.monotonic() + args.wait, 0, 0, 0
         while True:
             command, setup = agents[turn % len(agents)]
             turn += 1
@@ -393,7 +404,10 @@ async def main(argv: list[str] | None = None) -> list[dict]:
                                  "두 버전 비교면 --vs 로 두 명령을 함께 적어 주세요.")
             if response.status_code in (204, 429, 503):
                 idle = 0
-                if response.status_code == 204 and results or time.monotonic() > until:
+                if stay and response.status_code == 204 and len(results) > told_done:
+                    told_done = len(results)
+                    print("받은 문항을 다 풀었습니다. 결과는 웹에서 보세요. 다음 실험을 기다립니다.", flush=True)
+                if response.status_code == 204 and results and not stay or time.monotonic() > until:
                     return results   # 다 풀었거나 기다리는 시간이 끝남
                 await asyncio.sleep(POLL_SEC)
                 continue

@@ -31,7 +31,7 @@ export function ReviewTools({ tools, access }: { tools: string[]; access: ToolAc
   const shown = sorted.slice(start, start + PAGE);
   return <div className="review-tools">
     <div className="review-tools-sum">
-      <span><b>{sorted.length}개</b>{writes ? <span className="muted"> · 바꾸는 도구 {writes}개 먼저</span> : null}</span>
+      <span>전체 <b>{sorted.length}개</b>{writes ? <span className="muted"> · 바꾸는 도구 우선 표시</span> : null}</span>
       <span className="review-tools-pill">조회 {reads}{writes ? ` · 바꿈 ${writes}` : ""}{unknown ? ` · 확인 필요 ${unknown}` : ""}</span>
     </div>
     <ul className="review-tools-grid" aria-label={`도구 ${sorted.length}개 중 ${start + 1}~${start + shown.length}번째`}>
