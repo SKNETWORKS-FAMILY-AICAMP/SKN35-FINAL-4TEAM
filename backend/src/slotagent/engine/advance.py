@@ -464,12 +464,12 @@ def completion_blockers(conn, experiment_id: int) -> list[str]:
     return blockers
 
 
-# 채점 실행 g 가 실험 %(e)s 의 지금 유효한 풀이를 하나도 빠뜨리지 않고 끝났는지
+# 채점 실행 g 가 그 실험의 지금 유효한 풀이를 하나도 빠뜨리지 않고 끝났는지
 _FULL_GRADING = """g.finished_at IS NOT NULL
                  AND (g.upto_batch_no IS NULL OR g.upto_batch_no >=
-                      (SELECT max(batch_no) FROM sa_trials m WHERE m.experiment_id=%(e)s))
+                      (SELECT max(batch_no) FROM sa_trials m WHERE m.experiment_id=g.experiment_id))
                  AND NOT EXISTS (
-                   SELECT 1 FROM sa_effective_trials t WHERE t.experiment_id=%(e)s AND t.run_outcome<>'env_error'
+                   SELECT 1 FROM sa_effective_trials t WHERE t.experiment_id=g.experiment_id AND t.run_outcome<>'env_error'
                      AND NOT EXISTS (SELECT 1 FROM sa_trial_grades tg
                                      WHERE tg.grading_run_id=g.grading_run_id AND tg.trial_id=t.trial_id))"""
 
@@ -487,20 +487,19 @@ def complete_analysis_ids(conn, experiment_id: int) -> list[int]:
     ]
 
 
-def final_analysis_id(conn, experiment_id: int) -> int | None:
-    """결과 설명의 근거: 최종 분석 중 통합 리포트 또는 기존 리포트 두 건이 있는 가장 큰 번호. 없으면 None.
+def final_analysis_ids(conn, experiment_ids: list[int]) -> dict[int, int]:
+    """결과 설명의 근거: 최종 분석 중 통합 리포트 또는 기존 리포트 두 건이 있는 가장 큰 번호. 없는 실험은 빠짐.
     status 의 latest_analysis_id(= max, 중간 분석일 수 있음)와 다름. 게이트도 이 함수로 판단해 기준이 하나."""
-    analyses = complete_analysis_ids(conn, experiment_id)
-    if not analyses:
-        return None
-    row = conn.execute(
-        """SELECT max(analysis_id) FROM (
-             SELECT analysis_id FROM sa_reports WHERE experiment_id=%s AND analysis_id=ANY(%s)
-             GROUP BY analysis_id
-             HAVING bool_or(kind='unified') OR count(*) FILTER (WHERE kind IN ('one_pager', 'detail'))=2) ready""",
-        (experiment_id, analyses),
-    ).fetchone()
-    return row[0]
+    return dict(conn.execute(
+        f"""SELECT a.experiment_id, max(a.analysis_id) FROM sa_analyses a JOIN sa_grading_runs g USING (grading_run_id)
+             WHERE a.experiment_id=ANY(%s) AND NOT a.is_interim AND {_FULL_GRADING}
+               AND (SELECT bool_or(r.kind='unified') OR count(*) FILTER (WHERE r.kind IN ('one_pager', 'detail'))=2
+                      FROM sa_reports r WHERE r.experiment_id=a.experiment_id AND r.analysis_id=a.analysis_id)
+             GROUP BY a.experiment_id""", (experiment_ids,)).fetchall())
+
+
+def final_analysis_id(conn, experiment_id: int) -> int | None:
+    return final_analysis_ids(conn, [experiment_id]).get(experiment_id)
 
 
 def on_reports_done(conn, experiment_id: int) -> list[str]:

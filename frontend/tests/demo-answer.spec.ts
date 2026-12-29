@@ -9,9 +9,9 @@ const result = (candidates: DemoComparison["candidates"], preference: string): D
 const question = "최종판정을 어떤 근거로 내렸어?";
 
 for (const [name, comparison, evidence] of [
-  ["cost/both", result(["C", "A"], "cost"), ["−1.2 ~ +40.2%p", "91/92 (98.9%)", "2.7%"]],
-  ["cost/C", result(["C"], "cost"), ["0.0 ~ +37.0%p", "91/92 (98.9%)"]],
-  ["cost/A", result(["A"], "cost"), ["−23.3 ~ +12.5%p", "72/92 (78.3%)", "13.5%"]],
+  ["cost/both", result(["C", "A"], "cost"), ["−1.2 ~ +40.2%p", "91/92 (98.9%)", "2.7%", "32.1% 절감"]],
+  ["cost/C", result(["C"], "cost"), ["0.0 ~ +37.0%p", "91/92 (98.9%)", "32.1% 절감"]],
+  ["cost/A", result(["A"], "cost"), ["−23.3 ~ +12.5%p", "72/92 (78.3%)", "13.5%", "67.9% 절감"]],
   ["speed", result(["C"], "speed"), ["답변 시간 차이의 95% 신뢰구간이 예시 기록에 없어"]],
   ["performance", result(["C"], "none"), ["성능 우월성을 확정할 수 없습니다"]],
 ] as const) {
@@ -20,6 +20,9 @@ for (const [name, comparison, evidence] of [
     expect(answer).toContain(`종합 판정: ${explainVerdict(comparison).verdict}`);
     for (const value of evidence) expect(answer).toContain(value);
     expect(answer).toContain("금지 행동: 별도 관측값");
+    expect(answer).toContain("평균 호출 비용:");
+    expect(answer).toContain("최종 근거:");
+    expect(answer.indexOf("최종 근거:")).toBeGreaterThan(answer.indexOf("금지 행동:"));
     expect(answer).not.toContain("기각:");
   });
 }

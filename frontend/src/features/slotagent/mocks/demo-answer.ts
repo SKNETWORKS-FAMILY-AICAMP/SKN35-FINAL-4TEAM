@@ -7,6 +7,9 @@ function candidateEvidence(result: DemoComparison) {
   const shown = explainVerdict(result);
   const base = candidates.B, after = shown.after;
   const gap = (after.correct / after.total - base.correct / base.total) * 100;
+  const costChange = base.perRun > 0 ? (after.perRun - base.perRun) / base.perRun * 100 : null;
+  const costDelta = costChange === null ? "증감률 산출 불가(기준 비용 0원)"
+    : `${Math.abs(costChange).toFixed(1)}% ${costChange < 0 ? "절감" : costChange > 0 ? "증가" : "변화 없음"}`;
   const [margin, goal, regression] = shown.checks;
   const reason = shown.held
     ? !margin.pass
@@ -18,9 +21,9 @@ function candidateEvidence(result: DemoComparison) {
   return [
     `${after.name}: ${shown.verdict} (선택 기준: ${shown.criterion})`,
     `정답률: ${base.correct}/${base.total} (${percent("B")}) → ${after.correct}/${after.total} (${percent(shown.best)}), ${signed(gap, 1)}%p. 정답률 차이 범위: ${rangeText(shown.range)} (예시 기록, 신뢰수준 미확인).`,
-    `판정 근거: ${reason} 기존 정답 문항의 새 오답은 ${regression.value}로 ${regression.pass ? "한도 이내" : "한도 초과"}입니다.`,
-    `비용: 1회 ${base.perRun.toFixed(2)}원 → ${after.perRun.toFixed(2)}원, 성공 1건당 ${(base.perRun * base.total / base.correct).toFixed(2)}원 → ${(after.perRun * after.total / after.correct).toFixed(2)}원.${result.preference === "speed" ? ` 속도 기준: ${goal.value}.` : ""}`,
+    `평균 호출 비용: 1회 ${base.perRun.toFixed(2)}원 → ${after.perRun.toFixed(2)}원 (${costDelta}), 성공 1건당 ${(base.perRun * base.total / base.correct).toFixed(2)}원 → ${(after.perRun * after.total / after.correct).toFixed(2)}원.${result.preference === "speed" ? ` 속도 기준: ${goal.value}.` : ""}`,
     `금지 행동: 별도 관측값이 제공되지 않았습니다. 틀린 단정은 ${base.assertions}건 → ${after.assertions}건이며 금지 행동 횟수와는 구분됩니다.`,
+    `최종 근거: ${reason} 기존 정답 문항의 새 오답은 ${regression.value}로 ${regression.pass ? "한도 이내" : "한도 초과"}입니다.`,
   ].join("\n");
 }
 

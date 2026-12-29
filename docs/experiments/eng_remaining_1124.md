@@ -70,7 +70,7 @@ PostgreSQL text/jsonb에 손실 없이 담을 수 없는 값은 현재 span/fina
 
 ## 강제 종료·동시 실행 결과
 
-명시 실행: `backend`에서 `.venv/Scripts/python.exe -m pytest tests/eng_reaudit.py -o addopts='' -q -s`.
+실행한 코드: `tests/eng_reaudit.py` (손으로 돌리던 재점검용, 2026-12-29 삭제. 다시 볼 때는 `git show eaecdf95:backend/tests/eng_reaudit.py`, 같은 커밋의 `eng_reaudit_worker.py`·`eng_stress_fixture.py` 도 필요)
 
 | 종료 시점 | 횟수 | 기존 비용행 → 회수 후 비용행 | 결과 |
 |---|---|---|---|

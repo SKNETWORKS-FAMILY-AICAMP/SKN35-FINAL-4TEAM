@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, ty
 import { ArrowDown, BarChart3, Bot, ChartLine, ChevronRight, Ellipsis, History, ListChecks, LoaderCircle, Pencil, Plus, Send, Trash2, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
-import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
+import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage } from "../api";
 import { PilotChat } from "./pilot-chat";
 import { ImproveDrafts } from "./improve-drafts";
 import { displayWon, formatWonText } from "../slotbot-presentation";
@@ -22,7 +22,7 @@ function conversationDate(value: string) {
 const GENERAL_QUESTIONS = ["에이전트는 어떻게 등록하나요?", "최근 비교 결과를 보여주세요.", "평가 결과는 어떻게 해석하나요?"];
 const GENERAL_QUESTION_ICONS = [Bot, BarChart3, ChartLine];
 const RESULT_QUESTION_ICONS = [BarChart3, ListChecks, BarChart3, TrendingUp];
-const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
+const RESULT_QUESTIONS = ["이 실험의 결과를 요약해 줘", "최근 실험 결과의 최종판정을 어떤 근거로 내렸어?", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
 // Normalize legacy assistant branding at presentation time, not in stored history or code spans.
@@ -144,39 +144,6 @@ function restoreTurns(messages: SlotBotHistoryMessage[], threadId: string): Turn
   return turns;
 }
 
-function OpeningSummary({ experimentId }: { experimentId: number }) {
-  const [summary, setSummary] = useState<SlotBotSummary | null>(null);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let current = true;
-    setSummary(null);
-    setError("");
-    void getSlotBotSummary(experimentId).then((data) => {
-      if (current) setSummary(data);
-    }).catch((err: unknown) => {
-      if (current) setError(err instanceof ApiError && err.code === "subscription_required"
-        ? err.message : "결과 요약을 불러오지 못했습니다.");
-    });
-    return () => { current = false; };
-  }, [experimentId, attempt]);
-  return <article className="m b global-slotbot-answer" aria-label="실험 결과 자동 요약">
-    <h3>실험 결과 자동 요약</h3>
-    {error ? <><p role="alert">{error}</p><Button type="button" variant="outline" onClick={() => setAttempt(n => n + 1)}>요약 다시 불러오기</Button></>
-      : !summary ? <p role="status">결과를 확인하고 있습니다…</p>
-      : <><p>{displayAnswerText(summary.message)}</p>
-        {summary.status === "ready" && <>
-          <ul className="slotbot-result-list">{summary.lines.slice(0, 4).map((line, i) => <li key={i}><InlineAnswer text={line} /></li>)}</ul>
-          {(summary.lines.length > 4 || summary.notes.length > 0) && <details><summary>나머지 비교 수치 및 해석 유의사항</summary>
-            <ul>{summary.lines.slice(4).map((line, i) => <li key={i}><InlineAnswer text={line} /></li>)}</ul>
-            {summary.notes.map((note, i) => <p key={i}><InlineAnswer text={note} /></p>)}
-          </details>}
-          <p>비교 결과에 대해 이어서 질문할 수 있습니다.</p>
-        </>}
-      </>}
-  </article>;
-}
-
 export function ChatPanel({ experimentId, children, storageOwner, floating = false, active = true, authorize }: { experimentId?: number; children?: ReactNode; storageOwner?: string; floating?: boolean; active?: boolean; authorize?: () => Promise<boolean> }) {
   const id = useId();
   const storageKey = `slotbot.thread.${storageOwner ?? "legacy"}.${experimentId ?? "general"}`;
@@ -188,7 +155,6 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const [pending, setPending] = useState<string | null>(null);
   const [historyError, setHistoryError] = useState("");
   const [draftError, setDraftError] = useState("");
-  const [historyAttempt, setHistoryAttempt] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [listScope, setListScope] = useState(storageKey);
   const [conversations, setConversations] = useState<SlotBotConversation[]>([]);
@@ -281,48 +247,12 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const generation = useRef(0);
 
   useEffect(() => {
-    const current = ++generation.current;
-    let saved: string | null = null;
-    setReady(false);
-    setTurns([]);
-    setHistoryRows([]);
-    setHasOlder(false);
-    setOlderBusy(false);
-    setOlderError("");
-    prependScroll.current = null;
-    scrollRequest.current = "bottom";
-    setPending(null);
-    setError("");
-    setHistoryError("");
-    setDraftError("");
-    setText("");
-    setBusy(false);
-    inFlight.current = false;
-    restoreFocus.current = false;
-    retry.current = null;
-    let restoredSelection = false;
-    try {
-      saved = sessionStorage.getItem(storageKey);
-      restoredSelection = sessionStorage.getItem(`${storageKey}.resumed`) === saved && saved !== null;
-    } catch { /* Storage may be disabled. */ }
-    setResumed(restoredSelection);
-    setThreadId(saved);
-    if (!saved) setReady(true);
-    else {
-      const storedThread = saved;
-      void getSlotBotHistory(storedThread).then((history) => {
-        if (current !== generation.current) return;
-        setHistoryRows(history.messages);
-        setHasOlder(history.messages.length === 200);
-        setTurns(restoreTurns(history.messages, storedThread));
-        setReady(true);
-      }).catch(() => {
-        if (current !== generation.current) return;
-        setHistoryError("이전 대화를 불러오지 못했습니다. 다시 시도하거나 새 대화를 시작해 주십시오.");
-      });
-    }
+    ++generation.current;
+    // Opening a chat always starts fresh. The server retains conversations;
+    // only an explicit selection in the conversation list restores one.
+    setReady(true);
     return () => { ++generation.current; };
-  }, [storageKey, historyAttempt]);
+  }, [storageKey]);
   useLayoutEffect(() => {
     const el = log.current;
     if (!el || !floating || !active || historyOpen) return;
@@ -431,18 +361,14 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     }
   }
 
-  function selectConversation(item: SlotBotConversation) {
+  function selectConversation(conversationId: string) {
     if (inFlight.current) return;
     setHistoryOpen(false);
-    if (item.conversation_id === threadId && ready) return;
+    if (conversationId === threadId && ready) return;
     scrollRequest.current = "bottom";
     ++generation.current;
-    try {
-      sessionStorage.setItem(storageKey, item.conversation_id);
-      sessionStorage.setItem(`${storageKey}.resumed`, item.conversation_id);
-    } catch { /* Restore directly even when browser storage is unavailable. */ }
     setResumed(true);
-    setThreadId(item.conversation_id);
+    setThreadId(conversationId);
     setTurns([]);
     setHistoryRows([]);
     setHasOlder(false);
@@ -456,11 +382,11 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     setHistoryError("");
     retry.current = null;
     const current = generation.current;
-    void getSlotBotHistory(item.conversation_id).then(history => {
+    void getSlotBotHistory(conversationId).then(history => {
       if (current !== generation.current) return;
       setHistoryRows(history.messages);
       setHasOlder(history.messages.length === 200);
-      setTurns(restoreTurns(history.messages, item.conversation_id));
+      setTurns(restoreTurns(history.messages, conversationId));
       setReady(true);
     }).catch(() => {
       if (current === generation.current) setHistoryError("이전 대화를 불러오지 못했습니다. 다시 시도하거나 새 대화를 시작해 주십시오.");
@@ -531,7 +457,11 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     const current = generation.current;
     // A reopened thread owns its previous experiment context; the surrounding
     // page must not silently replace it with a different experiment.
-    const effectiveExperiment = resumed ? undefined : experimentId;
+    // Explicitly scoped verdict questions on a result page refer to that page,
+    // even after opening an older general conversation from the history list.
+    const pageVerdict = /(?:최근|마지막|현재|이번|이|해당|지금)(?:에)?\s*(?:완료한\s*)?(?:실험|시험)/.test(question)
+      && /판정|결론|기각|채택|보류/.test(question) && /근거|사유|이유|왜|어째서/.test(question);
+    const effectiveExperiment = resumed && !pageVerdict ? undefined : experimentId;
     const scope = JSON.stringify([threadId, effectiveExperiment, question]);
     if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
     const requestId = retry.current.id;
@@ -549,7 +479,6 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       if (current !== generation.current) return;
       retry.current = null;
       setThreadId(answer.thread_id);
-      try { sessionStorage.setItem(storageKey, answer.thread_id); } catch { /* Continue in memory. */ }
       setTurns((previous) => [...previous, { question, answer }]);
       setPending(null);
     } catch (error) {
@@ -612,7 +541,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
         <div className="slotbot-history-row-main">
           <button type="button" className="slotbot-history-item" disabled={manageBusy}
             aria-current={item.conversation_id === threadId ? "true" : undefined}
-            onClick={() => selectConversation(item)}>
+            onClick={() => selectConversation(item.conversation_id)}>
             <strong className="slotbot-history-name" title={item.title}>{item.title}</strong><time className="slotbot-history-date" dateTime={item.last_message_at} title={date.full} aria-label={date.full}>{date.compact}</time>
           </button>
           <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy || listBusy}
@@ -652,8 +581,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       </Button>}
       {olderError && <p role="alert">{olderError}</p>}
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있습니다…</p>}
-      {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
-      {active && !resumed && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
+      {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => threadId && selectConversation(threadId)}>대화 이력 다시 불러오기</Button></div>}
       {showSuggestions && <div className="global-slotbot-greeting-row"><span className="slotbot-avatar" aria-hidden="true"><Bot size={14} /></span><p className="m b global-slotbot-greeting"><b>안녕하세요, SlotBot입니다!</b><br />에이전트 등록부터 평가 결과 분석까지 도와드릴게요. 무엇이 궁금하신가요?</p></div>}
       {turns.map(({ question, answer, restored }, index) => <article key={index} className={"mt-4" + (!restored && index === turns.length - 1 && !pending ? " slotbot-current-turn" : "")}>
         {question && <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>}
@@ -698,6 +626,19 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           if (result.report_only) return <div key="result">
             <p>실험 #{result.experiment_id}의 기존 PDF 리포트가 준비되었습니다.</p>
             {download}
+          </div>;
+          if (result.verdict_explanations?.length) return <div key="result">
+            <h3>실험 #{result.experiment_id} 최종 판정 근거</h3>
+            {result.metrics.find(line => line.startsWith("종합 판정:")) && <p><strong>{result.metrics.find(line => line.startsWith("종합 판정:"))}</strong></p>}
+            {result.verdict_explanations.map((item, i) => <div key={i} className="mt-2">
+              <h3>후보 {item.candidate} · {item.verdict}</h3>
+              <p><strong><InlineAnswer text={item.headline} /></strong></p>
+              <p><InlineAnswer text={item.summary} /></p>
+              {item.facts.length > 0 && <ul className="slotbot-result-list">{item.facts.map((fact, j) => <li key={j}><InlineAnswer text={fact} /></li>)}</ul>}
+              <p><strong>최종 근거: </strong><InlineAnswer text={item.reason} /></p>
+            </div>)}
+            {result.restricted_result && <p>고객 자료 평가의 성공률·정답 건수·차이·신뢰구간은 표시 제한 대상입니다.</p>}
+            {result.notes.length > 0 && <details><summary>결과 해석 시 유의사항</summary>{result.notes.map((note, i) => <p key={i}><InlineAnswer text={note} /></p>)}</details>}
           </div>;
           const metrics = result.summary ? result.metrics.slice(0, 5) : result.metrics;
           const notes = result.summary ? result.notes.slice(0, 1) : result.notes;

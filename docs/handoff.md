@@ -1,5 +1,39 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① 실행 프로그램형 러너 연결 줄이기 (taemin)
+
+- 화면(`local-agent.tsx`)이 주는 명령을 `slotagent-runner agent --url … --code … --profile …` 하나로 줄임. 에이전트 파일·모델 회사·키는 러너가 PowerShell 에서 물어봄(`eng_runner_start.py` `agent`). 옆의 `.venv`/`venv` 를 먼저 쓰고, 버전 이름은 파일 내용으로 자동으로 붙임. 키는 저장하지 않음.
+- 같은 명령을 다시 쳐도 됨(이미 쓴 코드면 저장한 연결을 씀). 다 풀어도 꺼지지 않고 다음 실험을 기다림(`--wait inf`).
+- 옛 입력 칸은 "직접 설정하기"로 접음(다른 회사 모델, 두 버전 비교). `--agent-version` 을 적은 긴 명령은 그대로 동작함.
+- 화면에 있던 "Codex 는 키가 필요 없어요" 는 틀린 안내라 고침(빈 홈에서 돌려 로그인을 안 읽음. OpenAI 키를 씀).
+- 확인: 러너 시작·설치 파일·CLI 관문·내 도구 시험과 `local-agent.spec.ts` 통과. 실제 PowerShell 창에서 끌어다 놓기와 실제 모델로는 안 해 봄.
+- 배포하면 전에 설치한 러너는 새 명령을 모름. 다시 설치해야 함.
+- 남은 것(②④ 파일이라 안 고침): `docs/chatbot/user-guide/slotagent_user_manual.md` 의 "실행 프로그램을 CLI Runner에 어떻게 연결하나요?" 가 옛 입력 칸을 설명함. ruff 10건은 전부터 있던 챗봇·리포트 파일.
+
+## 2026-12-29 ① 러너를 명령 하나로 켜기 (taemin, 배포 안 함)
+
+- 사용자 의견: 러너 안내 5단계가 어렵고 OpenAI 만 되는 것처럼 보임. 화면을 설치 → 켜기 2단계로 줄이고(진행 화면·내 에이전트), 러너가 묻는 것마다 설명을 붙임. 특히 MCP 설정 파일은 앱마다 있는 곳, 없을 때 만드는 법, 키가 적힌 파일 고치는 법을 넣음.
+- 새 명령 `slotagent-runner start`(`scripts/eng_runner_start.py`): 연결 코드(처음·끊겼을 때)와 모델 키(없을 때)를 묻고, 점검한 뒤 비교를 기다렸다 풂. Ctrl+C 까지 켜 두며 서버가 끊기면 5분까지 다시 연결함. 키는 저장하지 않음. 회사는 네 곳 모두 되고, 화면이 `--provider` 를 안 주면 고르게 함. ④ 의 `login`·`doctor`·`run` 은 안 고치고 그대로 부름.
+- 이미 설치한 PC 는 옛 버전이라 `start` 가 없음. 배포 뒤 설치 명령을 새로 받아 다시 설치해야 함.
+- 확인: `test_eng_runner_start.py`(시험용 서버·DB 에 연결해 제출까지, 모델은 가짜), 화면 시험 6개. 실제 모델과 AWS 로는 안 해 봄.
+- ④ 에게 알릴 것: 챗봇 설명서의 설정 파일형 안내(login → doctor → run)를 `start` 하나로. 옛 명령도 계속 됨.
+- 내 PC 에서 화면 시험을 돌릴 때 `.env` 의 `SLOTAGENT_PUBLIC_URL` 때문에 멈추면 `SLOTAGENT_PUBLIC_URL=` 로 비우고 돌림.
+
+## 2026-12-29 ① 안 쓰는 시험 파일 정리 (taemin)
+
+- 손으로 돌리던 재점검용 3개(`backend/tests/eng_reaudit.py`·`eng_reaudit_worker.py`·`eng_stress_fixture.py`)를 지움. 자동 시험에서는 원래 안 돌았고 다른 곳에서 안 씀. `docs/experiments/eng_remaining_1124.md` 에 옛 코드를 보는 방법을 적음.
+- `D:\final_test` 의 `node_modules` 7곳, 가상환경 2곳, 캐시 15곳을 지움. 실험 기록은 남김. `package.json` 이 없는 곳은 설치 버전을 `installed_packages.*` 로 남김.
+- `D:\final_test` 의 `full_test_*` 와 저장소 사본 7개(`held20_lock_1221`·`runner_check_1216`·`mcp_release_1217`·`pair_api_1220`·`rules_first_1220` 2개·`review_dev_1216`)도 지움. 시험 기록과 사본에만 있던 수정은 `D:\final_test\old_records_1229` 에 보관(README). 이 문서의 `full_test_*` 경로는 그 안의 `full_test.tar.gz` 에서 찾음.
+- 확인: 시험 모으기 오류 없음. 전체 시험은 안 돌림.
+- 남은 것: ② 의 중간 평가팩 시험 31개는 ② 확인 뒤에 정함.
+
+## 2026-12-29 ① 내 비교 목록 API (dev 에 올림, AWS 자동 배포)
+
+- ② 요청(비교 기록 화면). `GET /api/experiments?limit=&before=` (`eng_experiments.py`): 내가 시작한 비교를 최신순으로 줌. 초안은 빠짐. 판정은 후보마다 있고 `advance.final_analysis_ids` 의 분석에서 읽음. 실험 여러 개를 한 번에 읽는 이 함수를 새로 두고, 기존 `final_analysis_id` 도 이것을 부름(기준 하나).
+- 무료 기한 7일이 지난 비교는 목록에 두되 `expired: true` 로 표시하고 판정을 가림. 기한 계산은 `eng_limits` 의 SQL 조각(`ENDED`·`ENDED_AT`·`VIEW_UNTIL`)을 조회 제한과 같이 씀.
+- 계약·DB 변경 없음(응답 모양은 `attempt-costs` 처럼 계약에 안 넣음). 화면 연동은 프론트 담당.
+- 확인: `test_eng_limits.py::test_my_comparisons_list`. Neon 읽기 전용으로도 봄: 비교 15개 목록이 조회 42번·3.5초에서 3번·0.24초로 줄고, 최종 분석 번호는 실험 31개 모두 바꾸기 전과 같고, 판정은 `results?final=true` 와 17개 모두 같음. Next 를 거쳐 목록을 받고 실험 70 결과 화면이 열리는 것도 봄. 목록 화면 자체는 프론트가 아직 안 붙임. 스크립트는 `D:\final_test\list_api_1229`.
+
 ## 2026-12-29 ① 로그인마다 계정이 따로 생기던 것 고침 (taemin)
 
 - 증상: 구글·네이버·깃허브로 각각 로그인하면 계정이 3개 생기고 설정에 "연결됨"으로 안 나옴. 이메일로 자동으로 합치지는 않음(깃허브는 이메일이 비고, 제공자마다 이메일이 다르며, 남의 계정에 들어갈 위험이 있음).
@@ -7,10 +41,10 @@
 - 이미 갈라진 사람: 설정의 `연결하기`를 누르면, 그 로그인의 다른 계정이 비어 있을 때(에이전트·실험·결제·챗봇 대화 없음, 무료, 로그인 1개) 그 계정을 닫고 로그인을 옮김. 기록이 있으면 `other_account_used` 로 거절하고 탈퇴 뒤 연결하라고 안내함. 기록까지 합치는 기능은 없음.
 - DB·계약 변경 없음. 확인: `test_eng_auth.py`, 화면 시험 `login.spec.ts`(가짜 제공자·가짜 API). 실제 구글·네이버·깃허브로는 안 해 봄.
 
-## 2026-12-29 ① 결제 후 돌아오는 주소를 /checkout 으로 (taemin, 커밋 전)
+## 2026-12-29 ① 결제 후 돌아오는 주소를 /checkout 으로 (dev 에 올림, AWS 자동 배포)
 
 - 프론트 담당 요청으로 `eng_payments.py` 의 `_back` 이 `/login?payment=<결과>` 대신 `/checkout?payment=<결과>` 로 보냄. 결과 값 네 가지는 그대로.
-- **올리는 순서**: `/checkout` 화면이 아직 dev 에 없음(minha 에도 push 안 됨). 화면이 dev 에 들어간 뒤나 같이 올려야 함. 먼저 올리면 결제한 사람이 없는 페이지로 감.
+- `/checkout` 화면은 dev 4e268f82 에 있음을 확인함. 이제 올려도 됨. `/login` 의 우회 코드는 이 변경이 배포된 뒤 프론트에서 지움.
 - 확인: `test_eng_payments.py` 13개 통과. 실제 결제창으로는 안 해 봄.
 
 ## 2026-12-29 ① 진행 화면에서 러너 설치·연결 (dev 에 올림, AWS 자동 배포)

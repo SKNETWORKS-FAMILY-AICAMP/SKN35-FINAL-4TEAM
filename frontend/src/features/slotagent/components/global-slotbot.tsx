@@ -96,8 +96,8 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
           <button type="button" aria-pressed={showSetup} onClick={() => setActiveSetupKey(setupKey)}>실험 초안 만들기</button>
         </div>}
         <div className="slotbot-mode-panel" hidden={showSetup}>
-          <ChatPanel key={`${account}:${experimentId ?? "general"}`} experimentId={experimentId}
-            storageOwner={account} floating active={open} authorize={async () => owner(await refresh()) === account} />
+          {open && <ChatPanel key={`${account}:${experimentId ?? "general"}`} experimentId={experimentId}
+            storageOwner={account} floating active={open} authorize={async () => owner(await refresh()) === account} />}
         </div>
         {setup && <div className="slotbot-mode-panel slotbot-setup-panel" hidden={!showSetup}>
           <PilotChat key={`${account}:${setupKey}`} context={setup} />

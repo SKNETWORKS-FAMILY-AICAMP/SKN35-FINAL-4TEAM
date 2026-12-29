@@ -367,8 +367,8 @@ test("shows a one-time runner link code only for runner agents of subscribers", 
   await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
   const panel = page.getByRole("status").filter({ hasText: "한 번만" });
   await expect(panel).toContainText("code-abc");
-  await expect(panel).toContainText(`slotagent-runner login --base-url ${new URL(page.url()).origin} --profile agent-8`);
-  await expect(panel.getByLabel("모델 키 넣기 (Google)", { exact: true })).toHaveText('$env:GEMINI_API_KEY = Read-Host "Google key"');
+  await expect(panel).toContainText(`slotagent-runner start --base-url ${new URL(page.url()).origin} --profile agent-8 --provider google`);
+  await expect(panel).toContainText("Google 키를 물어봅니다");
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
   await panel.getByRole("button", { name: "연결 코드 복사" }).click();
@@ -919,7 +919,7 @@ test("picks already registered candidates when making a comparison", async ({ pa
   await boxes.nth(0).uncheck();
   await boxes.nth(2).check();
   const save = page.getByRole("button", { name: "저장 및 실행 설정" });
-  await expect(page.getByText("모두 6번", { exact: true })).toBeVisible(); // 다 고르면 시험 규모를 바로 받아 온다
+  await expect(page.locator(".live-plan-list").getByText("6번", { exact: true })).toBeVisible(); // 다 고르면 시험 규모를 바로 받아 온다
   await expect(save).toBeEnabled();
   expect(sent.at(-1)).toEqual({ agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 7, 8] });
   await page.screenshot({ path: `test-results/live-setup-${test.info().project.name}.png`, fullPage: true });
@@ -958,7 +958,7 @@ test("starts practice with a few tasks spread over the plan", async ({ page }) =
   await openSection(page, "비교 후보");
   await page.getByRole("checkbox", { name: /도구 B/ }).check();
   await expect(page.getByText("연습 5문항을 한 번씩만 푸는 작은 계획입니다.")).toBeVisible();
-  await expect(page.getByText("모두 10번", { exact: true })).toBeVisible(); // 후보 2개 x 5문항 x 1번
+  await expect(page.locator(".live-plan-list").getByText("10번", { exact: true })).toBeVisible(); // 후보 2개 x 5문항 x 1번
   await page.screenshot({ path: `test-results/live-small-${test.info().project.name}.png`, fullPage: true });
   expect(proposed.at(-1)?.reps).toBe(1);
   await page.getByRole("button", { name: "저장 및 실행 설정" }).click(); // 저장하면 앱 안에서 바로 실행 단계로 간다
@@ -991,12 +991,12 @@ test("whole-agent comparison asks the purpose first and suggests 5 practice task
   await expect(page.getByRole("group", { name: "연습 문항 수" }).getByRole("radio", { name: "5문항", exact: true })).toBeChecked(); // 연습을 고르면 비용을 줄이려 5문항을 먼저 골라 둔다
   await openSection(page, "다른 에이전트와 비교");
   await page.getByRole("radio", { name: /상대/ }).check();
-  await expect(page.getByText("모두 10번", { exact: true })).toBeVisible(); // 에이전트 2개 x 5문항 x 1번
+  await expect(page.locator(".live-plan-list").getByText("10번", { exact: true })).toBeVisible(); // 에이전트 2개 x 5문항 x 1번
   expect(sent.at(-1)).toMatchObject({ split: "dev", reps: 1 });
   await openSection(page, "평가 목적");
   await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
   await expect(page.getByRole("group", { name: "연습 문항 수" })).toHaveCount(0);
-  await expect(page.getByText("모두 120번", { exact: true })).toBeVisible();
+  await expect(page.locator(".live-plan-list").getByText("120번", { exact: true })).toBeVisible();
   expect(sent.at(-1)?.split).toBeUndefined();
   expect(sent.at(-1)?.reps).toBeUndefined();
 });

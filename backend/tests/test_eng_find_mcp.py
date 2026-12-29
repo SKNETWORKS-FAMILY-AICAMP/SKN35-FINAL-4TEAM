@@ -86,3 +86,13 @@ def test_broken_files_are_skipped_and_scripts_are_told(pc, monkeypatch, tmp_path
 def test_given_file_is_left_alone(pc):
     assert find.fill([*RUN, "--mcp-server=a", "--mcp-config", "x.json"]) == [*RUN, "--mcp-config", "x.json"]
     assert find.fill(["--help"]) == ["--help"]
+
+
+def test_nothing_found_shows_where_it_looked(pc, monkeypatch, capsys):
+    pc("home/.cursor/mcp.json", {"slack": GITHUB})
+    mine = pc("desk/servers.json", {"github": GITHUB})
+    monkeypatch.setattr("builtins.input", lambda _: f'"{mine}"')
+    assert found("github") == mine
+    out = capsys.readouterr().out
+    assert "claude_desktop_config.json" in out and "github" in out
+    assert "필요한 서버가 없음" in next(line for line in out.splitlines() if ".cursor" in line)
