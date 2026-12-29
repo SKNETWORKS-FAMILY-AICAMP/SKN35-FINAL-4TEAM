@@ -21,7 +21,7 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   const sent: unknown[] = [];
   await page.route("**/api/agents/cli", (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { agent_id: 12, connection_code: "code-1", expires_at: soon() } }); });
   await page.goto("/?view=register");
-  await page.getByText("방식별로 무엇까지 테스트되나요?").click();
+  await page.getByText("방식별로 무엇까지 테스트됩니까?").click();
   await expect(page.getByRole("columnheader", { name: "Runner · 실행 프로그램" })).toBeVisible();
   await tile(page).click();
   await page.getByRole("button", { name: "연결 코드 받기" }).click();
@@ -59,7 +59,7 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   await expect(copy).toBeEnabled();
   await page.locator(".local-connect").screenshot({ path: `test-results/local-keys-${test.info().project.name}.png` });
   now.state = { ...empty, waiting: false, linked: true, version };
-  await expect(page.getByRole("heading", { name: "내 PC와 연결됐어요" })).toBeFocused({ timeout: 10_000 });
+  await expect(page.getByRole("heading", { name: "내 PC와 연결됐습니다" })).toBeFocused({ timeout: 10_000 });
   await expect(page.getByText("gpt-5.4-mini")).toBeVisible();
   await page.getByText("실행할 명령 보기").click(); // 내 실제 도구
   await expect(page.getByLabel("풀고 비교하기 명령")).toContainText("--profile agent-12 --agent-version 1 --pass-env <키 이름> --own-tasks eval.json");
@@ -145,7 +145,7 @@ test("continues from my agents instead of offering a comparison", async ({ page 
   await expect(page.getByRole("link", { name: /다른 에이전트와 비교하기/ })).toHaveCount(0);
   await page.goto("/?view=agents");
   await page.getByRole("button", { name: "고객 문의 봇 연습 문항 풀기" }).click();
-  await expect(page.getByRole("heading", { name: "내 PC와 연결됐어요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "내 PC와 연결됐습니다" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "내 에이전트" })).toBeVisible();
 });
