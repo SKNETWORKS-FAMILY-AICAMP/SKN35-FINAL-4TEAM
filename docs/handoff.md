@@ -1,5 +1,17 @@
 # 작업 인계 기록
 
+## 2026-12-30 ① README 를 마지막 PPT 와 맞춤 (dev·main 에 올림)
+
+- `README.md`: 3.2 무료 비교 최대 3회, 10.1 E3·E4·E5 수치와 읽는 법, 10.3 발표 시연 실험 #92 추가, 11장 최종 발표 PT·시연영상 원본 링크(같은 드라이브 폴더). 숫자는 서비스 DB(읽기 전용)와 이 문서의 12/13~12/19 기록에서 확인.
+- main 에는 README 만 올림(dev 를 merge 하지 않음).
+- PPT 안의 영상은 #92 인데 대본은 실험 74 숫자임(대본은 안 고침).
+
+## 2026-12-29 ① dev 를 main(제출용)에 올림
+
+- main `7cbb4269` = dev `8d6496fb` 에서 작업 흔적을 뺀 것. main 에 직접 고친 README·ERD·이미지도 그대로 있음. 이번에 어디서도 안 쓰는 스크립트 60개, 판정기 중간 버전의 실행 묶음·압축 파일, 옛 안내 문서를 더 뺌(dev 에는 있음). 저장소에 없는 파일로 가던 링크 54개는 글자만 남김.
+- 확인: 백엔드 전체 시험(Docker 2개 파일·`test_server_to_grading` 제외)에서 2개만 실패. 바로 전 main 에서도 똑같이 실패함. 그 뒤에 들어온 챗봇 화면 커밋(`c53f24e7`)은 타입 검사만 함. 화면 시험은 안 돌림.
+- 남은 것: `test_role4_report_http_e2e.py::test_runner_http_report_shows_not_frozen_and_g0`(고객 자료 실험의 제한된 답 `chatbot/results.py` `_restricted_answer` 가 `notes` 를 항상 비움. `889215bb` 부터. 의도인지 ④ 확인 필요), `test_e3_diagnostics.py::test_e3_view_reads_only_success_rate_summary`(가짜 DB 응답이 조회 횟수보다 적음). 고치지 않음.
+
 ## 2026-12-29 ① api 의 slotagent INFO 로그 켜기 (dev 에 올림, AWS 자동 배포)
 
 - 챗봇 임베딩 검색의 성공 로그(`guide embedding artifact ready`·`guide query embedding available`)가 AWS api 로그에 0줄이었음. uvicorn 기본 설정은 우리 INFO 로그를 출력하지 않기 때문. `eng_app.create_app` 에서 `slotagent` 로그만 INFO 로 켬(다른 라이브러리는 WARNING 그대로).
