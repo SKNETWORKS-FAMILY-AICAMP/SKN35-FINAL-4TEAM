@@ -98,10 +98,52 @@ def _verdict_summary(verdict: str, reason: str) -> str:
     if verdict == "conditional" and "비열등 입증" in reason:
         metric = re.search(r"비열등 입증, ([^,]+) 개선 확인", reason)
         if metric:
-            return f"성공률이 허용 범위 안에 있고 {metric[1]} 개선이 확인됐습니다."
-    # Hold may have several independent blockers (design, incomplete runs,
-    # isolation, safety, secondary metric, regression). Keep the saved reason.
+            return f"성공률이 허용 하락 폭을 넘지 않는다는 점을 입증했고, {metric[1]} 개선이 확인됐습니다."
     return ""
+
+
+def _hold_summary(row: dict, reason: str) -> tuple[str, list[str]]:
+    """Remove duplicated measurements only when they agree with the saved row.
+
+    Keep every independent blocker. Move only known next-experiment design
+    guidance to the expandable notes; unknown/legacy reasons remain verbatim.
+    """
+    if (row.get("n_templates", 0) < 2 or row.get("n_tasks", 0) < 1
+            or any(row.get(k) is None for k in ("diff", "ci_level", "ci_low", "ci_high"))
+            or re.search(r"신뢰구간 퇴화|측정값 아님", reason)):
+        return "", []
+
+    def signed(value):
+        value = f"{float(value) * 100:+.1f}"
+        return "0.0" if value in ("+0.0", "-0.0") else value.replace("-", "−")
+
+    prefix = (f"성공률 {signed(row['diff'])}%p ({float(row['ci_level']) * 100:.4g}% 신뢰구간 "
+              f"{signed(row['ci_low'])}~{signed(row['ci_high'])}%p), ")
+    if not reason.startswith(prefix):
+        return "", []
+    primary = reason[len(prefix):]
+    notes = []
+    guidance = re.search(
+        r", (다음 실험을 새로 설계하면 문항 유형 \d+개 필요\(지금 \d+개, 성공률 결론 기준\)"
+        r"(?:, 나머지 보류 사유는 문항을 늘려도 남음)?)(?:, 추가 비용 추정 불가\(비용 기록 없음\))?$", primary)
+    if guidance:
+        notes.append(primary[guidance.start() + 2:])
+        primary = primary[:guidance.start()]
+    # Only translate the exact stored statistical conclusion; the rest is
+    # the analyzer's own text (including bypass and safety conditions).
+    phrases = {
+        "비열등 미입증": "성공률이 허용 하락 폭 이내라는 점을 입증하지 못했습니다.",
+        "비열등 입증": "성공률의 비열등성은 입증됐지만 다른 채택 조건을 충족하지 못했습니다.",
+        "우월 미입증": "성공률 우월성을 입증하지 못했습니다.",
+        "우월 입증": "성공률 우월성은 입증됐지만 다른 채택 조건을 충족하지 못했습니다.",
+    }
+    first, sep, remainder = primary.partition(", ")
+    if first not in phrases or (first in ("비열등 입증", "우월 입증") and not sep):
+        return "", []
+    summary = phrases[first]
+    if remainder:
+        summary += f" 추가 보류 사유: {remainder}."
+    return summary, notes
 
 
 def metric_line(row: dict, *, include_verdict: bool = True) -> str:
@@ -133,7 +175,7 @@ def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     return f"{line} · {VERDICTS.get(verdict, verdict)}" if include_verdict and verdict is not None else line
 
 
-def _verdict_facts(row: dict, cost: dict | None, grades: dict) -> str:
+def _verdict_facts(row: dict, cost: dict | None, grades: dict) -> list[str]:
     """Project stored paired-comparison values and whole-grading-run observations."""
     facts = []
     for label_key, value_key in (("baseline_label", "baseline_value"), ("label", "candidate_value")):
@@ -150,6 +192,8 @@ def _verdict_facts(row: dict, cost: dict | None, grades: dict) -> str:
                      f"{Decimal(str(row['ci_low'])) * 100:+.1f}~{Decimal(str(row['ci_high'])) * 100:+.1f}%p")
     else:
         facts.append("신뢰구간 산출 불가 또는 저장값 없음")
+    success_facts = " · ".join(facts)
+    facts = []
     for label_key, value_key in (("baseline_label", "baseline_value"), ("label", "candidate_value")):
         value = cost.get(value_key) if cost else None
         facts.append(f"성공 1건당 비용 {row[label_key]} {value:.2f}원" if value is not None else
@@ -160,11 +204,13 @@ def _verdict_facts(row: dict, cost: dict | None, grades: dict) -> str:
                 and cost.get("ci_low") is not None and cost.get("ci_high") is not None):
             facts.append(f"비용 {cost['ci_level'] * 100:g}% 신뢰구간 "
                          f"{Decimal(str(cost['ci_low'])):+.2f}~{Decimal(str(cost['ci_high'])):+.2f}원")
+    cost_facts = " · ".join(facts)
+    facts = []
     for label in (row["baseline_label"], row["label"]):
         count = grades.get(label)
         facts.append(f"{label} 금지 행동 {count[1]}건" if count and count[0] else
                      f"{label} 금지 행동 확인 불가(채점 기록 없음)")
-    return " · ".join(facts) + " (금지 행동: 전체 채점 시행 기준)"
+    return [success_facts, cost_facts, " · ".join(facts) + " (금지 행동: 전체 채점 시행 기준)"]
 
 
 def _verdict_grades(conn, experiment_id: int, analysis_id: int) -> dict:
@@ -389,6 +435,7 @@ def answer(
     if set(aspects or ()) in ({"concise_summary"}, {"concise_summary", "verdict"}):
         verdict = next((content.get("verdict") for _, content in reports if content.get("verdict")), None)
         details = [f"실험 #{experiment_id} 핵심 결과"]
+        decision_notes = []
         if verdict and not candidate_labels:
             details.append(f"종합 판정: {VERDICTS.get(verdict, verdict)}")
         summarized = set()
@@ -405,6 +452,9 @@ def answer(
                     pair = (row["label"], row["baseline_label"])
                     summary = (_verdict_summary(row["verdict"], reason)
                                if not re.search(r"불완전 실험|격리를 확인하지 못함|신뢰구간 퇴화|측정값 아님", reason) else "")
+                    if row["verdict"] == "hold":
+                        summary, followup = _hold_summary(row, reason)
+                        decision_notes.extend(f"후보 {row['label']} · {note}" for note in followup)
                     # Keep the full stored reason when it carries extra blockers,
                     # rather than silently dropping a decision condition.
                     if summary:
@@ -417,7 +467,9 @@ def answer(
                     else:
                         details.append(f"후보 {row['label']} · {decision} 근거: {reason}")
                         summary_extra = ""
-                    details.append(_verdict_facts(row, costs.get(pair), grades) + summary_extra)
+                    facts = _verdict_facts(row, costs.get(pair), grades)
+                    facts[-1] += summary_extra
+                    details.extend(facts)
                     summarized.add(pair)
             if not any(row["metric"] == "success_rate" and row.get("verdict") for row in scoped):
                 details.append("저장된 후보별 판정 근거가 없어요.")
@@ -434,7 +486,7 @@ def answer(
             "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
             "verdict": None, "focused": True, "diagnostic_only": True,
             "metrics": list(dict.fromkeys(details + monthly_lines)),
-            "notes": list(dict.fromkeys(monthly_notes + [note for _, content in reports for note in premises_for(content)])),
+            "notes": list(dict.fromkeys(decision_notes + monthly_notes + [note for _, content in reports for note in premises_for(content)])),
             "trials": [],
         }
     if SIGNIFICANCE_PATTERN.search(question) and not (cause_question or hold_question or

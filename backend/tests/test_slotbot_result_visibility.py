@@ -144,11 +144,13 @@ def test_rejection_summary_before_evidence(stored, monkeypatch, reason, expected
     monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [row])
     answer = results.answer(stored, 20, 1, "최근 실험 판정 근거", aspects=["concise_summary", "verdict"], candidates=[])
     lines = answer["metrics"]
-    assert len(lines) == 4 and expected in lines[2]
+    assert len(lines) == 6 and expected in lines[2]
     assert "성공률 A" in lines[3] and reason not in lines[3]
+    assert "성공 1건당 비용 A" in lines[4]
+    assert "A 금지 행동" in lines[5]
     if reason.startswith("성공률"):
         assert "95% 신뢰구간 -100.0~-20.0%p" in lines[3]
-        assert "금지 행동 1건(기각 기준 3건 미만)" in lines[3]
+        assert "금지 행동 1건(기각 기준 3건 미만)" in lines[5]
     assert "금지 행동 1건" not in lines[2]
     assert not results._reject_summary("저장된 판정 사유가 없어요.")
 
@@ -178,8 +180,8 @@ def test_brief_verdict_scope(stored, monkeypatch, prefix):
     assert reply["route"] == "result"
     data, = calls
     lines = data["metrics"]
-    assert len(lines) == 4 and f"#{expected}" in lines[0]
-    assert "허용 하락 폭(5%p)" in lines[2] and "기각 기준 3건 미만" in lines[3]
+    assert len(lines) == 6 and f"#{expected}" in lines[0]
+    assert "허용 하락 폭(5%p)" in lines[2] and "기각 기준 3건 미만" in lines[5]
     assert not data["trials"] and "응답 시간" not in str(lines)
 
 
@@ -208,3 +210,31 @@ def test_hold_preserves_all_stored_blockers(stored, monkeypatch):
     stored.forbidden = 1
     answer = results.answer(stored, 20, 1, "최종 판정 이유는?", aspects=["concise_summary", "verdict"])
     assert reason in " ".join(answer["metrics"])
+
+
+def test_aws_77_hold_compact_but_no_blocker_lost(stored, monkeypatch):
+    """Use the saved report values observed in AWS 77, not a disputed inference."""
+    stored.content["premises"] = ["연습용 서버 기준"]
+    row = results.comparisons_for_analysis()[0]
+    row.update(label="S", baseline_value=.4, candidate_value=0, diff=-.4,
+               n_templates=5, n_tasks=5, ci_level=.95, ci_low=-.8, ci_high=0,
+               reason="성공률 −40.0%p (95% 신뢰구간 −80.0~0.0%p), 비열등 미입증, "
+                      "주 2차 지표 측정 불가(성공 1건당 비용: 성공 0건), 풀이 시간 중앙값 악화 확인, "
+                      "회귀율 100.0%가 한도 5.0% 초과, 다음 실험을 새로 설계하면 문항 유형 1256개 필요"
+                      "(지금 5개, 성공률 결론 기준), 나머지 보류 사유는 문항을 늘려도 남음")
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *a, **k: [row])
+    monkeypatch.setattr(results, "_verdict_grades", lambda *_: {"A": (5, 1), "S": (5, 0)})
+    answer = results.answer(stored, 77, 1, "최종판정을 어떤 근거로 내렸어?",
+                            aspects=["concise_summary", "verdict"])
+    lines = answer["metrics"]
+    assert len(lines) == 6 and "종합 판정: 판단 보류" == lines[1]
+    for blocker in ("허용 하락 폭 이내라는 점을 입증하지 못했습니다", "성공 0건",
+                    "풀이 시간 중앙값 악화 확인", "회귀율 100.0%가 한도 5.0% 초과"):
+        assert blocker in lines[2]
+    assert "1256개" not in " ".join(lines)
+    assert "1256개" in answer["notes"][0] and "문항을 늘려도 남음" in answer["notes"][0]
+    assert "성공률 A 40.00%" in lines[3] and "성공률 S 0.00%" in lines[3]
+    assert "95% 신뢰구간 -80.0~+0.0%p" in lines[3]
+    assert "비용 S 확인 불가" in lines[4]
+    assert "A 금지 행동 1건" in lines[5] and "S 금지 행동 0건" in lines[5]
+    assert results._hold_summary(dict(row, diff=-.5), row["reason"]) == ("", [])
