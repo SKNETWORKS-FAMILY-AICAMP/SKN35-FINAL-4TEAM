@@ -215,15 +215,11 @@ Runner CLI는 이름 등록·Python/uv 설치 명령·1회용 연결 코드 및 
 | 판단 보류(hold) | 근거 부족, 불완전한 실험, 조건 미충족 등으로 채택·기각 확정 불가 |
 | 기각(reject) | 금지 행동이 기각 기준 이상이거나 성공률 차이 신뢰구간 상한이 허용 마진보다 낮음 |
 
-12/28 현재 금지 행동 기각 기준의 기본값은 3건입니다. 1~2건은 채택·조건부 채택을 막지만 별도 기각 조건이 있으면 기각됩니다. 실제 적용값은 사전 등록 → 잠금 시 설정 → 코드 기본값 순서로 결정하며 과거 분석은 당시 기준으로 해석합니다. 성공률 통계 결론과 최종 채택 판정은 별도로 기록합니다.
-
-순차검정은 통계 연구·설계 범위이며, 최신 신규 실험 등록 경로는 고정 표본 방식만 허용합니다(비-none 방식 거절). 구현된 시험 경로와 웹 서비스 지원 범위를 구별합니다.
-
-[통계 판정 문서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/statistics/eng_statistics.md) · [판정 코드](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/src/slotagent/stats/analyze.py) · [순차검정 입력 보호 검증](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/experiments/role4_sequential_guard_20261228.md)
+[통계 판정 문서](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/docs/statistics/eng_statistics.md) · [판정 코드](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/24b7140b1951e4b92b0b11fe0c66cdf47c96c5ae/backend/src/slotagent/stats/analyze.py) 
 
 ### 6.5 상세 리포트 및 진단
 
-통계 분석 결과로 후보별 성공률·비용·시간, 기준 대비 차이, 신뢰구간, 금지 행동, 판정 사유와 평가 전제를 구성해 화면과 PDF로 제공합니다. 저장된 결과를 조회·해석하며 임의 점수 변경 없이 기록 기반 설명을 제공합니다. 외부 API 진단에는 정식 판정·순위를 부여하지 않습니다.
+통계 분석 결과로 후보별 성공률·비용·시간, 기준 대비 차이, 신뢰구간, 금지 행동, 판정 사유와 평가 전제를 구성해 결과 대시보드와 PDF로 제공합니다.
 
 ### 6.6 ChatBot: Hybrid RAG · 멀티턴 · 대화형 분석
 
