@@ -123,6 +123,20 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     const delta = b - a;
     return `${delta > 0 ? "+" : ""}${monthlyWon(delta)}원`;
   };
+  // The saved report may describe a different (e.g. 3,000-call) assumption.
+  // Replace only its monthly-cost premise for a live simulation; preserve other evaluation caveats.
+  const storedPremises = content?.premises ?? [];
+  const hasMonthlyCost = monthlyCandidates.some((candidate) => monthlyCost(candidate.label) !== undefined);
+  const premises = !simulated && hasMonthlyCost ? storedPremises : [
+    ...storedPremises.filter((premise) => !premise.startsWith("예상 월 비용") && !premise.startsWith("월 호출 수 미입력") && !premise.endsWith("월 비용 산출 불가")),
+    ...(monthlyCalls !== null
+      ? [hasMonthlyCost
+        ? `예상 월 비용 = 풀이 1회 평균 기록 비용 × 월 ${monthlyCalls.toLocaleString("ko-KR")}회 (입력한 가정, 비용 기록이 있는 구성 기준). 실제 청구액은 아닙니다.`
+        : `월 ${monthlyCalls.toLocaleString("ko-KR")}회 기준 예상 월 비용은 비용 기록을 확인할 수 있을 때 산출합니다. 실제 청구액은 아닙니다.`]
+      : simulated
+        ? ["월 호출 수가 올바르지 않아 예상 월 비용을 산출할 수 없습니다."]
+        : ["월 호출 수 미입력: 예상 월 비용을 계산하려면 월 호출 수를 입력하십시오."]),
+  ];
   // Use the same stored comparison rows as the PDF; never rank candidates or infer missing metrics.
   const pairs = content?.comparison_table ?? [];
   const nextAction = restrictRawScope || (content?.candidates ?? []).some((candidate) => /^V\d+$/.test(candidate.label))
@@ -421,10 +435,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             {content.risks?.length ? <ul>{content.risks.map((risk, index) => <li key={index}>{risk}</li>)}</ul>
               : <p>저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다.</p>}
           </section>
-          {content.premises?.length ? <section className="card lr-section" aria-labelledby="report-premises-title">
+          {premises.length ? <section className="card lr-section" aria-labelledby="report-premises-title">
             <h2 id="report-premises-title">평가 전제 및 해석 한계</h2>
             <p className="lr-sub">이 결과가 말해 주지 않는 것</p>
-            <ul>{content.premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
+            <ul>{premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
           </section> : null}
         </div>
 
